@@ -1,0 +1,8 @@
+# OS and editor leftovers
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# personal Claude Code settings, not for sharing
+.claude/settings.local.json

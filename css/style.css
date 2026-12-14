@@ -145,5 +145,5 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   & details { margin: 8px 0; max-width: 72ch; }
 }
 .foot { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute); }
-.donate { margin: 12px 0 0; line-height: 0; }
+.donate { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; line-height: 0; }
 a { color: var(--teal); }

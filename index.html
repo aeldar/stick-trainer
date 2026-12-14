@@ -3,10 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stick Trainer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Stick Trainer: Joystick and Gamepad Precision Practice</title>
+<meta name="description" content="Free browser trainer for precise joystick control. Practice aiming, tracking and holding with a gamepad stick or a mouse. No install, no sign-up.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sticktrainer.eu/">
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stick Trainer">
+<meta property="og:title" content="Stick Trainer: Joystick and Gamepad Precision Practice">
+<meta property="og:description" content="Free browser trainer for precise joystick control. Practice aiming, tracking and holding with a gamepad stick or a mouse.">
+<meta property="og:url" content="https://sticktrainer.eu/">
+<meta property="og:image" content="https://sticktrainer.eu/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stick Trainer pad with a target ring and a crosshair cursor">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Stick Trainer",
+  "url": "https://sticktrainer.eu/",
+  "description": "Free browser trainer for precise joystick control. Practice aiming, tracking and holding with a gamepad stick or a mouse.",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript. Stick input needs a browser with the Gamepad API.",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "license": "https://opensource.org/licenses/MIT",
+  "sameAs": ["https://github.com/aeldar/stick-trainer"]
+}
+</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,6 +43,7 @@
   <h1>Stick <b>Trainer</b></h1>
   <span id="pill" class="pill warn">Looking for a stick</span>
 </header>
+<noscript><p class="note">Stick Trainer needs JavaScript to run the drills. The page below explains what it does.</p></noscript>
 
 <main class="grid">
   <section class="stage">
@@ -74,6 +104,51 @@
     </section>
   </aside>
 </main>
+
+<section class="about" aria-labelledby="about-title">
+  <h2 id="about-title">What is Stick Trainer?</h2>
+  <p>Stick Trainer is a free practice tool for precise joystick control. Plug in a gamepad or a flight stick, or use a mouse, and train the fine movements that matter in games and simulators: reaching a point quickly, following a moving target, and holding steady against drift.</p>
+  <p>Everything runs in your browser. There is nothing to install and no account to create, and your scores stay on your device.</p>
+
+  <h2>The drills</h2>
+  <h3>Acquire</h3>
+  <p>A ring appears on the pad. Deflect the stick to it, hold it for 0.4 seconds, then return to centre. Your score is the median time to reach the ring, so lower is better. Each run also reports path efficiency, which shows how straight your movement was.</p>
+  <h3>Track</h3>
+  <p>Keep the cursor inside a ring that moves on its own. The score is the percent of time you stay inside. In absolute mode the cursor follows the stick. In rate mode the stick pushes the cursor, like steering a vehicle.</p>
+  <h3>Hold</h3>
+  <p>The cursor drifts by itself, and the drift grows during the run. Counter it with small inputs to stay in the centre ring. The score is the percent of time inside, and the run also reports the RMS error, a measure of how far you strayed.</p>
+  <h3>Twist</h3>
+  <p>Acquire on one axis only: the twist axis of a stick with a twisting handle. Move the marker into the band, hold it, and return to centre.</p>
+
+  <h2>Match your own setup</h2>
+  <p>Set the deadzone and response curve to the values you use in your game. Choose a circular or square active area, the ring size, the number of rounds and the run length. Map any axis of your device to roll, pitch and twist with the Detect button, and flip an axis that is inverted. Your settings are saved in the browser.</p>
+
+  <h2>Questions</h2>
+  <details>
+    <summary>Which controllers work?</summary>
+    <div><p>Any stick or gamepad that your browser exposes through the Gamepad API. Current versions of Chrome, Edge, Firefox and Safari support it. A browser only shows a device after you press a button or move the stick once. Without a device, a keyboard demo works: arrow keys for X and Y, and Q and E for twist.</p></div>
+  </details>
+  <details>
+    <summary>Can I practise with a mouse?</summary>
+    <div><p>Yes. Choose Mouse under Input. The position of the pointer on the pad is the deflection. Progress keeps mouse and stick scores apart, so you can compare them.</p></div>
+  </details>
+  <details>
+    <summary>What does deadzone mean?</summary>
+    <div><p>A deadzone ignores small movements near the centre, so a stick that does not return exactly to zero does not cause drift. Games set it differently, so Stick Trainer lets you match your game.</p></div>
+  </details>
+  <details>
+    <summary>Where is my progress stored?</summary>
+    <div><p>In your browser's local storage on this device. Nothing is sent to a server. Clearing the site data in your browser removes it.</p></div>
+  </details>
+  <details>
+    <summary>Is it free?</summary>
+    <div><p>Yes. The source code is open under the MIT licence.</p></div>
+  </details>
+</section>
+
+<footer class="foot">
+  <p>Stick Trainer is free and open source under the <a href="https://github.com/aeldar/stick-trainer/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/aeldar/stick-trainer">Source code on GitHub</a>.</p>
+</footer>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

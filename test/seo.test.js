@@ -58,3 +58,17 @@ test('no third-party font requests (speed and GDPR)', () => {
   assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
   assert.doesNotMatch(read('css/style.css'), /fonts\.(googleapis|gstatic)\.com|@import url/);
 });
+
+test('self-hosted fonts are declared and the files exist', () => {
+  const css = read('css/style.css');
+  const files = [...css.matchAll(/url\(["']?\.\.\/(fonts\/[^"')]+\.woff2)["']?\)/g)].map(m => m[1]);
+  assert.ok(files.length >= 5, `found ${files.length} font files`);
+  for (const f of files) assert.ok(existsSync(new URL(f, root)), `${f} is missing`);
+  for (const f of html.matchAll(/<link rel="preload" href="([^"]+\.woff2)"/g)) assert.ok(existsSync(new URL(f[1], root)), `${f[1]} is missing`);
+});
+
+test('font license texts ship with the fonts', () => {
+  for (const f of ['fonts/OFL-Rajdhani.txt', 'fonts/OFL-IBM-Plex.txt']) {
+    assert.match(read(f), /SIL OPEN FONT LICENSE Version 1\.1/, `${f} is not the OFL text`);
+  }
+});

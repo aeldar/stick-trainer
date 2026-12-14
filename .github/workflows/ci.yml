@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       # Ship only the app, not tests, docs or server.js.
-      - run: mkdir _site && cp -r index.html css js favicon.svg og.png robots.txt sitemap.xml _site
+      - run: mkdir _site && cp -r index.html css js fonts favicon.svg og.png robots.txt sitemap.xml _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

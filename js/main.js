@@ -7,6 +7,7 @@ import { createMouse } from './input/mouse.js';
 import { createRenderer, readColors } from './render/canvas.js';
 import { browserStorage, load, save } from './settings.js';
 import { mountDevices } from './ui/devices.js';
+import { mountHelp } from './ui/help.js';
 import { mountPractice } from './ui/practice.js';
 import { renderProgress } from './ui/progress.js';
 import { mountResult } from './ui/result.js';
@@ -67,12 +68,14 @@ const practice = mountPractice(state, {
 });
 
 mountSettings(state, persist);
+mountHelp({ onOpen: stopDrill });
 const devices = mountDevices(state, persist);
 
 // Letter keys arrive in either case; the keyboard source only knows lower case.
 const normKey = key => key.length === 1 ? key.toLowerCase() : key;
 window.addEventListener('keydown', e => {
-  if (e.target.closest?.('input,select,textarea')) return;
+  // Inside the dialog, arrow keys must scroll it instead of driving the keyboard stick.
+  if (e.target.closest?.('input,select,textarea,dialog')) return;
   if (e.key === 'Escape') { stopDrill(); return; }
   const k = normKey(e.key);
   if (KEYS.includes(k)) { keyboard.press(k); if (k.startsWith('Arrow')) e.preventDefault(); }
@@ -82,10 +85,13 @@ window.addEventListener('blur', () => keyboard.clear());
 window.addEventListener('resize', renderer.fit);
 
 // dt is capped so a background tab does not make the next frame jump.
-let last = performance.now();
+let last = performance.now(), first = true;
+// A first-time visitor without a stick needs the device help in view; after that the panel stays as they leave it.
+const openDeviceHelp = p => { if (!p.pad && state.settings.input === 'stick') document.querySelector('#deviceBox').open = true; };
 const frame = now => {
   const dt = Math.min(50, now - last); last = now;
   const p = input.read(dt);
+  if (first) { first = false; openDeviceHelp(p); }
   devices.update(p, dt);
   if (run && !run.done) run = DRILLS[run.id].step(run, p, dt);
   if (run?.done && !run.saved) { run = { ...run, saved: true }; finishRun(run); }

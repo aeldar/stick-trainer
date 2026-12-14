@@ -26,6 +26,7 @@ export const mountStatus = () => {
   $('#live').innerHTML = AXES.map(([k, n]) =>
     `<div class="axis"><span>${n}</span><div class="bar"><i id="lv-${k}"></i></div><output id="lo-${k}">0.00</output></div>`).join('');
   const pill = $('#pill');
+  const strip = $('.strip');
   return {
     update(p, run, settings) {
       if (settings.input === 'mouse') { pill.className = 'pill ok'; pill.textContent = 'Mouse input: position on the pad is the deflection'; }
@@ -33,6 +34,8 @@ export const mountStatus = () => {
       else { pill.className = 'pill warn'; pill.textContent = 'No stick found. Move it or press a button. Keyboard demo is active.'; }
       for (const [k] of AXES) { setBar($(`#lv-${k}`), clamp(p[k], -1, 1)); $(`#lo-${k}`).textContent = p[k].toFixed(2); }
       [$('#sLeft').textContent, $('#sRight').textContent] = stripText(run);
+      // The readout lights up amber while a drill runs, so it reads as live at a glance.
+      strip.classList.toggle('live', !!run && !run.done);
     }
   };
 };

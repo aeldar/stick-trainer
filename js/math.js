@@ -8,4 +8,6 @@ export const median = xs => {
   const s = xs.toSorted((a, b) => a - b), m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
-export const rnd = (a, b) => a + Math.random() * (b - a);
+// The pad is square, so it must fit both its column width and the screen height left for it.
+export const padSize = (width, height, lo = 280, hi = 900) => Math.floor(clamp(Math.min(width, height), lo, hi));
+export const rnd =(a, b) => a + Math.random() * (b - a);

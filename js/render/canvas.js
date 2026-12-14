@@ -2,6 +2,7 @@
 import { CENTER_MS, HOLD_MS } from '../drills/acquire.js';
 import { posOf } from '../drills/area.js';
 import { R, S } from '../input/mouse.js';
+import { padSize } from '../math.js';
 
 // Canvas cannot read CSS variables directly, so they are read once and passed in.
 export const readColors = (root = document.documentElement) => {
@@ -14,10 +15,13 @@ export const createRenderer = (canvas, C) => {
   const trail = [];
   let scale = 1;
 
-  // Square canvas sized to its column and the screen's pixel density, so lines stay sharp.
+  // Square canvas sized to its column, the screen height and the pixel density, so it fits one screen and lines stay sharp.
+  // Height counts from the canvas top at scroll 0, so the pad fits the first screen however far the page is scrolled.
   const fit = () => {
-    const w = Math.max(280, Math.min(canvas.parentElement.clientWidth, 760)), dpr = window.devicePixelRatio || 1;
+    const top = canvas.getBoundingClientRect().top + window.scrollY;
+    const w = padSize(canvas.parentElement.clientWidth, window.innerHeight - top - 16), dpr = window.devicePixelRatio || 1;
     canvas.style.width = canvas.style.height = `${w}px`;
+    canvas.parentElement.style.setProperty('--pad', `${w}px`);
     canvas.width = canvas.height = Math.round(w * dpr);
     scale = canvas.width / S;
   };

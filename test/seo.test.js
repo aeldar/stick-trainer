@@ -79,3 +79,14 @@ test('a privacy section explains local storage, cookies and hosting, and is link
   for (const word of [/cookies/i, /local storage/i, /Clear history/, /GitHub Pages/]) assert.match(section, word);
   assert.match(html, /<footer[\s\S]*href="#privacy"/);
 });
+
+test('the About text lives in a labelled Help dialog', () => {
+  assert.match(html, /<dialog id="help" aria-labelledby="about-title">/);
+  assert.match(html, /id="helpBtn"/);
+  const dialog = html.split('<dialog')[1] ?? '';
+  for (const drill of ['Acquire', 'Track', 'Hold', 'Twist']) assert.match(dialog, new RegExp(`<h3>${drill}</h3>`));
+});
+
+test('the About text is visible without JavaScript', () => {
+  assert.match(html, /<noscript>\s*<style>[^<]*#help/);
+});

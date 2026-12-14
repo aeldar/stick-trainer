@@ -51,6 +51,14 @@ const finishRun = s => {
   practice.setGo('Start');
 };
 
+// Local storage is the visitor's own data, so they need a working way to erase it.
+document.querySelector('#reset').addEventListener('click', () => {
+  if (!confirm('Delete all saved runs from this browser?')) return;
+  state.history = {};
+  persist();
+  renderProgress(progressBox, state.history, colors);
+});
+
 const result = mountResult({ onAgain: startDrill, onClose: stopDrill });
 const practice = mountPractice(state, {
   onDrill: id => { stopDrill(); selected = id; practice.selectDrill(id); },

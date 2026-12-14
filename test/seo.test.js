@@ -72,3 +72,10 @@ test('font license texts ship with the fonts', () => {
     assert.match(read(f), /SIL OPEN FONT LICENSE Version 1\.1/, `${f} is not the OFL text`);
   }
 });
+
+test('a privacy section explains local storage, cookies and hosting, and is linked from the footer', () => {
+  assert.match(html, /<h2 id="privacy">Privacy<\/h2>/);
+  const section = html.split('id="privacy"')[1].split('</section>')[0];
+  for (const word of [/cookies/i, /local storage/i, /Clear history/, /GitHub Pages/]) assert.match(section, word);
+  assert.match(html, /<footer[\s\S]*href="#privacy"/);
+});

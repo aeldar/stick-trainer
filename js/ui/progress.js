@@ -1,0 +1,27 @@
+// Progress card: per drill, best and last score for stick and mouse, a sparkline, and who is ahead.
+import { DRILLS, ORDER } from '../drills/index.js';
+import { bestOf, compareBests, scoresFor } from '../history.js';
+
+const SOURCES = [['stick', 'Stick'], ['mouse', 'Mouse']];
+
+// Line of recent scores: amber dot is the latest, teal dot is the best.
+const spark = (vals, dir, C) => {
+  if (vals.length < 2) return '<svg viewBox="0 0 100 26" aria-hidden="true"></svg>';
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const pts = vals.map((v, i) => [i / (vals.length - 1) * 98 + 1, 24 - (v - lo) / span * 22 - 1]);
+  const best = pts[vals.indexOf(dir < 0 ? lo : hi)], [lx, ly] = pts.at(-1);
+  return `<svg viewBox="0 0 100 26" aria-hidden="true"><polyline fill="none" stroke="${C.mute}" stroke-width="1.5" points="${pts.map(q => q.join(',')).join(' ')}"/><circle cx="${lx}" cy="${ly}" r="3" fill="${C.amber}"/><circle cx="${best[0]}" cy="${best[1]}" r="2.5" fill="${C.teal}"/></svg>`;
+};
+
+export const renderProgress = (el, history, C) => {
+  el.innerHTML = ORDER.map(id => {
+    const d = DRILLS[id], all = history[id] ?? [];
+    const per = SOURCES.map(([src, name]) => {
+      const v = scoresFor(all, src).slice(-20);
+      return { name, v, best: bestOf(v, d.dir) };
+    });
+    const rows = per.map(r =>
+      `<div class="prog"><span>${r.name}</span><small>${r.best === null ? 'no runs yet' : `best ${d.fmt(r.best)} · last ${d.fmt(r.v.at(-1))}`}</small>${spark(r.v, d.dir, C)}</div>`).join('');
+    return `<div class="pg"><div class="pgh"><b>${d.label}</b><em>${compareBests(per[0], per[1], d.dir)}</em></div>${rows}</div>`;
+  }).join('');
+};

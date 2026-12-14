@@ -1,0 +1,90 @@
+// Entry point: owns the state and the frame loop, and wires input, drills, renderer and panels together.
+import { DRILLS } from './drills/index.js';
+import { recordRun } from './history.js';
+import { KEYS, createKeyboard } from './input/keyboard.js';
+import { createInput } from './input/index.js';
+import { createMouse } from './input/mouse.js';
+import { createRenderer, readColors } from './render/canvas.js';
+import { browserStorage, load, save } from './settings.js';
+import { mountDevices } from './ui/devices.js';
+import { mountPractice } from './ui/practice.js';
+import { renderProgress } from './ui/progress.js';
+import { mountResult } from './ui/result.js';
+import { mountSettings } from './ui/settings.js';
+import { mountStatus } from './ui/status.js';
+
+const storage = browserStorage();
+const state = load(storage);
+const colors = readColors();
+const canvas = document.querySelector('#cv');
+const renderer = createRenderer(canvas, colors);
+const keyboard = createKeyboard();
+const mouse = createMouse(canvas, () => state.settings.shape);
+const input = createInput(state, keyboard, mouse, navigator);
+const status = mountStatus();
+
+let run = null, selected = 'acquire';
+const progressBox = document.querySelector('#prog');
+const persist = () => save(state, storage);
+
+const syncInput = () => {
+  practice.syncInput();
+  canvas.classList.toggle('mouse', state.settings.input === 'mouse');
+};
+const stopDrill = () => { run = null; result.hide(); practice.setGo('Start'); };
+// A run copies the settings so changing a slider mid-run cannot alter it.
+const startDrill = () => { result.hide(); run = DRILLS[selected].init({ ...state.settings }); practice.setGo('Stop'); };
+
+const finishRun = s => {
+  const drill = DRILLS[s.id], res = drill.summarize(s);
+  const src = s.cfg.input === 'mouse' ? 'mouse' : 'stick', who = src === 'mouse' ? 'Mouse' : 'Stick';
+  const { history, prevBest } = recordRun(state.history, s.id, { t: Date.now(), score: res.score, aux: res.aux, src }, drill.dir);
+  state.history = history; persist(); renderProgress(progressBox, state.history, colors);
+  result.show({
+    title: `${drill.label} complete · ${who}`,
+    big: drill.fmt(res.score),
+    line1: prevBest === null ? 'First run. This is your baseline.'
+      : drill.dir * (res.score - prevBest) > 0 ? `New best with ${src}. Previous best ${drill.fmt(prevBest)}.`
+      : `Best so far with ${src}: ${drill.fmt(prevBest)}.`,
+    line2: res.aux
+  });
+  practice.setGo('Start');
+};
+
+const result = mountResult({ onAgain: startDrill, onClose: stopDrill });
+const practice = mountPractice(state, {
+  onDrill: id => { stopDrill(); selected = id; practice.selectDrill(id); },
+  onInput: src => { stopDrill(); state.settings.input = src; persist(); syncInput(); },
+  onGo: () => run && !run.done ? stopDrill() : startDrill()
+});
+
+mountSettings(state, persist);
+const devices = mountDevices(state, persist);
+
+// Letter keys arrive in either case; the keyboard source only knows lower case.
+const normKey = key => key.length === 1 ? key.toLowerCase() : key;
+window.addEventListener('keydown', e => {
+  if (e.target.closest?.('input,select,textarea')) return;
+  if (e.key === 'Escape') { stopDrill(); return; }
+  const k = normKey(e.key);
+  if (KEYS.includes(k)) { keyboard.press(k); if (k.startsWith('Arrow')) e.preventDefault(); }
+});
+window.addEventListener('keyup', e => keyboard.release(normKey(e.key)));
+window.addEventListener('blur', () => keyboard.clear());
+window.addEventListener('resize', renderer.fit);
+
+// dt is capped so a background tab does not make the next frame jump.
+let last = performance.now();
+const frame = now => {
+  const dt = Math.min(50, now - last); last = now;
+  const p = input.read(dt);
+  devices.update(p, dt);
+  if (run && !run.done) run = DRILLS[run.id].step(run, p, dt);
+  if (run?.done && !run.saved) { run = { ...run, saved: true }; finishRun(run); }
+  renderer.draw(p, run, state.settings);
+  status.update(p, run, state.settings);
+  requestAnimationFrame(frame);
+};
+
+practice.selectDrill(selected); renderProgress(progressBox, state.history, colors); syncInput(); renderer.fit();
+requestAnimationFrame(frame);

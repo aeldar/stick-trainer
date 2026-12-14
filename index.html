@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stick Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Stick <b>Trainer</b></h1>
+  <span id="pill" class="pill warn">Looking for a stick</span>
+</header>
+
+<main class="grid">
+  <section class="stage">
+    <div class="strip"><span id="sLeft">Free move</span><span id="sRight"></span></div>
+    <canvas id="cv" role="img" aria-label="Stick position trainer pad"></canvas>
+    <div id="result" class="result" hidden>
+      <h3 id="rTitle">Result</h3>
+      <div id="rBig" class="big"></div>
+      <p id="rLine1"></p>
+      <p id="rLine2"></p>
+      <div class="row"><button id="rAgain" class="btn">Again</button><button id="rClose" class="btn">Close</button></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <h2>Practice</h2>
+      <div class="mini">Input</div>
+      <div id="inputSel" class="seg" role="group" aria-label="Input device"><button class="chip" type="button" data-src="stick" aria-pressed="true">Stick</button><button class="chip" type="button" data-src="mouse" aria-pressed="false">Mouse</button></div>
+      <div class="mini">Drill</div>
+      <div id="drills" class="drills"></div>
+      <p id="desc" class="desc"></p>
+      <button id="go" class="btn primary">Start</button>
+    </section>
+
+    <section class="card">
+      <h2>Live axes</h2>
+      <div id="live"></div>
+    </section>
+
+    <details id="setup" open>
+      <summary>Device and axes</summary>
+      <div>
+        <select id="padSel" aria-label="Device"></select>
+        <div id="maps"></div>
+        <p class="note">Press Detect, then move only that axis through its full travel. Your browser shows a stick only after you move it or press a button once.</p>
+        <details style="border:0;padding:0;background:none"><summary style="padding:8px 0">All raw axes</summary><div id="raw"></div></details>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Active area</summary>
+      <div>
+        <div class="set"><label for="shape">Shape</label><select id="shape" style="grid-column:2 / 4"><option value="circle">Circle</option><option value="square">Square</option></select></div>
+        <div id="areaSliders"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>Settings</summary>
+      <div id="settings"></div>
+    </details>
+
+    <section class="card">
+      <h2>Progress</h2>
+      <div id="prog"></div>
+      <div class="row" style="margin-top:10px"><button id="reset" class="btn small">Clear history</button></div>
+    </section>
+  </aside>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

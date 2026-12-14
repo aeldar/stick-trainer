@@ -1,0 +1,107 @@
+// Canvas drawing for the pad, targets and cursor. All sizes are in a fixed 720-unit space, scaled to the screen.
+import { CENTER_MS, HOLD_MS } from '../drills/acquire.js';
+import { posOf } from '../drills/area.js';
+import { R, S } from '../input/mouse.js';
+
+// Canvas cannot read CSS variables directly, so they are read once and passed in.
+export const readColors = (root = document.documentElement) => {
+  const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+  return Object.fromEntries(['panel', 'line', 'text', 'mute', 'amber', 'teal', 'mono'].map(k => [k, css(`--${k}`)]));
+};
+
+export const createRenderer = (canvas, C) => {
+  const g = canvas.getContext('2d');
+  const trail = [];
+  let scale = 1;
+
+  // Square canvas sized to its column and the screen's pixel density, so lines stay sharp.
+  const fit = () => {
+    const w = Math.max(280, Math.min(canvas.parentElement.clientWidth, 760)), dpr = window.devicePixelRatio || 1;
+    canvas.style.width = canvas.style.height = `${w}px`;
+    canvas.width = canvas.height = Math.round(w * dpr);
+    scale = canvas.width / S;
+  };
+
+  const PX = v => S / 2 + v * R;
+  const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); };
+  const label = (txt, x, y, color = C.mute, size = 14, align = 'center') => {
+    g.fillStyle = color; g.font = `${size}px ${C.mono}`; g.textAlign = align; g.fillText(txt, x, y);
+  };
+
+  const shapeAt = (kind, r) => {
+    g.beginPath();
+    if (kind === 'square') g.rect(PX(-r), PX(-r), 2 * r * R, 2 * r * R); else g.arc(S / 2, S / 2, r * R, 0, Math.PI * 2);
+  };
+
+  const drawPad = (dims, area) => {
+    g.strokeStyle = C.line; g.lineWidth = 1.5;
+    if (dims === 2) {
+      for (const r of [0.25, 0.5, 0.75, 1]) { shapeAt(area.shape, r); g.stroke(); }
+      g.beginPath(); g.moveTo(PX(-1) - 12, S / 2); g.lineTo(PX(1) + 12, S / 2); g.moveTo(S / 2, PX(-1) - 12); g.lineTo(S / 2, PX(1) + 12); g.stroke();
+      for (const r of [0.25, 0.5, 0.75]) label(`${Math.round(r * 100)}%`, S / 2 + r * R + 2, S / 2 - 6, C.mute, 12, 'left');
+      shapeAt(area.shape, area.reach); g.fillStyle = 'rgb(255 138 31 / 0.05)'; g.fill();
+      g.setLineDash([8, 6]); g.strokeStyle = C.amber; g.lineWidth = 2; g.stroke(); g.setLineDash([]);
+      label(`active ${Math.round(area.reach * 100)}%`, S / 2 + area.reach * R + 4, S / 2 + 18, C.amber, 12, 'left');
+    } else {
+      g.fillStyle = 'rgb(255 138 31 / 0.05)'; g.fillRect(PX(-area.reach), S / 2 - 70, 2 * area.reach * R, 140);
+      g.strokeRect(PX(-1), S / 2 - 70, 2 * R, 140);
+      g.save(); g.setLineDash([8, 6]); g.strokeStyle = C.amber; g.lineWidth = 2; g.beginPath();
+      for (const s of [-1, 1]) { g.moveTo(PX(s * area.reach), S / 2 - 70); g.lineTo(PX(s * area.reach), S / 2 + 70); }
+      g.stroke(); g.restore(); g.strokeStyle = C.line; g.lineWidth = 1.5;
+      g.beginPath();
+      for (let v = -1; v <= 1.001; v += 0.25) { g.moveTo(PX(v), S / 2 - 70); g.lineTo(PX(v), S / 2 + 70); }
+      g.stroke();
+      for (const v of [-1, -0.5, 0, 0.5, 1]) label(`${Math.round(v * 100)}%`, PX(v), S / 2 + 96, C.mute, 12);
+    }
+  };
+
+  // prog (0..1) draws the hold-progress arc or bar; the `22` suffix makes the fill a faint copy of the colour.
+  const drawTarget = (pos, r, dims, color, prog) => {
+    g.lineWidth = 3; g.strokeStyle = color; g.fillStyle = `${color}22`;
+    if (dims === 2) {
+      circle(PX(pos.x), PX(pos.y), r * R); g.fill(); g.stroke();
+      if (prog > 0) { g.lineWidth = 7; g.beginPath(); g.arc(PX(pos.x), PX(pos.y), r * R + 9, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); g.stroke(); }
+    } else {
+      g.fillRect(PX(pos.x - r), S / 2 - 70, 2 * r * R, 140); g.strokeRect(PX(pos.x - r), S / 2 - 70, 2 * r * R, 140);
+      if (prog > 0) { g.fillStyle = color; g.fillRect(PX(pos.x - r), S / 2 + 74, 2 * r * R * prog, 6); }
+    }
+  };
+
+  const drawCursor = (pos, dims) => {
+    g.strokeStyle = C.amber; g.fillStyle = C.amber; g.lineWidth = 2;
+    if (dims === 2) {
+      circle(PX(pos.x), PX(pos.y), 9); g.fill();
+      g.beginPath(); g.moveTo(PX(pos.x) - 18, PX(pos.y)); g.lineTo(PX(pos.x) + 18, PX(pos.y)); g.moveTo(PX(pos.x), PX(pos.y) - 18); g.lineTo(PX(pos.x), PX(pos.y) + 18); g.stroke();
+    } else {
+      g.fillRect(PX(pos.x) - 3, S / 2 - 78, 6, 156);
+    }
+  };
+
+  // run is null in free move; its cfg then supplies the area, otherwise the live settings do.
+  const draw = (p, run, settings) => {
+    trail.push(posOf(2, p)); if (trail.length > 26) trail.shift();
+    g.setTransform(scale, 0, 0, scale, 0, 0);
+    g.clearRect(0, 0, S, S);
+    const dims = run ? run.dims : 2;
+    drawPad(dims, run ? run.cfg : settings);
+    const pos = posOf(dims, p);
+    if (run && !run.done) {
+      const size = run.cfg.size;
+      if (run.id === 'acquire' || run.id === 'twist') {
+        if (run.phase === 'center') {
+          drawTarget({ x: 0, y: 0 }, 0.1, dims, C.amber, run.hold / CENTER_MS);
+          label('Return to centre', S / 2, dims === 2 ? PX(-1) - 18 : S / 2 - 100, C.amber, 16);
+        } else drawTarget(run.target, size, dims, C.teal, run.hold / HOLD_MS);
+      } else {
+        drawTarget(run.tg, size, 2, C.teal, 0);
+      }
+    }
+    if (run && (run.id === 'track' || run.id === 'hold') && !run.done) { drawCursor(run.cur, 2); return; }
+    if (dims === 2) {
+      trail.forEach((q, i) => { g.fillStyle = `rgb(255 138 31 / ${(i / trail.length * 0.35).toFixed(3)})`; circle(PX(q.x), PX(q.y), 5); g.fill(); });
+    }
+    drawCursor(pos, dims);
+  };
+
+  return { fit, draw };
+};

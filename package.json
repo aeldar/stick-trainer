@@ -1,0 +1,11 @@
+{
+  "name": "stick-trainer",
+  "version": "1.0.0",
+  "description": "Practice precise joystick control in the browser",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

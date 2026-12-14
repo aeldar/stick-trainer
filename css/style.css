@@ -146,4 +146,6 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 }
 .foot { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute); }
 .donate { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; line-height: 0; }
-a { color: var(--teal); }
+/* The buttons are plain images, so lift and brighten them on hover and focus to show they are clickable. */
+.donate a { border-radius: 8px; transition: transform .12s, filter .12s; }
+.donate a:hover, .donate a:focus-visible { transform: translateY(-2px); filter: brightness(1.12); }a { color: var(--teal); }

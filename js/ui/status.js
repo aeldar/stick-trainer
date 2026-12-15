@@ -4,7 +4,7 @@ import { clamp } from '../math.js';
 import { DRILLS } from '../drills/index.js';
 import { $ } from './dom.js';
 
-const AXES = [['x', 'X roll'], ['y', 'Y pitch'], ['z', 'Z twist']];
+const AXES = [['x', 'X left/right'], ['y', 'Y forward/back'], ['z', 'Z twist']];
 
 // Bars grow from the centre line toward the sign of the value.
 export const setBar = (el, v) => {

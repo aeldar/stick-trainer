@@ -64,7 +64,7 @@ test('mouse input mirrors x onto z', () => {
   assert.deepEqual([r.src, r.x, r.y, r.z], ['mouse', 0.4, 0.5, 0.4]);
 });
 
-// Two sticks through createInput: roll from the left one, pitch and twist from the right one.
+// Two sticks through createInput: left/right from the left one, forward/back and twist from the right one.
 const two = (chanPad, extra = {}) => {
   const left = { id: 'Left stick', axes: [0.5, 0.9, 0.9] }, right = { id: 'Right stick', axes: [0.1, -0.7, 0.3] };
   const st = { settings: { dz: 0, expo: 0, padId: null, maps: {}, input: 'stick', chanPad, ...extra } };

@@ -35,7 +35,7 @@ test('a reverse setting of 1 brakes as hard as it accelerates', () => {
 test('reverse thrust is weaker than forward thrust by default', () => {
   assert.ok(DEFAULTS.reverse > 0 && DEFAULTS.reverse < 1);
 });
-test('the roll axis does nothing', () => {
+test('the left/right axis does nothing', () => {
   const s = flip.step(at({}), { x: 1, y: 0, z: 0 }, 500);
   assert.deepEqual(s.vel, ZERO);
 });

@@ -3,7 +3,7 @@ import { CHANNELS, deviceLabel, mapFor, setChanPad, startDetect, stepDetect } fr
 import { $ } from './dom.js';
 import { setBar } from './status.js';
 
-const NAMES = { x: 'X roll', y: 'Y pitch', z: 'Z twist' };
+const NAMES = { x: 'X left/right', y: 'Y forward/back', z: 'Z twist' };
 const KEYBOARD_NOTE = '<p class="note">Keyboard demo: arrows for X and Y, Q and E for twist.</p>';
 const esc = s => s.replace(/</g, '&lt;');
 

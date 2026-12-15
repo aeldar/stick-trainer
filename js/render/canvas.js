@@ -1,6 +1,7 @@
 // Canvas drawing for the pad, targets and cursor. All sizes are in a fixed 720-unit space, scaled to the screen.
 import { CENTER_MS, HOLD_MS } from '../drills/acquire.js';
 import { SETTLE_MS } from '../drills/coast.js';
+import { nearLimit, ZONE } from '../drills/docking.js';
 import { BAND, CONE } from '../drills/orbit.js';
 import { posOf } from '../drills/area.js';
 import { R, S } from '../input/mouse.js';
@@ -9,7 +10,7 @@ import { padSize } from '../math.js';
 // Canvas cannot read CSS variables directly, so they are read once and passed in.
 export const readColors = (root = document.documentElement) => {
   const css = n => getComputedStyle(root).getPropertyValue(n).trim();
-  return Object.fromEntries(['panel', 'line', 'text', 'mute', 'amber', 'teal', 'mono'].map(k => [k, css(`--${k}`)]));
+  return Object.fromEntries(['panel', 'line', 'text', 'mute', 'amber', 'teal', 'bad', 'mono'].map(k => [k, css(`--${k}`)]));
 };
 
 export const createRenderer = (canvas, C) => {
@@ -91,9 +92,9 @@ export const createRenderer = (canvas, C) => {
   };
 
   // Dashed line to where the cursor will be in half a second if you stop thrusting: it makes the drift readable.
-  const drawVelocity = (cur, vel, dims) => {
+  const drawVelocity = (cur, vel, dims, color = C.amber) => {
     const Y = v => dims === 2 ? PX(v) : S / 2;
-    g.save(); g.setLineDash([6, 5]); g.strokeStyle = C.amber; g.lineWidth = 2;
+    g.save(); g.setLineDash([6, 5]); g.strokeStyle = color; g.lineWidth = 2;
     g.beginPath(); g.moveTo(PX(cur.x), Y(cur.y)); g.lineTo(PX(cur.x + vel.x * 0.5), Y(cur.y + vel.y * 0.5)); g.stroke(); g.restore();
   };
 
@@ -109,6 +110,13 @@ export const createRenderer = (canvas, C) => {
     for (const f of BAND) { circle(PX(tg.x), PX(tg.y), f * cfg.reach * R); g.stroke(); }
     g.restore();
     g.fillStyle = C.teal; circle(PX(tg.x), PX(tg.y), 9); g.fill();
+  };
+
+  // Docking: the pad and a faint ring for the docking zone around it; the pad ring turns red near the speed limit.
+  const drawDocking = (run, hot) => {
+    const { target, cfg } = run;
+    g.save(); g.setLineDash([4, 8]); g.strokeStyle = `${C.teal}88`; g.lineWidth = 2; circle(PX(target.x), PX(target.y), ZONE * cfg.size * R); g.stroke(); g.restore();
+    drawTarget(target, cfg.size, 2, hot ? C.bad : C.teal, run.hold / SETTLE_MS);
   };
 
   // run is null in free move; its cfg then supplies the area, otherwise the live settings do.
@@ -130,13 +138,15 @@ export const createRenderer = (canvas, C) => {
         drawTarget(run.target, size, dims, C.teal, run.hold / SETTLE_MS);
       } else if (run.id === 'orbit') {
         drawOrbit(run);
+      } else if (run.id === 'docking') {
+        drawDocking(run, nearLimit(run));
       } else {
         drawTarget(run.tg, size, 2, C.teal, 0);
       }
     }
-    // Drills that integrate their own cursor (track, hold, coast, spin, flip, orbit) carry it in the run; flip and orbit draw a vehicle instead.
+    // Drills that integrate their own cursor (track, hold, coast, spin, flip, orbit, docking) carry it in the run; the last three draw a vehicle instead.
     if (run?.cur && !run.done) {
-      if (run.vel) drawVelocity(run.cur, run.vel, dims);
+      if (run.vel) drawVelocity(run.cur, run.vel, dims, run.id === 'docking' && nearLimit(run) ? C.bad : C.amber);
       if (run.head === undefined) drawCursor(run.cur, dims); else drawShip(run.cur, run.head);
       return;
     }

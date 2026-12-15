@@ -22,6 +22,10 @@ const stripText = run => {
     return [`${d.label} · ${who} · ${Math.max(0, Math.ceil(run.cfg.duration - run.t / 1000))} s left`,
       `On target ${(run.inside / Math.max(run.t, 1) * 100).toFixed(0)}%`];
   }
+  if (run.id === 'docking') {
+    return [`${d.label} · ${who} · ${Math.min(run.n + 1, run.cfg.rounds)} of ${run.cfg.rounds}`,
+      [run.times.length && `Last ${Math.round(run.times.at(-1))} ms`, `Crashes ${run.crashes}`].filter(Boolean).join(' · ')];
+  }
   return [`${d.label} · ${who} · ${Math.min(run.n + 1, run.cfg.rounds)} of ${run.cfg.rounds}`,
     run.times.length ? `Last ${Math.round(run.times.at(-1))} ms` : ''];
 };

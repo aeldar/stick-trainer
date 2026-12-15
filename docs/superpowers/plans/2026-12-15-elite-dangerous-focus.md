@@ -41,8 +41,8 @@ Non-goals: copying game assets, exact vehicle stats, a flight sim. Keep the site
 | B1 | Flip and burn drill (ship with a heading) | done (4b26fa8) |
 | B4 | Vehicle presets | done (f22f11a) |
 | C | Guide pages | done (61f0f66) |
-| B2 | Orbit drill | done (uncommitted) |
-| B3 | Docking drill | todo |
+| B2 | Orbit drill | done (0d782eb) |
+| B3 | Docking drill | done (uncommitted) |
 | B5 | Two devices (separate twist and thrust device) | todo |
 
 ### A. Default, naming and SEO basics
@@ -99,6 +99,15 @@ at the default feel, an idle vehicle 0%.
 ### B3. Docking
 
 Approach a pad and stop on it under a speed limit; touching the limit or the pad edge too fast fails the round.
+
+Built: `js/drills/docking.js` (id `docking`, after `orbit`), flying with `fly` and the settle loop of `settleRound`. The pad is a ring of the Ring size
+setting at a random spot; the vehicle keeps heading, spin and speed between rounds. A funnel limits speed (`limitAt`): none outside the docking
+zone (`ZONE` 2.5 pad radii), `ZONE_LIMIT` 0.6 at the zone edge, falling in a straight line to `PAD_LIMIT` 0.25 at the pad edge and on the pad
+(the settle speed 0.1 still decides when a round finishes, so a slow touch is a miss, not a crash). Going over the limit is a crash: the vehicle goes
+back to rest at the place and heading where the round began, the pad and the round clock stay, and `crashes` goes up. Score is the median ms per
+round, secondary figure "Crashes N". Drawing: faint dashed zone ring, pad ring and speed line turn red above `WARN` 0.8 of the limit (the state
+never holds an over-limit speed, since a crash resets it). No new setting. A scripted pilot that plans for the flip docks every round with no
+crashes at every Vehicle feel; one that never brakes docks none.
 
 ### B5. Two devices
 

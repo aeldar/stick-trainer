@@ -12,6 +12,8 @@ export const GROUPS = [
   { label: 'Direct', hint: 'The stick sets the position directly. Let go and the cursor stops.', ids: ['acquire', 'track', 'hold', 'twist'] },
   { label: 'Momentum', hint: 'The stick pushes. Speed and spin carry on until you push back.', ids: ['coast', 'spin', 'flip', 'docking', 'orbit'] }
 ];
+// Relative mouse mode applies only where the stick pushes; Direct drills need a held position.
+export const isMomentum = id => GROUPS.find(g => g.label === 'Momentum').ids.includes(id);
 export const ORDER = GROUPS.flatMap(g => g.ids);
 // Listed in ORDER; a test checks that Object.keys(DRILLS) matches it.
 export const DRILLS = { acquire, track, hold, twist, coast, spin, flip, docking, orbit };

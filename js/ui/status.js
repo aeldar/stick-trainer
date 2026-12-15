@@ -31,17 +31,35 @@ const stripText = run => {
     run.times.length ? `Last ${Math.round(run.times.at(-1))} ms` : ''];
 };
 
+// Says which mouse mode is in force, so a Direct drill under "relative" does not look like a bug.
+export const mousePill = (p, settings) => {
+  if (p.rel) return p.locked
+    ? { cls: 'pill ok', text: `Mouse relative: auto-centre ${Math.round(settings.mouseDecay * 100)}%` }
+    : { cls: 'pill warn', text: 'Mouse relative: click the pad to lock' };
+  return settings.mouseMode === 'rel'
+    ? { cls: 'pill ok', text: 'Mouse absolute: this drill holds a position' }
+    : { cls: 'pill ok', text: 'Mouse input: position on the pad is the deflection' };
+};
+
+// The hint under the pad: how to lock the mouse, and how to get it back. Empty when the relative mouse is not in use.
+export const padHint = p => {
+  if (p.src !== 'mouse' || !p.rel) return '';
+  return p.locked ? 'Mouse locked. Click or press any key to unlock.' : 'Click the pad to lock the mouse. Click or press any key to unlock.';
+};
+
 export const mountStatus = () => {
   $('#live').innerHTML = AXES.map(([k, n]) =>
     `<div class="axis"><span>${n}</span><div class="bar"><i id="lv-${k}"></i></div><output id="lo-${k}">0.00</output></div>`).join('');
   const pill = $('#pill');
   const strip = $('.strip');
+  const hint = $('#padHint');
   return {
     update(p, run, settings) {
-      if (settings.input === 'mouse') { pill.className = 'pill ok'; pill.textContent = 'Mouse input: position on the pad is the deflection'; }
+      if (settings.input === 'mouse') { const m = mousePill(p, settings); pill.className = m.cls; pill.textContent = m.text; }
       else if (p.pad) { pill.className = 'pill ok'; pill.textContent = padLabel(p); }
       else { pill.className = 'pill warn'; pill.textContent = 'No stick found. Move it or press a button. Keyboard demo is active.'; }
       for (const [k] of AXES) { setBar($(`#lv-${k}`), clamp(p[k], -1, 1)); $(`#lo-${k}`).textContent = p[k].toFixed(2); }
+      hint.textContent = padHint(p); hint.hidden = !hint.textContent;
       [$('#sLeft').textContent, $('#sRight').textContent] = stripText(run);
       // The readout lights up amber while a drill runs, so it reads as live at a glance.
       strip.classList.toggle('live', !!run && !run.done);

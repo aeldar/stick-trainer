@@ -15,8 +15,12 @@ export const SLIDERS = [
   ['thrust', 'Thrust', 0.5, 5, 0.1, v => v.toFixed(1)],
   // The default of 12 flips the vehicle 180 degrees in about a second at full twist.
   ['turn', 'Turn', 4, 24, 0.5, v => v.toFixed(1)],
-  ['reverse', 'Reverse thrust', 0.1, 1, 0.05, v => `${Math.round(v * 100)}%`]
+  ['reverse', 'Reverse thrust', 0.1, 1, 0.05, v => `${Math.round(v * 100)}%`],
+  // Mouse only: a stick centres by its own spring. They get their own block below the main sliders.
+  ['mouseDecay', 'Auto-centre', 0, 1, 0.05, v => `${Math.round(v * 100)}%`],
+  ['mouseSens', 'Mouse sensitivity', 0.25, 3, 0.05, v => `${v.toFixed(2)}x`]
 ];
+const MOUSE_KEYS = ['mouseDecay', 'mouseSens'];
 
 const sliderRow = ([k, name, lo, hi, step]) =>
   `<div class="set"><label for="st-${k}">${name}</label><input id="st-${k}" type="range" min="${lo}" max="${hi}" step="${step}"><output id="so-${k}"></output></div>`;
@@ -28,9 +32,12 @@ export const mountSettings = (state, save) => {
   $('#settings').innerHTML =
     `<div class="set"><label for="st-feel">Vehicle feel</label><select id="st-feel" style="grid-column:2 / 4">${feel}</select></div>
    <p class="note">Vehicle feel sets Thrust, Turn and Reverse thrust together, as an approximate feel, and moving one of those sliders by hand switches it to the matching preset or to Custom.</p>` +
-    SLIDERS.filter(([k]) => k !== 'reach').map(sliderRow).join('') +
+    SLIDERS.filter(([k]) => k !== 'reach' && !MOUSE_KEYS.includes(k)).map(sliderRow).join('') +
     `<div class="set"><label for="st-mode">Track input</label><select id="st-mode" style="grid-column:2 / 4"><option value="abs">Absolute: cursor follows stick</option><option value="rate">Rate: stick moves cursor</option></select></div>
-   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia, Inertia Twist, Flip and Burn, Orbit and Docking. Turn is how fast twist spins the vehicle in Flip and Burn, Orbit and Docking, and Reverse thrust is how strong pulling back is compared with pushing forward (100% is equal).</p>`;
+   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia, Inertia Twist, Flip and Burn, Orbit and Docking. Turn is how fast twist spins the vehicle in Flip and Burn, Orbit and Docking, and Reverse thrust is how strong pulling back is compared with pushing forward (100% is equal).</p>
+   <div class="set"><label for="st-mouseMode">Mouse mode</label><select id="st-mouseMode" style="grid-column:2 / 4"><option value="rel">Relative: fades to centre</option><option value="abs">Absolute: pointer position</option></select></div>` +
+    SLIDERS.filter(([k]) => MOUSE_KEYS.includes(k)).map(sliderRow).join('') +
+    `<p class="note">Relative mouse mode applies in the Momentum drills; the Direct drills stay absolute because they need a held position. Click the pad to lock the mouse. To unlock it, click or press any key. Auto-centre is how fast the deflection fades back to zero, and 100% is the fastest. A stick centres by its own spring, so these three settings are for the mouse only.</p>`;
 
   const feelSelect = $('#st-feel');
   feelSelect.value = presetFor(settings);
@@ -49,7 +56,7 @@ export const mountSettings = (state, save) => {
     SLIDERS.filter(([k]) => ['thrust', 'turn', 'reverse'].includes(k)).forEach(show);
     save();
   });
-  for (const [id, key] of [['#st-mode', 'mode'], ['#shape', 'shape']]) {
+  for (const [id, key] of [['#st-mode', 'mode'], ['#st-mouseMode', 'mouseMode'], ['#shape', 'shape']]) {
     const select = $(id);
     select.value = settings[key];
     select.addEventListener('change', e => { settings[key] = e.target.value; save(); });

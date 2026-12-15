@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEFAULT, DRILLS, GROUPS, ORDER } from '../js/drills/index.js';
+import { DEFAULT, DRILLS, GROUPS, ORDER, isMomentum } from '../js/drills/index.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -28,4 +28,8 @@ test('Inertia stays the default drill even though it sits in the second group', 
 test('the practice card renders a labelled group per category, and the page has one container for them', () => {
   assert.match(read('js/ui/practice.js'), /GROUPS/);
   assert.match(read('index.html'), /<div id="drills"><\/div>/);
+});
+test('isMomentum is true for the Momentum drills only', () => {
+  for (const id of ['coast', 'spin', 'flip', 'docking', 'orbit']) assert.equal(isMomentum(id), true, id);
+  for (const id of ['acquire', 'track', 'hold', 'twist', 'nope']) assert.equal(isMomentum(id), false, id);
 });

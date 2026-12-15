@@ -9,8 +9,8 @@ export const createInput = (state, keyboard, mouse, nav) => ({
     const base = main ? { ...readDevs(devs, main, settings), src: 'pad' } : { ...keyboard.read(dt), raw: [], rawBy: {}, by: {}, src: 'key' };
     const out = { ...base, pad: main?.pad ?? null, key: main?.key ?? null, devs, pads };
     if (settings.input === 'mouse') {
-      const { x, y } = mouse.read();
-      return { ...out, x, y, z: x, src: 'mouse' };
+      const { x, y, rel, locked } = mouse.read(dt);
+      return { ...out, x, y, z: x, src: 'mouse', rel: !!rel, locked: !!locked };
     }
     return out;
   }

@@ -4,7 +4,7 @@ import { $ } from './dom.js';
 import { setBar } from './status.js';
 
 const NAMES = { x: 'X left/right', y: 'Y forward/back', z: 'Z twist' };
-const KEYBOARD_NOTE = '<p class="note">Keyboard demo: arrows for X and Y, Q and E for twist.</p>';
+const KEYBOARD_NOTE = '<p class="note">Keyboard demo: arrows for X and Y, <kbd>Q</kbd> and <kbd>E</kbd> for twist.</p>';
 const esc = s => s.replace(/</g, '&lt;');
 
 export const mountDevices = (state, save) => {

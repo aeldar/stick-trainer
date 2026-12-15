@@ -19,3 +19,7 @@ test('every button with an id is wired up in the JavaScript', () => {
 test('the app starts on the default drill, which is Inertia', () => {
   assert.match(readFileSync(new URL('js/main.js', root), 'utf8'), /selected = DEFAULT/);
 });
+
+test('a finished run unlocks the mouse, so the result card can be clicked', () => {
+  assert.match(readFileSync(new URL('js/main.js', root), 'utf8'), /const finishRun = [\s\S]*?mouse\.unlock\(\)/);
+});

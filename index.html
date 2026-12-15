@@ -75,6 +75,7 @@
     <div class="padbox">
       <div class="strip"><span id="sLeft">Free move</span><span id="sRight"></span></div>
       <canvas id="cv" role="img" aria-label="Stick position trainer pad"></canvas>
+      <div id="padHint" class="hint" hidden></div>
       <div id="result" class="result" hidden>
         <h3 id="rTitle">Result</h3>
         <div id="rBig" class="big"></div>
@@ -184,11 +185,11 @@
   <h2>Questions</h2>
   <details>
     <summary>Which controllers work?</summary>
-    <div><p>Any stick or gamepad that your browser exposes through the Gamepad API. Current versions of Chrome, Edge, Firefox and Safari support it. A browser only shows a device after you press a button or move the stick once. Without a device, a keyboard demo works: arrow keys for X and Y, and Q and E for twist.</p></div>
+    <div><p>Any stick or gamepad that your browser exposes through the Gamepad API. Current versions of Chrome, Edge, Firefox and Safari support it. A browser only shows a device after you press a button or move the stick once. Without a device, a keyboard demo works: arrow keys for X and Y, and <kbd>Q</kbd> and <kbd>E</kbd> for twist.</p></div>
   </details>
   <details>
     <summary>Can I practise with a mouse?</summary>
-    <div><p>Yes. Choose Mouse under Input. The position of the pointer on the pad is the deflection. Progress keeps mouse and stick scores apart, so you can compare them.</p></div>
+    <div><p>Yes. Choose Mouse under Input. In the Direct drills the position of the pointer on the pad is the deflection. In the Momentum drills the mouse is relative by default: movement pushes, then fades back to zero, so you do not have to hold it centred, as with flight assist off in Elite Dangerous. Click the pad to lock the mouse. To unlock it, click or press any key. You can switch back to absolute, and set how fast it centres, in Settings. Progress keeps mouse and stick scores apart, so you can compare them.</p></div>
   </details>
   <details>
     <summary>What does deadzone mean?</summary>

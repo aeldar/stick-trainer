@@ -1,9 +1,9 @@
 // Entry point: owns the state and the frame loop, and wires input, drills, renderer and panels together.
-import { DEFAULT, DRILLS } from './drills/index.js';
+import { DEFAULT, DRILLS, isMomentum } from './drills/index.js';
 import { recordRun } from './history.js';
 import { KEYS, createKeyboard } from './input/keyboard.js';
 import { createInput } from './input/index.js';
-import { createMouse } from './input/mouse.js';
+import { createMouse, hidesCursor } from './input/mouse.js';
 import { createRenderer, readColors } from './render/canvas.js';
 import { browserStorage, load, save } from './settings.js';
 import { mountDevices } from './ui/devices.js';
@@ -22,7 +22,11 @@ const colors = readColors();
 const canvas = document.querySelector('#cv');
 const renderer = createRenderer(canvas, colors);
 const keyboard = createKeyboard();
-const mouse = createMouse(canvas, () => state.settings.shape);
+// Relative mode needs the mouse input, the setting, and a Momentum drill; Direct drills hold a position, so they stay absolute.
+const mouse = createMouse(canvas, () => {
+  const s = state.settings;
+  return { shape: s.shape, sens: s.mouseSens, decay: s.mouseDecay, relative: s.input === 'mouse' && s.mouseMode === 'rel' && isMomentum(selected) };
+});
 const input = createInput(state, keyboard, mouse, navigator);
 const status = mountStatus();
 
@@ -32,13 +36,13 @@ const persist = () => save(state, storage);
 
 const syncInput = () => {
   practice.syncInput();
-  canvas.classList.toggle('mouse', state.settings.input === 'mouse');
 };
 const stopDrill = () => { run = null; result.hide(); practice.setGo('Start'); };
 // A run copies the settings so changing a slider mid-run cannot alter it.
 const startDrill = () => { result.hide(); run = DRILLS[selected].init({ ...state.settings }); practice.setGo('Stop'); };
 
 const finishRun = s => {
+  mouse.unlock();
   const drill = DRILLS[s.id], res = drill.summarize(s);
   const src = s.cfg.input === 'mouse' ? 'mouse' : 'stick', who = src === 'mouse' ? 'Mouse' : 'Stick';
   const { history, prevBest } = recordRun(state.history, s.id, { t: Date.now(), score: res.score, aux: res.aux, src }, drill.dir);
@@ -96,6 +100,7 @@ const frame = now => {
   const dt = Math.min(50, now - last); last = now;
   const p = input.read(dt);
   if (first) { first = false; openDeviceHelp(p); }
+  canvas.classList.toggle('mouse', hidesCursor(p));
   devices.update(p, dt);
   if (run && !run.done) run = DRILLS[run.id].step(run, p, dt);
   if (run?.done && !run.saved) { run = { ...run, saved: true }; finishRun(run); }

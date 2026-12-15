@@ -58,3 +58,7 @@ test('save survives a throwing or missing storage', () => {
   assert.doesNotThrow(() => save({}, { setItem() { throw new Error('quota'); } }));
   assert.doesNotThrow(() => save({}, null));
 });
+test('saved settings from before the mouse options load with their defaults', () => {
+  const { settings } = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { dz: 0.1 } }) }));
+  assert.deepEqual([settings.mouseMode, settings.mouseDecay, settings.mouseSens], ['rel', 1, 1]);
+});

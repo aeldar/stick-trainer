@@ -109,7 +109,19 @@ h2 { margin: 0 0 10px; font: 600 14px/1 var(--display); letter-spacing: .14em; t
     &::before { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation-duration: .9s; }
   }
 }
+/* Same trick as the strip: laid over the pad's bottom margin, outside the outer ring, and scaled with --pad. */
+.hint {
+  position: absolute; z-index: 1; left: 50%; translate: -50% 0; bottom: clamp(6px, calc(var(--pad, 600px) * .016), 14px);
+  pointer-events: none; text-align: center; width: max-content; max-width: calc(var(--pad, 100%) - 24px); color: var(--mute);
+  font: 500 clamp(11px, calc(var(--pad, 600px) * .02), 13px)/1 var(--mono);
+  text-shadow: 0 0 3px var(--panel), 0 0 8px var(--panel);
+}
 @keyframes lamp { 50% { opacity: .35; } }
+/* Key names look like keys, so "Esc" cannot be mistaken for a word. */
+kbd {
+  font: 500 .88em/1 var(--mono); padding: .2em .5em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+  background: var(--panel); color: var(--text); text-shadow: none; white-space: nowrap;
+}
 canvas {
   display: block; margin-inline: auto; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); max-width: 100%;
   &.mouse { cursor: none; touch-action: none; }

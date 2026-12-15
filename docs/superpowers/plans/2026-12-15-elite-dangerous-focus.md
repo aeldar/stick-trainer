@@ -37,8 +37,8 @@ Non-goals: copying game assets, exact ship stats, a flight sim. Keep the site na
 
 | # | Step | Status |
 |---|------|--------|
-| A | Default, naming and SEO basics | done (uncommitted) |
-| B1 | Flip and burn drill (ship with a heading) | todo |
+| A | Default, naming and SEO basics | done (6718400) |
+| B1 | Flip and burn drill (ship with a heading) | done (uncommitted) |
 | B4 | Ship presets | todo |
 | C | Guide pages | todo |
 | B2 | Orbit drill | todo |
@@ -61,7 +61,7 @@ Non-goals: copying game assets, exact ship stats, a flight sim. Keep the site na
 ### B1. Flip and burn
 
 A top-down ship with a heading, like the real ship: thrust acts along the nose, rotation also persists.
-Twist = yaw rate (angular acceleration), y = main thrust forward and back, x = lateral thrust (optional, setting).
+Twist = yaw rate (angular acceleration), y = main thrust forward and back (reverse is weaker, setting `reverse`, default 50%, so a flip beats pulling back), x = lateral thrust (optional, setting; not in the first version, roll is unused).
 Goal: fly to the ring and stop in it. Score: median time to stop. Secondary: overshoots. New file
 `js/drills/flip.js`, ship drawn as a triangle with a velocity line. Tests first (rotation persists, thrust follows the
 heading, settle rule reuses coast's constants).

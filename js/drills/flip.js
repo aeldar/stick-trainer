@@ -1,0 +1,27 @@
+// Flip and Burn: a top-down ship with a heading. Thrust acts along the nose and the turn rate also persists, so to stop
+// you twist the ship around and burn against your speed, as with flight assist off in a space sim.
+import { ZERO } from '../math.js';
+import { bounce, settleRound, summarize } from './coast.js';
+import { newTarget } from './area.js';
+
+export const flip = {
+  id: 'flip', dims: 2, label: 'Flip and Burn', dir: -1,
+  desc: 'A ship with a nose: twist turns it and the turn keeps going until you twist back, and pushing the stick forward burns along the nose, and pulling back burns weaker. To stop, turn the ship around and burn against your speed. Stop inside the ring for 0.5 s. Score is the median time to stop.',
+  fmt: v => `${Math.round(v)} ms`,
+  init: cfg => ({
+    id: 'flip', dims: 2, cfg, n: 0, t: 0, hold: 0, cur: ZERO, vel: ZERO, head: 0, spin: 0, inRing: false, over: 0,
+    target: newTarget(2, ZERO, 0.35, cfg), times: [], done: false, saved: false
+  }),
+  step(s, p, dt) {
+    const sec = dt / 1000;
+    // Heading 0 is up and grows clockwise, so the nose is (sin, -cos) on a screen whose y points down.
+    const spin = s.spin + p.z * s.cfg.turn * sec, head = s.head + spin * sec;
+    // Stick forward is negative y, so the sign flips to make forward burn along the nose.
+    // Reverse thrusters are weaker than the main one, so turning around beats pulling back.
+    const burn = -p.y * s.cfg.thrust * (p.y > 0 ? s.cfg.reverse : 1) * sec;
+    const v = { x: s.vel.x + Math.sin(head) * burn, y: s.vel.y - Math.cos(head) * burn };
+    const { cur, vel } = bounce({ x: s.cur.x + v.x * sec, y: s.cur.y + v.y * sec }, v, s.cfg.shape, s.cfg.reach);
+    return settleRound({ ...s, head, spin }, cur, vel, dt, 2);
+  },
+  summarize
+};

@@ -21,6 +21,23 @@ export const bounce = (cur, vel, kind, r) => {
     : { cur: pos, vel: { x: vel.x - (1 + WALL_KEEP) * vn * n.x, y: vel.y - (1 + WALL_KEEP) * vn * n.y } };
 };
 
+// The round loop shared with Flip and Burn: the ring, the settle timer, overshoots and the next target.
+export const settleRound = (s, cur, vel, dt, dims) => {
+  const inRing = dist(cur, s.target) < s.cfg.size;
+  const settled = inRing && Math.hypot(vel.x, vel.y) < SETTLE_SPEED;
+  const hold = settled ? s.hold + dt : 0;
+  // Leaving the ring after being in it means the brake came too late.
+  const over = s.over + (s.inRing && !inRing ? 1 : 0), t = s.t + dt;
+  if (hold < SETTLE_MS) return { ...s, t, cur, vel, hold, inRing, over };
+  const n = s.n + 1;
+  return {
+    ...s, n, done: n >= s.cfg.rounds, t: 0, cur, vel, hold: 0, inRing: false, over,
+    times: [...s.times, t - hold], target: newTarget(dims, cur, 0.35, s.cfg)
+  };
+};
+
+export const summarize = s => ({ score: median(s.times), aux: `Overshoots ${s.over}` });
+
 // One factory because spin is coast on a single axis; only dims and the UI text differ.
 const makeCoast = meta => ({
   ...meta,
@@ -34,20 +51,9 @@ const makeCoast = meta => ({
     const v = { x: s.vel.x + push.x * s.cfg.thrust * sec, y: s.vel.y + push.y * s.cfg.thrust * sec };
     // A 1D run has no y, so the square wall is enough and keeps y at zero.
     const { cur, vel } = bounce({ x: s.cur.x + v.x * sec, y: s.cur.y + v.y * sec }, v, meta.dims === 2 ? s.cfg.shape : 'square', s.cfg.reach);
-
-    const inRing = dist(cur, s.target) < s.cfg.size;
-    const settled = inRing && Math.hypot(vel.x, vel.y) < SETTLE_SPEED;
-    const hold = settled ? s.hold + dt : 0;
-    // Leaving the ring after being in it means the brake came too late.
-    const over = s.over + (s.inRing && !inRing ? 1 : 0), t = s.t + dt;
-    if (hold < SETTLE_MS) return { ...s, t, cur, vel, hold, inRing, over };
-    const n = s.n + 1;
-    return {
-      ...s, n, done: n >= s.cfg.rounds, t: 0, cur, vel, hold: 0, inRing: false, over,
-      times: [...s.times, t - hold], target: newTarget(meta.dims, cur, 0.35, s.cfg)
-    };
+    return settleRound(s, cur, vel, dt, meta.dims);
   },
-  summarize: s => ({ score: median(s.times), aux: `Overshoots ${s.over}` })
+  summarize
 });
 
 export const coast = makeCoast({

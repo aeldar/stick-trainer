@@ -11,7 +11,10 @@ const SLIDERS = [
   ['duration', 'Run length', 15, 90, 5, v => `${v} s`],
   ['speed', 'Track speed', 0.5, 2, 0.1, v => `${v.toFixed(1)}x`],
   ['gain', 'Rate gain', 0.5, 3, 0.1, v => v.toFixed(1)],
-  ['thrust', 'Thrust', 0.5, 5, 0.1, v => v.toFixed(1)]
+  ['thrust', 'Thrust', 0.5, 5, 0.1, v => v.toFixed(1)],
+  // The default of 12 flips the ship 180 degrees in about a second at full twist.
+  ['turn', 'Turn', 4, 24, 0.5, v => v.toFixed(1)],
+  ['reverse', 'Reverse thrust', 0.1, 1, 0.05, v => `${Math.round(v * 100)}%`]
 ];
 
 const sliderRow = ([k, name, lo, hi, step]) =>
@@ -22,7 +25,7 @@ export const mountSettings = (state, save) => {
   $('#areaSliders').innerHTML = SLIDERS.filter(([k]) => k === 'reach').map(sliderRow).join('');
   $('#settings').innerHTML = SLIDERS.filter(([k]) => k !== 'reach').map(sliderRow).join('') +
     `<div class="set"><label for="st-mode">Track input</label><select id="st-mode" style="grid-column:2 / 4"><option value="abs">Absolute: cursor follows stick</option><option value="rate">Rate: stick moves cursor</option></select></div>
-   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia and Inertia Twist.</p>`;
+   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia, Inertia Twist and Flip and Burn. Turn is how fast twist spins the ship in Flip and Burn, and Reverse thrust is how strong pulling back is compared with pushing forward (100% is equal).</p>`;
 
   for (const [k, , , , , format] of SLIDERS) {
     const input = $(`#st-${k}`), out = $(`#so-${k}`);

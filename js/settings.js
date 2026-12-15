@@ -1,6 +1,6 @@
 // Persisted settings. Storage is passed in so tests can fake it and a blocked localStorage cannot crash the app.
 export const STORE = 'sticktrainer.v1';
-export const DEFAULTS = { padId: null, maps: {}, dz: 0.02, expo: 0, size: 0.12, rounds: 10, duration: 30, gain: 1.6, thrust: 2, speed: 1, mode: 'abs', shape: 'circle', reach: 0.8, input: 'stick' };
+export const DEFAULTS = { padId: null, maps: {}, dz: 0.02, expo: 0, size: 0.12, rounds: 10, duration: 30, gain: 1.6, thrust: 2, turn: 12, reverse: 0.5, speed: 1, mode: 'abs', shape: 'circle', reach: 0.8, input: 'stick' };
 
 // Reading `localStorage` itself can throw (blocked cookies), so it is wrapped.
 export const browserStorage = () => {

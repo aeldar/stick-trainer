@@ -1,55 +1,69 @@
-// "Device and axes" panel: device picker, per-axis mapping with Detect and Flip, and the raw axis bars.
-import { getPads, mapFor, pickPad, startDetect, stepDetect } from '../input/gamepad.js';
+// The "Devices" card (device picker and raw axis bars) and the "Axis mapping" card (per-channel device and axis with Detect and Flip).
+import { CHANNELS, deviceLabel, mapFor, setChanPad, startDetect, stepDetect } from '../input/gamepad.js';
 import { $ } from './dom.js';
 import { setBar } from './status.js';
 
-const CHANNELS = [['x', 'X roll'], ['y', 'Y pitch'], ['z', 'Z twist']];
+const NAMES = { x: 'X roll', y: 'Y pitch', z: 'Z twist' };
 const KEYBOARD_NOTE = '<p class="note">Keyboard demo: arrows for X and Y, Q and E for twist.</p>';
+const esc = s => s.replace(/</g, '&lt;');
 
 export const mountDevices = (state, save) => {
-  const padSel = $('#padSel'), maps = $('#maps'), rawBox = $('#raw');
+  const padSel = $('#padSel'), padLabel = $('#padLabel'), padNote = $('#padNote'), maps = $('#maps'), rawBox = $('#raw');
   let detect = null, sig = '', latest = null;
 
   // Rebuilding the panel every frame would close open dropdowns, so it is rebuilt only when this signature changes.
   const sync = p => {
-    const id = p.pad?.id ?? '', n = p.pad?.axes.length ?? 0;
-    const next = `${p.pads.map(d => d.id).join('|')}#${id}#${n}#${detect?.ch ?? ''}`;
+    const n = p.pad?.axes.length ?? 0, multi = p.devs.length > 1;
+    const next = [p.devs.map(d => `${d.key}:${d.pad.axes.length}`).join('|'), p.key, CHANNELS.map(ch => p.by[ch]).join(','), detect?.ch ?? ''].join('#');
     if (next === sig) return;
     sig = next;
-    padSel.innerHTML = p.pads.length
-      ? p.pads.map(d => `<option value="${encodeURIComponent(d.id)}"${d.id === id ? ' selected' : ''}>${d.id.slice(0, 60).replace(/</g, '&lt;')}</option>`).join('')
+    // The picker never moves. With two devices it becomes the main device, which is the default for every row.
+    padLabel.textContent = multi ? 'Main device' : 'Device';
+    padNote.hidden = !multi;
+    padSel.innerHTML = p.devs.length
+      ? p.devs.map(d => `<option value="${encodeURIComponent(d.key)}"${d.key === p.key ? ' selected' : ''}>${esc(deviceLabel(d, 60))}</option>`).join('')
       : '<option>No stick found</option>';
-    padSel.disabled = !p.pads.length;
+    padSel.disabled = !p.devs.length;
     if (!p.pad) { maps.innerHTML = KEYBOARD_NOTE; rawBox.innerHTML = ''; return; }
-    const m = mapFor(state.settings, id);
-    const opts = i => Array.from({ length: n }, (_, k) => `<option value="${k}"${k === i ? ' selected' : ''}>Axis ${k}</option>`).join('');
-    maps.innerHTML = CHANNELS.map(([k, name]) =>
-      `<div class="map"><span>${name}</span><select data-ch="${k}" aria-label="${name} axis">${opts(m[k])}</select>
+    const opts = (count, i) => Array.from({ length: count }, (_, k) => `<option value="${k}"${k === i ? ' selected' : ''}>Axis ${k}</option>`).join('');
+    // Each row names the device it really uses; a saved choice that is not connected shows the main device and is kept for when it returns.
+    const devOpts = ch => p.devs.map(d =>
+      `<option value="${encodeURIComponent(d.key)}"${d.key === p.by[ch] ? ' selected' : ''}>${esc(deviceLabel(d, 30))}</option>`).join('');
+    maps.innerHTML = CHANNELS.map(k => {
+      const dev = p.devs.find(d => d.key === p.by[k]), m = mapFor(state.settings, dev.key);
+      return `<div class="map">
+     <span>${NAMES[k]}</span>${multi ? `<select class="dev" data-dev="${k}" aria-label="${NAMES[k]} device">${devOpts(k)}</select>` : ''}<select data-ch="${k}" aria-label="${NAMES[k]} axis">${opts(dev.pad.axes.length, m[k])}</select>
      <label class="row" style="gap:4px"><input type="checkbox" data-inv="${k}"${m[`i${k}`] ? ' checked' : ''}>Flip</label>
-     <button class="btn small" type="button" data-detect="${k}">${detect?.ch === k ? 'Move axis...' : 'Detect'}</button></div>`).join('');
+     <button class="btn small" type="button" data-detect="${k}">${detect?.ch === k ? 'Move axis...' : 'Detect'}</button></div>`;
+    }).join('');
     rawBox.innerHTML = Array.from({ length: n }, (_, k) => `<div class="axis"><span>Axis ${k}</span><div class="bar"><i id="rw-${k}"></i></div><output id="ro-${k}">0.00</output></div>`).join('');
   };
 
   padSel.addEventListener('change', () => { state.settings.padId = decodeURIComponent(padSel.value); save(); sig = ''; });
   maps.addEventListener('change', e => {
     if (!latest?.pad) return;
-    const m = mapFor(state.settings, latest.pad.id);
-    if (e.target.dataset.ch) m[e.target.dataset.ch] = +e.target.value;
-    if (e.target.dataset.inv) m[`i${e.target.dataset.inv}`] = e.target.checked;
+    const { dev, ch, inv } = e.target.dataset;
+    // A row set to the main device stores nothing, so it keeps following the main device.
+    if (dev) { const key = decodeURIComponent(e.target.value); state.settings.chanPad = setChanPad(state.settings.chanPad, dev, key === latest.key ? '' : key); detect = null; }
+    // Axis and Flip belong to the device that supplies the row's channel.
+    const m = (ch || inv) && mapFor(state.settings, latest.by[ch ?? inv]);
+    if (ch) m[ch] = +e.target.value;
+    if (inv) m[`i${inv}`] = e.target.checked;
     save();
   });
   maps.addEventListener('click', e => {
     const b = e.target.closest('[data-detect]');
     if (!b || !latest?.pad) return;
-    detect = startDetect(latest.pad, b.dataset.detect);
+    const key = latest.by[b.dataset.detect];
+    detect = { ...startDetect(latest.devs.find(d => d.key === key).pad, b.dataset.detect), key };
     sig = '';
   });
 
-  // Detect ends on a big enough move (the axis is saved) or after 8 seconds.
+  // Detect ends on a big enough move (the axis is saved) or after 8 seconds. It watches the row's own device.
   const runDetect = (p, dt) => {
     if (!detect || !p.pad) return;
-    const r = stepDetect(detect, p.raw, dt);
-    if (r.axis !== null) { mapFor(state.settings, p.pad.id)[detect.ch] = r.axis; save(); }
+    const r = stepDetect(detect, p.rawBy[detect.key] ?? [], dt);
+    if (r.axis !== null) { mapFor(state.settings, detect.key)[detect.ch] = r.axis; save(); }
     detect = r.detect;
     if (!detect) sig = '';
   };

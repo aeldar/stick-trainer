@@ -1,4 +1,5 @@
 // Header pill, live axis bars and the strip above the pad. Written every frame; the DOM is cheap here.
+import { padLabel } from '../input/gamepad.js';
 import { clamp } from '../math.js';
 import { DRILLS } from '../drills/index.js';
 import { $ } from './dom.js';
@@ -38,7 +39,7 @@ export const mountStatus = () => {
   return {
     update(p, run, settings) {
       if (settings.input === 'mouse') { pill.className = 'pill ok'; pill.textContent = 'Mouse input: position on the pad is the deflection'; }
-      else if (p.pad) { pill.className = 'pill ok'; pill.textContent = p.pad.id.slice(0, 70); }
+      else if (p.pad) { pill.className = 'pill ok'; pill.textContent = padLabel(p); }
       else { pill.className = 'pill warn'; pill.textContent = 'No stick found. Move it or press a button. Keyboard demo is active.'; }
       for (const [k] of AXES) { setBar($(`#lv-${k}`), clamp(p[k], -1, 1)); $(`#lo-${k}`).textContent = p[k].toFixed(2); }
       [$('#sLeft').textContent, $('#sRight').textContent] = stripText(run);

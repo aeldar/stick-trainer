@@ -137,9 +137,13 @@ test('the guides keep a general tone: vehicle, not ship, and no search or game-a
   }
 });
 
-test('the joystick page does not promise two-device support', () => {
-  const html = guides.find(g => g.url.endsWith('joystick-setup/')).html;
-  assert.match(text(html), /not supported yet/i);
+test('the joystick page describes two-device support accurately', () => {
+  const t = text(guides.find(g => g.url.endsWith('joystick-setup/')).html);
+  assert.doesNotMatch(t, /not supported yet/i);
+  assert.match(t, /Chrome-based browsers list each stick separately/);
+  assert.match(t, /#2/);
+  // No hardware claims: the feature is not tested on named devices.
+  assert.doesNotMatch(t, /tested (with|on)/i);
 });
 
 test('the trainer page links to every guide from the footer, and the Help dialog mentions them', () => {

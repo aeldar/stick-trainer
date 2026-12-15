@@ -96,12 +96,18 @@
 
   <aside class="setup">
     <details id="deviceBox">
-      <summary>Device and axes</summary>
+      <summary>Devices</summary>
       <div>
-        <select id="padSel" aria-label="Device"></select>
+        <div class="main-dev"><label for="padSel" id="padLabel">Device</label><select id="padSel"></select><p class="note" id="padNote" hidden>The raw axes below show this device, and every row in Axis mapping set to it follows this choice.</p></div>
+        <details style="border:0;padding:0;background:none"><summary style="padding:8px 0">All raw axes</summary><div id="raw"></div></details>
+      </div>
+    </details>
+
+    <details id="mapBox">
+      <summary>Axis mapping</summary>
+      <div>
         <div id="maps"></div>
         <p class="note">Press Detect, then move only that axis through its full travel. Your browser shows a stick only after you move it or press a button once.</p>
-        <details style="border:0;padding:0;background:none"><summary style="padding:8px 0">All raw axes</summary><div id="raw"></div></details>
       </div>
     </details>
 
@@ -165,7 +171,7 @@
   <p>Acquire on one axis only: the twist axis of a stick with a twisting handle. Move the marker into the band, hold it, and return to centre.</p>
 
   <h2>Match your own setup</h2>
-  <p>Set the deadzone and response curve to the values you use in your game. Choose a circular or square active area, the ring size, the number of rounds and the run length. Map any axis of your device to roll, pitch and twist with the Detect button, and flip an axis that is inverted. Your settings are saved in the browser.</p>
+  <p>Set the deadzone and response curve to the values you use in your game. Choose a circular or square active area, the ring size, the number of rounds and the run length. Map any axis of your device to roll, pitch and twist with the Detect button, and flip an axis that is inverted. If you fly with two devices, such as a stick and a throttle, plug in both and move each once. Every roll, pitch and twist row in Axis mapping then gets a Device list, and the other choices on that row (Axis, Flip, Detect) apply to the device you picked there. The Device picker in Devices becomes the main device, and rows set to it follow it. Two sticks of the same model may be listed with a #2 after the name. Your settings are saved in the browser.</p>
   <p>Vehicle feel, at the top of Settings, sets Thrust, Turn and Reverse thrust together, from a nimble vehicle to a sluggish one. It is an approximate feel for practice, not the numbers of any game, so use the sliders to match what you fly. It affects Inertia, Inertia Twist, Flip and Burn, Orbit and Docking.</p>
 
   <h2>Questions</h2>

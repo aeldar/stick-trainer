@@ -30,6 +30,25 @@ test('load does not share the maps object with DEFAULTS', () => {
   load(null).settings.maps.a = 1;
   assert.deepEqual(DEFAULTS.maps, {});
 });
+test('chanPad defaults to an empty object', () => {
+  assert.deepEqual(load(null).settings.chanPad, {});
+  assert.deepEqual(DEFAULTS.chanPad, {});
+});
+test('a saved chanPad is kept', () => {
+  const db = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { chanPad: { y: 'B' } } }) }));
+  assert.deepEqual(db.settings.chanPad, { y: 'B' });
+});
+test('a malformed chanPad is reset', () => {
+  for (const bad of [5, 'x', [1], null, true]) {
+    const db = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { chanPad: bad } }) }));
+    assert.deepEqual(db.settings.chanPad, {}, JSON.stringify(bad));
+  }
+});
+test('load does not share the chanPad object with DEFAULTS or between loads', () => {
+  load(null).settings.chanPad.y = 'B';
+  assert.deepEqual(DEFAULTS.chanPad, {});
+  assert.deepEqual(load(null).settings.chanPad, {});
+});
 test('save writes JSON under the store key', () => {
   const s = fakeStorage(), db = { settings: { dz: 0.3 }, history: {} };
   save(db, s);

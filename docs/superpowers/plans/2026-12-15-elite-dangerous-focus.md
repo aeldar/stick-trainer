@@ -43,7 +43,7 @@ Non-goals: copying game assets, exact vehicle stats, a flight sim. Keep the site
 | C | Guide pages | done (61f0f66) |
 | B2 | Orbit drill | done (0d782eb) |
 | B3 | Docking drill | done (4101d4b) |
-| B5 | Two devices (separate twist and thrust device) | todo |
+| B5 | Two devices (separate twist and thrust device) | done (uncommitted) |
 
 ### A. Default, naming and SEO basics
 
@@ -114,3 +114,14 @@ crashes at every Vehicle feel; one that never brakes docks none.
 Let the user pick a separate device for twist and thrust (many players use two sticks). Today `padId` and `maps`
 describe one device; this needs a per-axis device choice in settings and in the Device panel. Keep the one-device
 default.
+
+Built: setting `chanPad` (`{}` by default, fresh per load, malformed value reset) maps `x`, `y`, `z` to a device key; missing means the main
+device (`padId`, else the first pad). `deviceKey` in `js/input/gamepad.js` is the plain `pad.id` for the first device with that id and `id#2`,
+`id#3` for later twins, in `getGamepads()` order, and is used for `padId`, `chanPad`, `maps` and the select values. Axis maps stay per device,
+so a channel uses `mapFor(settings, key)` and that device's flip flag. A chosen device that is not connected quietly falls back to the main one
+(the saved choice is kept for when it returns); no main device behaves as before. Pure helpers: `keyPads`, `chanDevs`, `readDevs`, `setChanPad`,
+`deviceLabel`, `padLabel`. `p` keeps `x, y, z, raw, src, pad, pads` and adds `key`, `devs`, `rawBy` and `by` (channel to key). UI: with two or
+more devices each channel row gets a Device select on its own line (Main device plus each device), and Axis, Flip and Detect act on that row's
+device; the raw bars stay on the main device with a short note. The header pill shows both short names (30 characters each) when channels come
+from more than one device. Mouse mode and the keyboard demo ignore `chanPad`. Help dialog, joystick guide and README updated. Not tested on
+real hardware.

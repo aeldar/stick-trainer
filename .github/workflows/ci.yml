@@ -39,6 +39,8 @@ jobs:
       - run: node scripts/lastmod.js _site/sitemap.xml
       # A bad date fails the build, and so the deploy, instead of reaching search engines.
       - run: node scripts/lastmod.js --check _site/sitemap.xml
+      # The build id (date, commit count, hash) goes into the deployed page; the source keeps `dev`.
+      - run: node scripts/build-id.js _site
       # Pages caches every file for 10 minutes and we can't change that, so new URLs per deploy.
       - run: node scripts/stamp.js _site ${{ github.sha }}
       - uses: actions/upload-pages-artifact@v5

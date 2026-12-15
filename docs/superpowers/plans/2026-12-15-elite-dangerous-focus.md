@@ -42,7 +42,7 @@ Non-goals: copying game assets, exact vehicle stats, a flight sim. Keep the site
 | B4 | Vehicle presets | done (f22f11a) |
 | C | Guide pages | done (61f0f66) |
 | B2 | Orbit drill | done (0d782eb) |
-| B3 | Docking drill | done (uncommitted) |
+| B3 | Docking drill | done (4101d4b) |
 | B5 | Two devices (separate twist and thrust device) | todo |
 
 ### A. Default, naming and SEO basics

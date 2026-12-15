@@ -193,15 +193,18 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   & .about { margin-top: 0; }
 }
 .help-close { float: right; margin: 0 0 8px 12px; }
-.top-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.top-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
 /* On wide screens keep the title and the actions on one row, right-aligned: the status pill is the part that gives way and
    wraps its text. Without this, the pill plus the Guides and Help buttons were a few pixels too wide, and the whole group
    dropped under the title at the left. Narrow screens still wrap, as before. */
 @media (width > 900px) {
-  .top { flex-wrap: nowrap; column-gap: 12px; }
+  /* Both sides stick to the top, so a tall pill does not push the title down either. */
+  .top { flex-wrap: nowrap; column-gap: 12px; align-items: flex-start; }
   .brand { flex-shrink: 0; }
-  /* Top-aligned with the title: the row is as tall as the 34px title line, so the controls centre on the title, not on the tagline too. */
-  .top-actions { flex-wrap: nowrap; min-width: 0; justify-content: flex-end; align-self: flex-start; min-height: 34px; }
+  /* Top-aligned with the title line (34px tall), not centred on the title and tagline together. */
+  .top-actions { flex-wrap: nowrap; min-width: 0; justify-content: flex-end; }
+  /* Items stick to the top, so a pill that wraps onto several lines does not pull the buttons down with it. */
+  .top-actions > * { margin-top: 2px; }
   .pill { min-width: 0; }
   /* The buttons keep their size and the pill gives way. */
   .top-actions > :not(.pill) { flex-shrink: 0; }

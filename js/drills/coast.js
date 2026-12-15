@@ -1,5 +1,5 @@
-// Coast (2D) and Spin (1D): flight assist off. The stick is thrust, not position, so the cursor keeps
-// its speed until you thrust back. Reach the ring, then stop inside it. Both share one state machine.
+// Coast (2D) and Spin (1D), shown as Inertia and Inertia Twist. The stick is thrust, not position, so the cursor keeps
+// its speed until you thrust back, as with flight assist off in space sims. Reach the ring, then stop inside it. Both share one state machine.
 import { dist, median, ZERO } from '../math.js';
 import { inArea, newTarget, posOf } from './area.js';
 
@@ -51,12 +51,12 @@ const makeCoast = meta => ({
 });
 
 export const coast = makeCoast({
-  id: 'coast', dims: 2, label: 'Coast', dir: -1,
-  desc: 'Flight assist off. The stick pushes, it does not steer: the cursor keeps drifting until you push back. Fly into the ring and stop there for 0.5 s. Score is the median time to stop.',
+  id: 'coast', dims: 2, label: 'Inertia', dir: -1,
+  desc: 'The stick pushes, it does not steer: the cursor keeps drifting until you push back, like flight assist off in a space sim. Fly into the ring and stop there for 0.5 s. Score is the median time to stop.',
   fmt: v => `${Math.round(v)} ms`
 });
 export const spin = makeCoast({
-  id: 'spin', dims: 1, label: 'Spin', dir: -1,
-  desc: 'Coast on the twist axis only, like yaw with flight assist off. Turn the marker into the band and stop it there.',
+  id: 'spin', dims: 1, label: 'Inertia Twist', dir: -1,
+  desc: 'Inertia on the twist axis only, like yaw with flight assist off. Turn the marker into the band and stop it there.',
   fmt: v => `${Math.round(v)} ms`
 });

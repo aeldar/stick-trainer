@@ -65,3 +65,8 @@ test('coast and spin are registered', () => {
   assert.deepEqual(ORDER, Object.keys(DRILLS));
   assert.ok(ORDER.includes('coast') && ORDER.includes('spin'));
 });
+test('Inertia is the first drill, and the chips use the new labels with the old ids', () => {
+  assert.equal(ORDER[0], 'coast');
+  assert.equal(DRILLS.coast.label, 'Inertia');
+  assert.equal(DRILLS.spin.label, 'Inertia Twist');
+});

@@ -4,5 +4,6 @@ import { coast, spin } from './coast.js';
 import { hold } from './hold.js';
 import { track } from './track.js';
 
-export const DRILLS = { acquire, track, hold, twist, coast, spin };
-export const ORDER = ['acquire', 'track', 'hold', 'twist', 'coast', 'spin'];
+export const DRILLS = { coast, spin, acquire, track, hold, twist };
+// Inertia leads because it is what the site is for; its twist twin follows so the two share a row.
+export const ORDER = ['coast', 'spin', 'acquire', 'track', 'hold', 'twist'];

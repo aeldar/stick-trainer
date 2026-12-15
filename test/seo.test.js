@@ -9,12 +9,35 @@ const ORIGIN = 'https://sticktrainer.eu/';
 
 // First match of a tag attribute, e.g. meta[name=description] content.
 const meta = (attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
+// Every JSON-LD block on the page, parsed, so each schema type can be checked on its own.
+const ldBlocks = () => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+const ldOf = type => ldBlocks().find(b => b['@type'] === type);
+// Everything before the Help dialog: the app itself.
+const page = html.split('<dialog')[0];
+const dialog = html.split('<dialog')[1].split('</dialog>')[0];
+const footer = html.split('<footer')[1];
+const text = s => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+const DRILL_HEADINGS = ['Inertia', 'Inertia Twist', 'Acquire', 'Track', 'Hold', 'Twist'];
+const DISCLAIMER = /Unofficial, not affiliated with Frontier Developments/;
 
 test('title and description fit what search results show', () => {
   const title = html.match(/<title>([^<]*)<\/title>/)[1];
   assert.ok(title.length >= 20 && title.length <= 60, `title is ${title.length} chars`);
   const d = meta('name', 'description');
   assert.ok(d && d.length >= 70 && d.length <= 160, `description is ${d?.length} chars`);
+});
+test('title, description and social tags are general, with Elite Dangerous and flight assist off as examples', () => {
+  assert.match(html.match(/<title>([^<]*)<\/title>/)[1], /Joystick Practice for Space Sims/);
+  assert.match(meta('name', 'description'), /Elite Dangerous/);
+  assert.match(meta('name', 'description'), /flight assist off/i);
+  const social = t => meta(t.startsWith('og') ? 'property' : 'name', t);
+  for (const t of ['og:title', 'twitter:title']) assert.match(social(t), /Space Sims/, t);
+  for (const t of ['og:description', 'twitter:description']) assert.match(social(t), /Elite Dangerous/, t);
+  assert.match(ldOf('WebApplication').description, /Elite Dangerous/);
+});
+test('the title has a visible tagline next to it', () => {
+  const header = html.split('<header')[1].split('</header>')[0];
+  assert.match(text(header.match(/<p class="tagline">([\s\S]*?)<\/p>/)?.[1] ?? ''), /^Joystick precision and inertia practice, for space sims like Elite Dangerous$/);
 });
 test('canonical URL is the custom domain', () => {
   assert.match(html, new RegExp(`<link rel="canonical" href="${ORIGIN}">`));
@@ -29,16 +52,14 @@ test('Open Graph and Twitter tags are complete and point to real files', () => {
   assert.ok(image.startsWith(ORIGIN) && existsSync(new URL(image.slice(ORIGIN.length), root)));
 });
 test('JSON-LD parses and describes a free web app', () => {
-  const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
-  assert.ok(raw, 'no JSON-LD block');
-  const data = JSON.parse(raw);
-  assert.equal(data['@type'], 'WebApplication');
+  const data = ldOf('WebApplication');
+  assert.ok(data, 'no WebApplication JSON-LD block');
   assert.equal(data.url, ORIGIN);
   assert.equal(data.offers.price, '0');
 });
 test('the page has crawlable text without JavaScript', () => {
   assert.match(html, /<h1>/);
-  for (const drill of ['Acquire', 'Track', 'Hold', 'Twist', 'Coast', 'Spin']) assert.match(html, new RegExp(`<h3>${drill}</h3>`));
+  for (const drill of DRILL_HEADINGS) assert.match(html, new RegExp(`<h3>${drill}</h3>`));
   assert.match(html, /<noscript>/);
 });
 test('favicon is linked and exists', () => {
@@ -83,10 +104,18 @@ test('a privacy section explains local storage, cookies and hosting, and is link
 test('the About text lives in a labelled Help dialog', () => {
   assert.match(html, /<dialog id="help" aria-labelledby="about-title">/);
   assert.match(html, /id="helpBtn"/);
-  const dialog = html.split('<dialog')[1] ?? '';
-  for (const drill of ['Acquire', 'Track', 'Hold', 'Twist', 'Coast', 'Spin']) assert.match(dialog, new RegExp(`<h3>${drill}</h3>`));
+  for (const drill of DRILL_HEADINGS) assert.match(dialog, new RegExp(`<h3>${drill}</h3>`));
 });
 
 test('the About text is visible without JavaScript', () => {
   assert.match(html, /<noscript>\s*<style>[^<]*#help/);
+});
+
+test('the Help dialog explains flight assist off and keeps it off the main page', () => {
+  for (const word of [/Inertia and flight assist off/, /Elite Dangerous/, /FA off/]) assert.match(dialog, word);
+  assert.doesNotMatch(page, /id="fa-off"/);
+});
+test('the unofficial disclaimer is in the footer and the Help dialog', () => {
+  assert.match(footer, DISCLAIMER);
+  assert.match(dialog, DISCLAIMER);
 });

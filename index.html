@@ -3,29 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stick Trainer: Joystick and Gamepad Precision Practice</title>
-<meta name="description" content="Free browser trainer for precise joystick control. Practice aiming, tracking and holding with a gamepad stick or a mouse. No install, no sign-up.">
+<title>Stick Trainer: Joystick Practice for Space Sims</title>
+<meta name="description" content="Free joystick and gamepad practice for space sims. Train thrust and inertia, like flight assist off in Elite Dangerous, right in your browser.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://sticktrainer.eu/">
 <meta name="theme-color" content="#0d1117">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stick Trainer">
-<meta property="og:title" content="Stick Trainer: Joystick and Gamepad Precision Practice">
-<meta property="og:description" content="Free browser trainer for precise joystick control. Practice aiming, tracking and holding with a gamepad stick or a mouse.">
+<meta property="og:title" content="Stick Trainer: Joystick Practice for Space Sims">
+<meta property="og:description" content="Free joystick and gamepad practice for space sims. Train thrust and inertia, like flight assist off in Elite Dangerous, right in your browser.">
 <meta property="og:url" content="https://sticktrainer.eu/">
 <meta property="og:image" content="https://sticktrainer.eu/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Stick Trainer pad with a target ring and a crosshair cursor">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stick Trainer: Joystick Practice for Space Sims">
+<meta name="twitter:description" content="Free joystick and gamepad practice for space sims. Train thrust and inertia, like flight assist off in Elite Dangerous, right in your browser.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Stick Trainer",
   "url": "https://sticktrainer.eu/",
-  "description": "Free browser trainer for precise joystick control. Practice aiming, tracking and holding with a gamepad stick or a mouse.",
+  "description": "Free joystick and gamepad practice for space sims. Train thrust and inertia, like flight assist off in Elite Dangerous, right in your browser.",
   "applicationCategory": "GameApplication",
   "operatingSystem": "Any (web browser)",
   "browserRequirements": "Requires JavaScript. Stick input needs a browser with the Gamepad API.",
@@ -43,7 +45,7 @@
 </head>
 <body>
 <header class="top">
-  <h1>Stick <b>Trainer</b></h1>
+  <div class="brand"><h1>Stick <b>Trainer</b></h1><p class="tagline">Joystick precision and inertia practice, for space sims like Elite Dangerous</p></div>
   <div class="top-actions"><span id="pill" class="pill warn">Looking for a stick</span><button id="helpBtn" class="btn small" type="button">Help</button></div>
 </header>
 <noscript><p class="note">Stick Trainer needs JavaScript to run the drills. The explanation of what it does is shown below.</p></noscript>
@@ -111,14 +113,25 @@
     <div class="row" style="margin-top:10px"><button id="reset" class="btn small">Clear history</button></div>
   </section>
 </main>
+
 <dialog id="help" aria-labelledby="about-title">
 <form method="dialog" class="help-close"><button class="btn small">Close</button></form>
 <section class="about" aria-labelledby="about-title">
   <h2 id="about-title">What is Stick Trainer?</h2>
   <p>Stick Trainer is a free practice tool for precise joystick control. Plug in a gamepad or a flight stick, or use a mouse, and train the fine movements that matter in games and simulators: reaching a point quickly, following a moving target, and holding steady against drift.</p>
   <p>Everything runs in your browser. There is nothing to install and no account to create, and your scores stay on your device.</p>
+  <p>Unofficial, not affiliated with Frontier Developments. Elite Dangerous is named only to describe what the drills practise.</p>
+
+  <h2>Inertia and flight assist off</h2>
+  <p>In space sims and some flight games, nothing slows you down by itself. Speed and turn rate stay until you thrust the other way, so every move needs a second push to cancel it. That takes practice, and short drills are a calm way to build the habit of pushing, waiting and braking in time.</p>
+  <p>Elite Dangerous is a good example. Its flight assist is the ship computer that brakes you and steadies your spin, and with flight assist off (FA off) you do that work yourself. Stick Trainer uses a simple flat model to train the same feel. It does not copy the numbers of any ship or game.</p>
 
   <h2>The drills</h2>
+  <h3>Inertia</h3>
+  <p>The stick does not steer the cursor, it pushes it, and the cursor keeps its speed until you push the other way, like flight assist off. Fly into the ring and stop inside it for half a second. A dashed line shows where you will be in half a second if you let go. The score is the median time to stop, and the run also counts overshoots, where you left the ring after reaching it. The thrust slider sets how hard the stick pushes.</p>
+  <h3>Inertia Twist</h3>
+  <p>Inertia on the twist axis only, like yaw with flight assist off. Turn the marker into the band and stop it there.</p>
+
   <h3>Acquire</h3>
   <p>A ring appears on the pad. Deflect the stick to it, hold it for 0.4 seconds, then return to centre. Your score is the median time to reach the ring, so lower is better. Each run also reports path efficiency, which shows how straight your movement was.</p>
   <h3>Track</h3>
@@ -127,11 +140,6 @@
   <p>The cursor drifts by itself, and the drift grows during the run. Counter it with small inputs to stay in the centre ring. The score is the percent of time inside, and the run also reports the RMS error, a measure of how far you strayed.</p>
   <h3>Twist</h3>
   <p>Acquire on one axis only: the twist axis of a stick with a twisting handle. Move the marker into the band, hold it, and return to centre.</p>
-
-  <h3>Coast</h3>
-  <p>Flight assist off, as in a space sim with Newtonian physics. The stick does not steer the cursor, it pushes it, and the cursor keeps its speed until you push the other way. Fly into the ring and stop inside it for half a second. Every move needs a second push to cancel it. A dashed line shows where you will be in half a second if you let go. The score is the median time to stop, and the run also counts overshoots, where you left the ring after reaching it. The thrust slider sets how hard the stick pushes.</p>
-  <h3>Spin</h3>
-  <p>Coast on the twist axis only, like yaw with flight assist off. Turn the marker into the band and stop it there.</p>
 
   <h2>Match your own setup</h2>
   <p>Set the deadzone and response curve to the values you use in your game. Choose a circular or square active area, the ring size, the number of rounds and the run length. Map any axis of your device to roll, pitch and twist with the Detect button, and flip an axis that is inverted. Your settings are saved in the browser.</p>
@@ -166,6 +174,7 @@
 
 <footer class="foot">
   <p>Stick Trainer is free and open source under the <a href="https://github.com/aeldar/stick-trainer/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/aeldar/stick-trainer">Source code on GitHub</a>. <a href="https://liberapay.com/aeldar">Support on Liberapay</a>. <a href="https://ko-fi.com/C2W02CFU9U">Tip on Ko-fi</a>. <a href="#privacy">Privacy</a>.</p>
+  <p>Unofficial, not affiliated with Frontier Developments.</p>
   <!-- Self-hosted copies of the buttons, so loading the page makes no request to Liberapay or Ko-fi. Liberapay is CC0 (https://github.com/liberapay/liberapay.com#license); Ko-fi allows its badges for promoting your page (https://help.ko-fi.com/hc/en-us/articles/360007169493). -->
   <p class="donate"><a href="https://liberapay.com/aeldar/donate"><img src="img/liberapay-donate.svg" width="83" height="30" alt="Donate using Liberapay"></a><a href="https://ko-fi.com/C2W02CFU9U"><img src="img/kofi-button.png" width="119" height="30" alt="Buy me a coffee on Ko-fi"></a></p>
 </footer>

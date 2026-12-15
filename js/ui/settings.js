@@ -22,7 +22,7 @@ export const mountSettings = (state, save) => {
   $('#areaSliders').innerHTML = SLIDERS.filter(([k]) => k === 'reach').map(sliderRow).join('');
   $('#settings').innerHTML = SLIDERS.filter(([k]) => k !== 'reach').map(sliderRow).join('') +
     `<div class="set"><label for="st-mode">Track input</label><select id="st-mode" style="grid-column:2 / 4"><option value="abs">Absolute: cursor follows stick</option><option value="rate">Rate: stick moves cursor</option></select></div>
-   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Coast and Spin.</p>`;
+   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia and Inertia Twist.</p>`;
 
   for (const [k, , , , , format] of SLIDERS) {
     const input = $(`#st-${k}`), out = $(`#so-${k}`);

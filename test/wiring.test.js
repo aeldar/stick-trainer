@@ -15,3 +15,7 @@ test('every button with an id is wired up in the JavaScript', () => {
   assert.ok(ids.length >= 4);
   for (const id of ids) assert.ok(js.includes(`#${id}`), `button #${id} has no handler`);
 });
+
+test('the app starts on the first drill in ORDER, which is Inertia', () => {
+  assert.match(readFileSync(new URL('js/main.js', root), 'utf8'), /selected = ORDER\[0\]/);
+});

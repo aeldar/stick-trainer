@@ -1,0 +1,94 @@
+# Elite Dangerous focus: roadmap
+
+Status file for a multi-session effort. Update the status column when a step lands.
+
+## Goal
+
+Make Stick Trainer a strong place for space-sim pilots, Elite Dangerous (ED) players first, to practise inertia and
+flight assist off (FA off), while staying useful to any joystick user. Wording is general: ED and FA off are examples,
+not the identity of the site (decided 2026-12-15, after step A). FA off means no auto-braking: speed and rotation persist until the pilot thrusts the other way.
+
+Non-goals: copying game assets, exact ship stats, a flight sim. Keep the site name "Stick Trainer".
+
+## Starting point (2026-12-15, commit b1ca2c9)
+
+- Drills `coast` (2D) and `spin` (1D twist) exist in `js/drills/coast.js`: stick = thrust, cursor keeps velocity, walls
+  bounce at half speed, settle = inside the ring and slower than `SETTLE_SPEED` for `SETTLE_MS`. Score = median ms,
+  secondary = overshoots. `thrust` setting (default 2.0).
+- The default drill is still `acquire` (`selected` in `js/main.js`, order in `js/drills/index.js`).
+- One URL only. All explanatory text lives in the Help dialog in `index.html`. SEO checks are in `test/seo.test.js`
+  (title 20-60 chars, description 70-160 chars, JSON-LD, canonical `https://sticktrainer.eu/`).
+- CI deploys a fixed file list (`cp -r index.html css js fonts img ...` in `.github/workflows/ci.yml`), so every new
+  page or asset must be added there. `scripts/stamp.js` adds `?v=SHA` to the css and js URLs only.
+
+## Rules for every step
+
+- Zero dependencies, ES modules, `pnpm` only. Tests: `node --test` must stay green. Write tests first for logic.
+- Follow the existing style: small pure functions, short "why" comments, no extra error handling.
+- Drill ids stay stable (`coast`, `spin`): saved history is keyed by id. Only labels change.
+- Trademark: say the tool is unofficial and not affiliated with Frontier Developments. Use "Elite Dangerous" only as a
+  plain description. No logos, screenshots or game art.
+- Never claim exact game numbers. Presets are "feel", described as approximate.
+- The user signs their own commits. Do not run `git commit`. Stage nothing without asking. Propose the commit command
+  with the `Co-Authored-By` trailer as its own `-m`.
+- No search-ranking promises. After a deploy the owner submits the sitemap in Google Search Console.
+
+## Steps (in order)
+
+| # | Step | Status |
+|---|------|--------|
+| A | Default, naming and SEO basics | done (uncommitted) |
+| B1 | Flip and burn drill (ship with a heading) | todo |
+| B4 | Ship presets | todo |
+| C | Guide pages | todo |
+| B2 | Orbit drill | todo |
+| B3 | Docking drill | todo |
+| B5 | Two devices (separate twist and thrust device) | todo |
+
+### A. Default, naming and SEO basics
+
+- Coast becomes the first drill and the default selection. Chip labels: `coast` -> "Inertia", `spin` -> "Inertia Twist" (renamed from "FA Off" and "FA Off Yaw").
+  Keep the ids. Update every place that shows a label (help headings, results, progress, tests).
+- Tagline next to the title: "Joystick precision and inertia practice, for space sims like Elite Dangerous".
+- Title "Stick Trainer: Joystick Practice for Space Sims"; descriptions mention Elite Dangerous and flight assist off as an
+  example. Same in `og:*`, `twitter:*` and the JSON-LD description. Respect the length limits in `test/seo.test.js`.
+- FA off explanation goes in the Help dialog only. The main page stays the app: no new text blocks and no FAQ structured data (it must match visible content, and the dialog is hidden until opened).
+- "Unofficial, not affiliated with Frontier Developments" in the footer and the Help dialog.
+- Update README. Extend `test/seo.test.js` (title mentions Elite Dangerous, disclaimer present, FAQ JSON-LD parses) and
+  add a test that the first drill is `coast`.
+- Done when: `node --test` is green, the page loads with Inertia preselected, nothing is committed.
+
+### B1. Flip and burn
+
+A top-down ship with a heading, like the real ship: thrust acts along the nose, rotation also persists.
+Twist = yaw rate (angular acceleration), y = main thrust forward and back, x = lateral thrust (optional, setting).
+Goal: fly to the ring and stop in it. Score: median time to stop. Secondary: overshoots. New file
+`js/drills/flip.js`, ship drawn as a triangle with a velocity line. Tests first (rotation persists, thrust follows the
+heading, settle rule reuses coast's constants).
+
+### B4. Ship presets
+
+A "Ship feel" select that sets thrust and turn acceleration, from nimble to sluggish (Sidewinder, Cobra Mk III,
+Python, Anaconda as labels only). Described as approximate. Applies to Inertia, Inertia Twist and Flip and burn.
+
+### C. Guide pages
+
+Static pages, each with its own title, description, canonical URL, H1 and a link to the trainer: a guide to flying with
+flight assist off, a flip-and-burn guide, a joystick and HOTAS setup page. Link them from the main page and the footer,
+add them to `sitemap.xml`, add them to the deploy copy list in `ci.yml`, and extend `test/seo.test.js` to cover every
+page in the sitemap. Check `scripts/stamp.js` still stamps what it should.
+
+### B2. Orbit
+
+Keep a moving target in the front of the ship while drifting around it (circle strafing). Builds on B1's ship model.
+Score: percent of time the target is inside the aiming cone.
+
+### B3. Docking
+
+Approach a pad and stop on it under a speed limit; touching the limit or the pad edge too fast fails the round.
+
+### B5. Two devices
+
+Let the user pick a separate device for twist and thrust (many players use two sticks). Today `padId` and `maps`
+describe one device; this needs a per-axis device choice in settings and in the Device panel. Keep the one-device
+default.

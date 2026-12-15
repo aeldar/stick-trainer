@@ -2,6 +2,10 @@
 
 Practice precise joystick control in the browser. A mouse works too.
 
+Made first for pilots of space sims such as Elite Dangerous who want to practise inertia and flight assist off (FA off), and
+useful for any joystick user. The Inertia drill is the default: the stick pushes a cursor, and it keeps drifting until you
+push back. Unofficial, not affiliated with Frontier Developments.
+
 ## Run
 
 No dependencies and no build step. Node serves the files, because browsers do not load ES modules from `file://`.
@@ -23,7 +27,7 @@ Uses Node's built-in test runner on the pure logic (drills, input shaping, setti
 ## Layout
 
 ```
-index.html           page markup
+index.html           page markup, Help text and SEO tags
 css/style.css        styles
 server.js            tiny static server
 js/main.js           state, frame loop, wiring
@@ -31,7 +35,7 @@ js/settings.js       defaults and localStorage
 js/history.js        run history and best scores
 js/math.js           small numeric helpers
 js/input/            gamepad, keyboard, mouse, source picker
-js/drills/           acquire, twist, track, hold, coast, spin, shared geometry
+js/drills/           coast (Inertia), spin (Inertia Twist), acquire, twist, track, hold, shared geometry
 js/render/canvas.js  canvas drawing
 js/ui/               panels: practice, result, status, progress, settings, devices
 test/                node --test files

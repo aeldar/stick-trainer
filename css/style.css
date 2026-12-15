@@ -29,6 +29,8 @@ h1 {
   & b { color: var(--amber); font-weight: 700; }
   @media (width <= 900px) { font-size: 28px; }
 }
+.brand { min-width: 0; }
+.tagline { margin: 6px 0 0; color: var(--mute); font-size: 14px; max-width: 60ch; }
 h2 { margin: 0 0 10px; font: 600 14px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
 
 .pill {

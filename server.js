@@ -20,7 +20,8 @@ const TYPES = {
 
 // Maps a URL path to a file under ROOT, or null if it would escape ROOT (path traversal).
 const resolvePath = urlPath => {
-  const rel = normalize(decodeURIComponent(urlPath === '/' ? '/index.html' : urlPath));
+  // A path ending in a slash is a directory, served from its index.html like GitHub Pages does (this also covers '/').
+  const rel = normalize(decodeURIComponent(urlPath.endsWith('/') ? `${urlPath}index.html` : urlPath));
   const full = join(ROOT, rel);
   return full.startsWith(ROOT + sep) ? full : null;
 };

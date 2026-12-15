@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joystick and HOTAS Setup: Deadzone and Curve</title>
+<meta name="description" content="Check that your joystick or HOTAS is detected in the browser, then set deadzone and curve to feel like your game.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sticktrainer.eu/guides/joystick-setup/">
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Stick Trainer">
+<meta property="og:title" content="Joystick and HOTAS Setup: Deadzone and Curve">
+<meta property="og:description" content="Check that your joystick or HOTAS is detected in the browser, then set deadzone and curve to feel like your game.">
+<meta property="og:url" content="https://sticktrainer.eu/guides/joystick-setup/">
+<meta property="og:image" content="https://sticktrainer.eu/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stick Trainer pad with a target ring and a crosshair cursor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Joystick and HOTAS Setup: Deadzone and Curve">
+<meta name="twitter:description" content="Check that your joystick or HOTAS is detected in the browser, then set deadzone and curve to feel like your game.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Joystick and HOTAS setup for Stick Trainer",
+  "description": "Check that your joystick or HOTAS is detected in the browser, then set deadzone and curve to feel like your game.",
+  "url": "https://sticktrainer.eu/guides/joystick-setup/",
+  "mainEntityOfPage": "https://sticktrainer.eu/guides/joystick-setup/",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "isPartOf": {
+    "@type": "WebApplication",
+    "name": "Stick Trainer",
+    "url": "https://sticktrainer.eu/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="guide">
+<header class="guide-top">
+  <a class="guide-brand" href="/">Stick <b>Trainer</b></a>
+  <a class="cta" href="/">Open the trainer</a>
+</header>
+<main>
+<article class="about">
+<h1>Joystick and HOTAS setup for Stick Trainer</h1>
+<p class="lede">Stick Trainer works with joysticks, HOTAS sticks and gamepads that your browser can read. This page shows how to check that yours is found, and how to set deadzone and curve.</p>
+<h2>Check that your stick is detected</h2>
+<p>The trainer reads your device through the browser Gamepad API. Browsers hide a device until you use it, so a freshly plugged-in stick can look missing.</p>
+<ul>
+<li><b>Press a button or move the stick once.</b> The browser shows a device only after that first input.</li>
+<li><b>Keep the tab in front.</b> The browser sends stick input to the tab you are looking at, and only that one. If you switch to another window or tab, input stops.</li>
+<li><b>Look at the status pill</b> at the top right of the <a href="/">trainer</a>. It says "Looking for a stick" until a device is found.</li>
+<li><b>Open Device and axes.</b> Pick your device in the list. Under Live axes, bars should move when you move the stick.</li>
+</ul>
+<p>If nothing appears, unplug and plug the stick in again, press a button, and reload the page. A HOTAS may show up as two devices, one for the stick and one for the throttle, so check the device list. You can also try another current browser. Without a stick, the keyboard demo and the Mouse input still work.</p>
+
+<h2>Map the axes</h2>
+<p>In Device and axes, press Detect next to roll, pitch or twist, then move only that axis through its full travel. The trainer picks the axis that moved. If an axis works backwards, press Flip. The map is saved for each device in your browser.</p>
+
+<h2>Deadzone</h2>
+<p>A deadzone ignores small movements near the centre. A worn stick may not return to exactly zero, and without a deadzone that small offset keeps adding speed in the inertia drills.</p>
+<ul>
+<li>Too small: the cursor or vehicle drifts when you let go.</li>
+<li>Too big: small, careful inputs do nothing, then jump.</li>
+</ul>
+<p>In the trainer the Deadzone slider, under Settings, goes from 0 to 15% of the stick travel. The default is 2%. The part of the travel outside the deadzone is stretched to full range, so the response starts from zero at the edge of the deadzone.</p>
+
+<h2>Curve</h2>
+<p>The Curve slider blends a straight response with a cubic one. At 0 the response is straight. At 1 it is fully cubic: small movements near the centre are much softer, and the full range is kept at the edge. A soft centre helps with fine control. A straight response feels more direct.</p>
+
+<h2>Match the trainer to your game</h2>
+<ol>
+<li>Open your game's controls and find its deadzone and curve, or sensitivity, settings. Note the values.</li>
+<li>Set the trainer's Deadzone to the same percent. Check the unit in your game: some show a percent of the travel and some show a plain number.</li>
+<li>Set the Curve by feel. Games build their curves differently, so the same number may not feel the same. Move the stick to about half travel in both and adjust until the response matches.</li>
+<li>Run a few drills. If a drill feels different from your game, change one slider at a time.</li>
+</ol>
+<p>The trainer is unofficial and does not read your game's settings. It cannot promise an exact match, but it gives you a close place to start.</p>
+
+<h2>Two sticks</h2>
+<p>Many pilots use one device for twist and another for thrust. A separate twist device and thrust device is not supported yet. The trainer reads one device at a time, so choose the one that has the axes you want to practise. This page will not promise when that changes.</p>
+
+<h2>Next steps</h2>
+<p>With the stick set up, start with the <a href="/guides/flight-assist-off/">flight assist off guide</a>, then try the <a href="/guides/flip-and-burn/">flip and burn guide</a>.</p>
+</article>
+<nav class="guide-more" aria-label="More guides">
+  <h2>More guides</h2>
+  <ul>
+    <li><a href="/guides/flight-assist-off/">Flying with flight assist off</a></li>
+    <li><a href="/guides/flip-and-burn/">Flip and burn</a></li>
+    <li><a href="/">Back to the trainer</a></li>
+  </ul>
+</nav>
+</main>
+<footer class="foot">
+  <p>Unofficial, not affiliated with Frontier Developments. Elite Dangerous is named only as an example of a game with these controls.</p>
+  <p>Stick Trainer is free and open source under the <a href="https://github.com/aeldar/stick-trainer/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/aeldar/stick-trainer">Source code on GitHub</a>.</p>
+</footer>
+</div>
+</body>
+</html>

@@ -11,9 +11,10 @@ import { pathToFileURL } from 'node:url';
 export const stampJs = (src, v) =>
   src.replace(/(\bfrom\s+')(\.{1,2}\/[^']+\.js)(')/g, `$1$2?v=${v}$3`);
 
-// Fonts and images are left alone: they only change by being renamed.
+// Fonts and images are left alone: they only change by being renamed. The optional leading slash
+// is for the guide pages, which sit in subdirectories and link the stylesheet from the site root.
 export const stampHtml = (src, v) =>
-  src.replace(/(href="css\/style\.css|src="js\/main\.js)(")/g, `$1?v=${v}$2`);
+  src.replace(/(href="\/?css\/style\.css|src="\/?js\/main\.js)(")/g, `$1?v=${v}$2`);
 
 const walk = async dir =>
   (await Promise.all(
@@ -27,7 +28,8 @@ const rewrite = async (file, fn) => writeFile(file, fn(await readFile(file, 'utf
 const main = async (dir, v) => {
   const files = await walk(dir);
   await Promise.all([
-    rewrite(join(dir, 'index.html'), s => stampHtml(s, v)),
+    // Every page, not only index.html, so the guides get a fresh stylesheet URL too.
+    ...files.filter(f => f.endsWith('.html')).map(f => rewrite(f, s => stampHtml(s, v))),
     ...files.filter(f => f.endsWith('.js')).map(f => rewrite(f, s => stampJs(s, v)))
   ]);
 };

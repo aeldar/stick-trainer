@@ -39,8 +39,8 @@ Non-goals: copying game assets, exact vehicle stats, a flight sim. Keep the site
 |---|------|--------|
 | A | Default, naming and SEO basics | done (6718400) |
 | B1 | Flip and burn drill (ship with a heading) | done (4b26fa8) |
-| B4 | Vehicle presets | done (uncommitted) |
-| C | Guide pages | todo |
+| B4 | Vehicle presets | done (f22f11a) |
+| C | Guide pages | done (uncommitted) |
 | B2 | Orbit drill | todo |
 | B3 | Docking drill | todo |
 | B5 | Two devices (separate twist and thrust device) | todo |
@@ -77,6 +77,12 @@ Static pages, each with its own title, description, canonical URL, H1 and a link
 flight assist off, a flip-and-burn guide, a joystick and HOTAS setup page. Link them from the main page and the footer,
 add them to `sitemap.xml`, add them to the deploy copy list in `ci.yml`, and extend `test/seo.test.js` to cover every
 page in the sitemap. Check `scripts/stamp.js` still stamps what it should.
+
+Built: `guides/flight-assist-off/`, `guides/flip-and-burn/` and `guides/joystick-setup/`, each an `index.html` with root-absolute
+asset links (`/css/style.css`, so they also work without the trailing slash). No script, only JSON-LD (`TechArticle`). The main page gets only
+footer links and one line in the Help dialog. `stamp.js` now stamps every `.html` file and an optional leading slash.
+`server.js` serves a directory's `index.html`. `test/guides.test.js` checks every sitemap URL. The joystick page says
+two devices are not supported yet (B5).
 
 ### B2. Orbit
 

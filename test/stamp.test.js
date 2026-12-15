@@ -19,6 +19,19 @@ test('stampHtml stamps the stylesheet and the entry script only', () => {
   );
 });
 
+// Guide pages sit in subdirectories, so they link the stylesheet from the site root.
+test('stampHtml also stamps a root-absolute stylesheet link', () => {
+  assert.equal(
+    stampHtml('<link rel="stylesheet" href="/css/style.css">', 'abc'),
+    '<link rel="stylesheet" href="/css/style.css?v=abc">'
+  );
+});
+
+test('the real guide pages get a stamped stylesheet', async () => {
+  const html = await readFile(new URL('../guides/flip-and-burn/index.html', import.meta.url), 'utf8');
+  assert.match(stampHtml(html, 'abc'), /href="\/css\/style\.css\?v=abc"/);
+});
+
 // Guards the patterns above against drifting from the real files.
 test('the real entry points are matched', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');

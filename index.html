@@ -46,7 +46,19 @@
 <body>
 <header class="top">
   <div class="brand"><h1>Stick <b>Trainer</b></h1><p class="tagline">Joystick precision and inertia practice, for space sims like Elite Dangerous</p></div>
-  <div class="top-actions"><span id="pill" class="pill warn">Looking for a stick</span><button id="helpBtn" class="btn small" type="button">Help</button></div>
+  <div class="top-actions">
+    <span id="pill" class="pill warn">Looking for a stick</span>
+    <!-- A details element, so the links are in the page for crawlers and the menu opens without JavaScript. -->
+    <details class="menu">
+      <summary class="btn small">Guides</summary>
+      <ul>
+        <li><a href="guides/flight-assist-off/">Flight assist off</a></li>
+        <li><a href="guides/flip-and-burn/">Flip and burn</a></li>
+        <li><a href="guides/joystick-setup/">Joystick and HOTAS setup</a></li>
+      </ul>
+    </details>
+    <button id="helpBtn" class="btn small icon" type="button" aria-label="Help" title="Help">?</button>
+  </div>
 </header>
 <noscript><p class="note">Stick Trainer needs JavaScript to run the drills. The explanation of what it does is shown below.</p></noscript>
 
@@ -126,6 +138,8 @@
   <p>In space sims and some flight games, nothing slows you down by itself. Speed and turn rate stay until you thrust the other way, so every move needs a second push to cancel it. That takes practice, and short drills are a calm way to build the habit of pushing, waiting and braking in time.</p>
   <p>Elite Dangerous is a good example. Its flight assist is the ship computer that brakes you and steadies your spin, and with flight assist off (FA off) you do that work yourself. Stick Trainer uses a simple flat model to train the same feel. It does not copy the numbers of any vehicle or game.</p>
 
+  <p>Longer write-ups: <a href="guides/flight-assist-off/">flying with flight assist off</a>, <a href="guides/flip-and-burn/">flip and burn</a> and <a href="guides/joystick-setup/">joystick and HOTAS setup</a>.</p>
+
   <h2>The drills</h2>
   <h3>Inertia</h3>
   <p>The stick does not steer the cursor, it pushes it, and the cursor keeps its speed until you push the other way, like flight assist off. Fly into the ring and stop inside it for half a second. A dashed line shows where you will be in half a second if you let go. The score is the median time to stop, and the run also counts overshoots, where you left the ring after reaching it. The thrust slider sets how hard the stick pushes.</p>
@@ -178,6 +192,7 @@
 
 <footer class="foot">
   <p>Stick Trainer is free and open source under the <a href="https://github.com/aeldar/stick-trainer/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/aeldar/stick-trainer">Source code on GitHub</a>. <a href="https://liberapay.com/aeldar">Support on Liberapay</a>. <a href="https://ko-fi.com/C2W02CFU9U">Tip on Ko-fi</a>. <a href="#privacy">Privacy</a>.</p>
+  <p>Guides: <a href="guides/flight-assist-off/">Flight assist off</a>, <a href="guides/flip-and-burn/">Flip and burn</a>, <a href="guides/joystick-setup/">Joystick and HOTAS setup</a>.</p>
   <p>Unofficial, not affiliated with Frontier Developments.</p>
   <!-- Self-hosted copies of the buttons, so loading the page makes no request to Liberapay or Ko-fi. Liberapay is CC0 (https://github.com/liberapay/liberapay.com#license); Ko-fi allows its badges for promoting your page (https://help.ko-fi.com/hc/en-us/articles/360007169493). -->
   <p class="donate"><a href="https://liberapay.com/aeldar/donate"><img src="img/liberapay-donate.svg" width="83" height="30" alt="Donate using Liberapay"></a><a href="https://ko-fi.com/C2W02CFU9U"><img src="img/kofi-button.png" width="119" height="30" alt="Buy me a coffee on Ko-fi"></a></p>

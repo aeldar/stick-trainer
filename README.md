@@ -6,6 +6,8 @@ Made first for pilots of space sims such as Elite Dangerous who want to practise
 useful for any joystick user. The Inertia drill is the default: the stick pushes a cursor, and it keeps drifting until you
 push back. Flip and Burn adds a vehicle with a heading: twist turns it, the stick burns along the nose, and you stop by turning around. A Vehicle feel setting (Nimble to Sluggish) sets thrust, turn and reverse thrust together. Unofficial, not affiliated with Frontier Developments.
 
+Three static guides sit next to the trainer, for readers and search engines: flying with flight assist off, flip and burn, and joystick and HOTAS setup. They live in `guides/*/index.html`, need no JavaScript, and are listed in `sitemap.xml`.
+
 ## Run
 
 No dependencies and no build step. Node serves the files, because browsers do not load ES modules from `file://`.
@@ -28,6 +30,8 @@ Uses Node's built-in test runner on the pure logic (drills, input shaping, setti
 
 ```
 index.html           page markup, Help text and SEO tags
+guides/              static guide pages, one directory each (flight-assist-off, flip-and-burn, joystick-setup)
+sitemap.xml          the trainer and the guides; every URL is checked by test/guides.test.js
 css/style.css        styles
 server.js            tiny static server
 js/main.js           state, frame loop, wiring

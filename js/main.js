@@ -9,6 +9,7 @@ import { browserStorage, load, save } from './settings.js';
 import { mountDevices } from './ui/devices.js';
 import { mountHelp } from './ui/help.js';
 import { mountMenu } from './ui/menu.js';
+import { mountUpdate } from './ui/update.js';
 import { mountPractice } from './ui/practice.js';
 import { renderProgress } from './ui/progress.js';
 import { mountResult } from './ui/result.js';
@@ -71,6 +72,7 @@ const practice = mountPractice(state, {
 mountSettings(state, persist);
 mountHelp({ onOpen: stopDrill });
 mountMenu();
+mountUpdate();
 const devices = mountDevices(state, persist);
 
 // Letter keys arrive in either case; the keyboard source only knows lower case.

@@ -1,7 +1,7 @@
 // Build id: UTC commit date, number of commits, short hash (see docs/adr/0001-versioning-scheme.md). It is written into the deployed
 // index.html only; the source page keeps a `dev` badge, so a local run is never mistaken for a release.
 // Usage: node scripts/build-id.js           print the id of HEAD (repo root, full git history)
-//        node scripts/build-id.js <dir>     write the id into <dir>/index.html
+//        node scripts/build-id.js <dir>     write the id into <dir>/index.html and into <dir>/version.txt (polled by the update check)
 import { execFile } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -18,8 +18,12 @@ export const buildId = ({ ts, count, sha }) =>
 // The badge is short on purpose: the date only. The full id is in the tooltip.
 export const badgeText = id => `v${id.split('.')[0]}`;
 
-export const stampBadge = (html, id) =>
-  html.replace(/<span class="ver" title="Build [^"]*">[^<]*<\/span>/, `<span class="ver" title="Build ${id}">${badgeText(id)}</span>`);
+// Three markers in index.html: the badge text, the id the page knows about itself (read by the update check), and the id
+// shown in the popover. The source page holds `dev` in all three.
+export const stampBadge = (html, id) => html
+  .replace(/(<button type="button" class="ver"[^>]*>)[^<]*(<\/button>)/, `$1${badgeText(id)}$2`)
+  .replace('data-build="dev"', `data-build="${id}"`)
+  .replace('<code id="build-id">dev</code>', `<code id="build-id">${id}</code>`);
 
 const git = async (...args) => (await run('git', args)).stdout.trim();
 
@@ -37,6 +41,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!dir) console.log(id);
   else {
     const file = join(dir, 'index.html');
-    await writeFile(file, stampBadge(await readFile(file, 'utf8'), id));
+    await Promise.all([
+      writeFile(file, stampBadge(await readFile(file, 'utf8'), id)),
+      writeFile(join(dir, 'version.txt'), `${id}\n`)
+    ]);
   }
 }

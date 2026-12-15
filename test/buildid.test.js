@@ -27,21 +27,23 @@ test('ids sort in time order as plain text, also when the count passes 99 and 99
 test('the badge shows only the date, with a v in front', () => {
   assert.equal(badgeText('20261215.0026.93e3b72'), 'v20261215');
 });
-test('stampBadge writes the badge text and the full id into the tooltip, and nothing else', () => {
-  const src = '<h1>Stick Trainer</h1><span class="ver" title="Build dev">dev</span><p>x</p>';
+test('stampBadge writes the badge text and the full id into the popover, and nothing else', () => {
+  const src = '<h1>Stick Trainer</h1><button type="button" class="ver" popovertarget="build">dev</button><div id="build" popover data-build="dev"><p>Build <code id="build-id">dev</code></p></div>';
   assert.equal(
     stampBadge(src, '20261215.0026.93e3b72'),
-    '<h1>Stick Trainer</h1><span class="ver" title="Build 20261215.0026.93e3b72">v20261215</span><p>x</p>'
+    '<h1>Stick Trainer</h1><button type="button" class="ver" popovertarget="build">v20261215</button><div id="build" popover data-build="20261215.0026.93e3b72"><p>Build <code id="build-id">20261215.0026.93e3b72</code></p></div>'
   );
 });
-test('the real page has exactly one badge for the stamp to find, showing dev, outside the h1', async () => {
+test('the real page has exactly one of each marker for the stamp to find, showing dev, outside the h1', async () => {
   const html = await read('index.html');
-  assert.equal(html.match(/<span class="ver" title="Build [^"]*">[^<]*<\/span>/g)?.length, 1);
-  assert.match(html, /<span class="ver" title="Build dev">dev<\/span>/);
+  assert.equal(html.match(/<button type="button" class="ver" popovertarget="build">dev<\/button>/g)?.length, 1);
+  assert.equal(html.match(/data-build="dev"/g)?.length, 1);
+  assert.equal(html.match(/<code id="build-id">dev<\/code>/g)?.length, 1);
   // The badge stays out of the heading, so the page title and its accessible name stay "Stick Trainer".
   assert.doesNotMatch(html.match(/<h1>[\s\S]*?<\/h1>/)[0], /ver/);
   assert.match(await read('css/style.css'), /\.ver\s*\{/);
 });
-test('the deploy writes the build id into the deployed page', async () => {
+test('the deploy writes the build id into the deployed page and into version.txt', async () => {
   assert.match(await read('.github/workflows/ci.yml'), /node scripts\/build-id\.js _site/);
+  assert.match(await read('scripts/build-id.js'), /version\.txt/);
 });

@@ -45,7 +45,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="title"><h1>Stick <b>Trainer</b></h1><span class="ver" title="Build dev">dev</span></div><p class="tagline">Joystick precision and inertia practice, for space sims like Elite Dangerous</p></div>
+  <div class="brand"><div class="title"><h1>Stick <b>Trainer</b></h1><button type="button" class="ver" popovertarget="build">dev</button></div><p class="tagline">Joystick precision and inertia practice, for space sims like Elite Dangerous</p></div>
   <div class="top-actions">
     <span id="pill" class="pill warn">Looking for a stick</span>
     <!-- A details element, so the links are in the page for crawlers and the menu opens without JavaScript. -->
@@ -60,6 +60,11 @@
     <button id="helpBtn" class="btn small icon" type="button" aria-label="Help" title="Help">?</button>
   </div>
 </header>
+<!-- Native popover (no script needed to open it). It holds the build id and, once the update check finds a newer build, a reload button. -->
+<div id="build" popover data-build="dev">
+  <p>Build <code id="build-id">dev</code></p>
+  <p id="build-new" hidden>A new version is available (<code id="build-new-id"></code>). Reload the page to use it. <button type="button" id="reload" class="btn small">Reload</button></p>
+</div>
 <noscript><p class="note">Stick Trainer needs JavaScript to run the drills. The explanation of what it does is shown below.</p></noscript>
 
 <main class="grid">

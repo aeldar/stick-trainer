@@ -32,7 +32,24 @@ h1 {
 .brand { min-width: 0; }
 /* The build badge sits at the top right of the title like a superscript, small and muted so it never competes with it. */
 .title { display: flex; align-items: flex-start; gap: 6px; }
-.ver { margin-top: 2px; font: 500 11px/1 var(--mono); color: var(--mute); cursor: help; }
+.ver {
+  margin-top: 2px; padding: 0; border: 0; background: none; font: 500 11px/1 var(--mono); color: var(--mute); cursor: pointer;
+  anchor-name: --ver;
+  &:hover { color: var(--text); }
+  /* A newer build exists: only a small amber dot, no text and nothing else to click. */
+  &.has-update::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--amber); vertical-align: top; }
+}
+#build {
+  max-width: min(320px, 90vw); padding: 10px 12px; font-size: 13px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .45);
+  & p { margin: 0; & + p { margin-top: 8px; } }
+  & code { font: 500 12px var(--mono); overflow-wrap: anywhere; }
+  & .btn { margin-left: 4px; }
+}
+/* Anchored under the badge where CSS anchor positioning exists; elsewhere the popover keeps its default centred place. */
+@supports (position-area: bottom) {
+  #build { position-anchor: --ver; position-area: bottom span-right; inset: auto; margin: 6px 0 0; }
+}
 .tagline { margin: 6px 0 0; color: var(--mute); font-size: 14px; max-width: 60ch; }
 h2 { margin: 0 0 10px; font: 600 14px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
 

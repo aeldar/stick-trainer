@@ -38,7 +38,7 @@ test('JSON-LD parses and describes a free web app', () => {
 });
 test('the page has crawlable text without JavaScript', () => {
   assert.match(html, /<h1>/);
-  for (const drill of ['Acquire', 'Track', 'Hold', 'Twist']) assert.match(html, new RegExp(`<h3>${drill}</h3>`));
+  for (const drill of ['Acquire', 'Track', 'Hold', 'Twist', 'Coast', 'Spin']) assert.match(html, new RegExp(`<h3>${drill}</h3>`));
   assert.match(html, /<noscript>/);
 });
 test('favicon is linked and exists', () => {
@@ -84,7 +84,7 @@ test('the About text lives in a labelled Help dialog', () => {
   assert.match(html, /<dialog id="help" aria-labelledby="about-title">/);
   assert.match(html, /id="helpBtn"/);
   const dialog = html.split('<dialog')[1] ?? '';
-  for (const drill of ['Acquire', 'Track', 'Hold', 'Twist']) assert.match(dialog, new RegExp(`<h3>${drill}</h3>`));
+  for (const drill of ['Acquire', 'Track', 'Hold', 'Twist', 'Coast', 'Spin']) assert.match(dialog, new RegExp(`<h3>${drill}</h3>`));
 });
 
 test('the About text is visible without JavaScript', () => {

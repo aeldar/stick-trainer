@@ -31,7 +31,7 @@ js/settings.js       defaults and localStorage
 js/history.js        run history and best scores
 js/math.js           small numeric helpers
 js/input/            gamepad, keyboard, mouse, source picker
-js/drills/           acquire, twist, track, hold, shared geometry
+js/drills/           acquire, twist, track, hold, coast, spin, shared geometry
 js/render/canvas.js  canvas drawing
 js/ui/               panels: practice, result, status, progress, settings, devices
 test/                node --test files

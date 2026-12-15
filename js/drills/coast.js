@@ -1,0 +1,62 @@
+// Coast (2D) and Spin (1D): flight assist off. The stick is thrust, not position, so the cursor keeps
+// its speed until you thrust back. Reach the ring, then stop inside it. Both share one state machine.
+import { dist, median, ZERO } from '../math.js';
+import { inArea, newTarget, posOf } from './area.js';
+
+export const SETTLE_MS = 500;
+// Slow enough to stay inside the ring for the whole settle time.
+export const SETTLE_SPEED = 0.1;
+// Share of the speed kept after hitting the wall, so the edge is a mistake, not a free brake.
+const WALL_KEEP = 0.5;
+
+// Pushes the cursor back inside the area and reflects the outward part of the velocity.
+export const bounce = (cur, vel, kind, r) => {
+  const pos = inArea(cur, kind, r);
+  if (pos.x === cur.x && pos.y === cur.y) return { cur, vel };
+  if (kind === 'square') {
+    return { cur: pos, vel: { x: pos.x !== cur.x ? -WALL_KEEP * vel.x : vel.x, y: pos.y !== cur.y ? -WALL_KEEP * vel.y : vel.y } };
+  }
+  const m = Math.hypot(pos.x, pos.y), n = { x: pos.x / m, y: pos.y / m }, vn = vel.x * n.x + vel.y * n.y;
+  return vn <= 0 ? { cur: pos, vel }
+    : { cur: pos, vel: { x: vel.x - (1 + WALL_KEEP) * vn * n.x, y: vel.y - (1 + WALL_KEEP) * vn * n.y } };
+};
+
+// One factory because spin is coast on a single axis; only dims and the UI text differ.
+const makeCoast = meta => ({
+  ...meta,
+  init: cfg => ({
+    id: meta.id, dims: meta.dims, cfg, n: 0, t: 0, hold: 0, cur: ZERO, vel: ZERO, inRing: false, over: 0,
+    target: newTarget(meta.dims, ZERO, 0.35, cfg), times: [], done: false, saved: false
+  }),
+  step(s, p, dt) {
+    const sec = dt / 1000, push = posOf(meta.dims, p);
+    // Velocity first, then position: the new velocity moves the cursor in the same frame.
+    const v = { x: s.vel.x + push.x * s.cfg.thrust * sec, y: s.vel.y + push.y * s.cfg.thrust * sec };
+    // A 1D run has no y, so the square wall is enough and keeps y at zero.
+    const { cur, vel } = bounce({ x: s.cur.x + v.x * sec, y: s.cur.y + v.y * sec }, v, meta.dims === 2 ? s.cfg.shape : 'square', s.cfg.reach);
+
+    const inRing = dist(cur, s.target) < s.cfg.size;
+    const settled = inRing && Math.hypot(vel.x, vel.y) < SETTLE_SPEED;
+    const hold = settled ? s.hold + dt : 0;
+    // Leaving the ring after being in it means the brake came too late.
+    const over = s.over + (s.inRing && !inRing ? 1 : 0), t = s.t + dt;
+    if (hold < SETTLE_MS) return { ...s, t, cur, vel, hold, inRing, over };
+    const n = s.n + 1;
+    return {
+      ...s, n, done: n >= s.cfg.rounds, t: 0, cur, vel, hold: 0, inRing: false, over,
+      times: [...s.times, t - hold], target: newTarget(meta.dims, cur, 0.35, s.cfg)
+    };
+  },
+  summarize: s => ({ score: median(s.times), aux: `Overshoots ${s.over}` })
+});
+
+export const coast = makeCoast({
+  id: 'coast', dims: 2, label: 'Coast', dir: -1,
+  desc: 'Flight assist off. The stick pushes, it does not steer: the cursor keeps drifting until you push back. Fly into the ring and stop there for 0.5 s. Score is the median time to stop.',
+  fmt: v => `${Math.round(v)} ms`
+});
+export const spin = makeCoast({
+  id: 'spin', dims: 1, label: 'Spin', dir: -1,
+  desc: 'Coast on the twist axis only, like yaw with flight assist off. Turn the marker into the band and stop it there.',
+  fmt: v => `${Math.round(v)} ms`
+});

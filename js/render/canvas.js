@@ -1,5 +1,6 @@
 // Canvas drawing for the pad, targets and cursor. All sizes are in a fixed 720-unit space, scaled to the screen.
 import { CENTER_MS, HOLD_MS } from '../drills/acquire.js';
+import { SETTLE_MS } from '../drills/coast.js';
 import { posOf } from '../drills/area.js';
 import { R, S } from '../input/mouse.js';
 import { padSize } from '../math.js';
@@ -81,6 +82,13 @@ export const createRenderer = (canvas, C) => {
     }
   };
 
+  // Dashed line to where the cursor will be in half a second if you stop thrusting: it makes the drift readable.
+  const drawVelocity = (cur, vel, dims) => {
+    const Y = v => dims === 2 ? PX(v) : S / 2;
+    g.save(); g.setLineDash([6, 5]); g.strokeStyle = C.amber; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(PX(cur.x), Y(cur.y)); g.lineTo(PX(cur.x + vel.x * 0.5), Y(cur.y + vel.y * 0.5)); g.stroke(); g.restore();
+  };
+
   // run is null in free move; its cfg then supplies the area, otherwise the live settings do.
   const draw = (p, run, settings) => {
     trail.push(posOf(2, p)); if (trail.length > 26) trail.shift();
@@ -96,11 +104,14 @@ export const createRenderer = (canvas, C) => {
           drawTarget({ x: 0, y: 0 }, 0.1, dims, C.amber, run.hold / CENTER_MS);
           label('Return to centre', S / 2, dims === 2 ? PX(-1) - 18 : S / 2 - 100, C.amber, 16);
         } else drawTarget(run.target, size, dims, C.teal, run.hold / HOLD_MS);
+      } else if (run.id === 'coast' || run.id === 'spin') {
+        drawTarget(run.target, size, dims, C.teal, run.hold / SETTLE_MS);
       } else {
         drawTarget(run.tg, size, 2, C.teal, 0);
       }
     }
-    if (run && (run.id === 'track' || run.id === 'hold') && !run.done) { drawCursor(run.cur, 2); return; }
+    // Drills that integrate their own cursor (track, hold, coast, spin) carry it in the run.
+    if (run?.cur && !run.done) { if (run.vel) drawVelocity(run.cur, run.vel, dims); drawCursor(run.cur, dims); return; }
     if (dims === 2) {
       trail.forEach((q, i) => { g.fillStyle = `rgb(255 138 31 / ${(i / trail.length * 0.35).toFixed(3)})`; circle(PX(q.x), PX(q.y), 5); g.fill(); });
     }

@@ -42,9 +42,16 @@ h1 {
 #build {
   max-width: min(320px, 90vw); padding: 10px 12px; font-size: 13px; color: var(--text);
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .45);
-  & p { margin: 0; & + p { margin-top: 8px; } }
+  & p { margin: 0; }
+  /* Only space the state block once one of its lines shows. */
+  & .state:has(p:not([hidden])) { margin-top: 8px; }
   & code { font: 500 12px var(--mono); overflow-wrap: anywhere; }
-  & .btn { margin-left: 4px; }
+}
+/* An action that reads like a link: dotted underline, no box, so it is not mistaken for a button to press by accident. */
+.link {
+  padding: 0; border: 0; background: none; font: inherit; color: var(--amber); cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 3px;
+  &:hover { text-decoration-style: solid; }
 }
 /* Anchored under the badge where CSS anchor positioning exists; elsewhere the popover keeps its default centred place. */
 @supports (position-area: bottom) {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { CHECK_GAP, LEAN_GAP, checkGap, dueToCheck, isUpdate, parseVersion, whileVisible } from '../js/ui/update.js';
+import { CHECK_GAP, LEAN_GAP, OPEN_GAP, checkGap, dueToCheck, parseVersion, verdict, whileVisible } from '../js/ui/update.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const ID = '20261215.0026.93e3b72', NEXT = '20261216.0029.abc1234';
@@ -13,17 +13,6 @@ test('parseVersion accepts a build id, also with a trailing newline, and nothing
   for (const bad of ['', 'dev', '<!doctype html><title>404</title>', '20261215.26.93e3b72', '20261215.0026.93E3B72', `${ID} ${NEXT}`]) {
     assert.equal(parseVersion(bad), null, JSON.stringify(bad));
   }
-});
-test('isUpdate: any different build id counts, a missing or equal one does not', () => {
-  assert.equal(isUpdate(ID, NEXT), true);
-  // Amended or rolled-back builds are different too, so only equality is compared, never order.
-  assert.equal(isUpdate(NEXT, ID), true);
-  assert.equal(isUpdate(ID, ID), false);
-  assert.equal(isUpdate(ID, null), false);
-});
-test('a local dev page takes the same path: it differs from any real id and from nothing', () => {
-  assert.equal(isUpdate('dev', ID), true);
-  assert.equal(isUpdate('dev', null), false);
 });
 test('dueToCheck: the first time, then not again until the gap has passed', () => {
   assert.equal(dueToCheck(null, 1000), true);
@@ -135,4 +124,34 @@ test('the check reads the connection when it runs, and does nothing while offlin
   // Read at check time: a phone can move from wifi to mobile data while the page stays open.
   assert.match(src, /checkGap\(navigator\.connection\)/);
   assert.match(src, /navigator\.onLine === false/);
+});
+
+test('verdict: no claim without an answer, up to date on the same id, update on a different one', () => {
+  assert.equal(verdict(ID, null), 'unknown');
+  assert.equal(verdict(ID, ID), 'current');
+  assert.equal(verdict(ID, NEXT), 'update');
+  // A local `dev` page that finds no file claims nothing, so it needs no special case.
+  assert.equal(verdict('dev', null), 'unknown');
+  // Only equality is compared, never order, so amended or rolled-back builds are updates too.
+  assert.equal(verdict(NEXT, ID), 'update');
+  assert.equal(verdict('dev', ID), 'update');
+});
+test('opening the popover may check again after a short gap of its own, shorter than the background one', () => {
+  assert.ok(OPEN_GAP >= 30 * 1000, 'not so short that rapid opening makes a request each time');
+  assert.ok(OPEN_GAP < CHECK_GAP);
+  assert.equal(dueToCheck(1000, 1000 + OPEN_GAP - 1, OPEN_GAP), false);
+  assert.equal(dueToCheck(1000, 1000 + OPEN_GAP, OPEN_GAP), true);
+});
+test('the popover has an up-to-date line and a Refresh action that looks like a link, both hidden at start', async () => {
+  const html = await read('index.html');
+  const pop = html.match(/<div id="build" popover[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '';
+  assert.match(pop, /id="build-ok" hidden>Up to date, checked <span id="build-ok-time"><\/span>/);
+  assert.match(pop, /<button type="button" id="reload" class="link">Refresh<\/button> the page in the browser/);
+  assert.match(pop, /aria-live="polite"/);
+  assert.match(await read('css/style.css'), /\.link\s*\{[^}]*underline dotted/);
+});
+test('opening the popover triggers a check, with its own gap and not the background one', async () => {
+  const src = await read('js/ui/update.js');
+  assert.match(src, /addEventListener\('toggle'/);
+  assert.match(src, /check\(OPEN_GAP\)/);
 });

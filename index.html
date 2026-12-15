@@ -60,10 +60,13 @@
     <button id="helpBtn" class="btn small icon" type="button" aria-label="Help" title="Help">?</button>
   </div>
 </header>
-<!-- Native popover (no script needed to open it). It holds the build id and, once the update check finds a newer build, a reload button. -->
+<!-- Native popover (no script needed to open it). It holds the build id, and after an update check either "Up to date" or a Refresh action. -->
 <div id="build" popover data-build="dev">
   <p>Build <code id="build-id">dev</code></p>
-  <p id="build-new" hidden>A new version is available (<code id="build-new-id"></code>). Reload the page to use it. <button type="button" id="reload" class="btn small">Reload</button></p>
+  <div class="state" aria-live="polite">
+    <p id="build-ok" hidden>Up to date, checked <span id="build-ok-time"></span>.</p>
+    <p id="build-new" hidden>New version available (<code id="build-new-id"></code>). <button type="button" id="reload" class="link">Refresh</button> the page in the browser.</p>
+  </div>
 </div>
 <noscript><p class="note">Stick Trainer needs JavaScript to run the drills. The explanation of what it does is shown below.</p></noscript>
 

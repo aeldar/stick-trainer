@@ -1,6 +1,6 @@
 # 2. Update check: poll a version file and show a quiet indicator
 
-Status: accepted, 2026-12-15
+Status: accepted, 2026-12-15. ADR 0003 says why the popover opens on click.
 
 ## Context
 
@@ -29,10 +29,16 @@ amber dot on the version badge. The user reloads when they want to. The page nev
   while the browser reports it is offline.
 - There is no special case for local development. A local run has no `version.txt`, so it finds nothing.
   To try the indicator, put a file `version.txt` with a different build id next to `index.html`.
-- The dot is the only indicator. Nothing else appears and nothing new is clickable.
+- The dot is the only indicator on the page. Nothing else appears and nothing new is clickable.
 - The version badge is a button that opens a native popover (the HTML `popover` attribute, no script
-  needed). It shows the build id and, when an update exists, a message with a Reload button. It is placed
-  under the badge with CSS anchor positioning where available.
+  needed). It shows the build id and what the last check found:
+  - no answer (no check yet, failed or offline): nothing more, because the page does not know;
+  - same id: "Up to date, checked 14:05". The time is shown because on a phone the check can be hours old;
+  - different id: "New version available" and a Refresh action that looks like a link (dotted underline) and
+    reloads the page. It is in the popover only, so it cannot be clicked by accident.
+
+  Opening the popover also checks, if the last check is older than a minute, on any connection, because
+  opening it is a deliberate act. It is placed under the badge with CSS anchor positioning where available.
 
 ## Alternatives considered
 

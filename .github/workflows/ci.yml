@@ -19,10 +19,26 @@ jobs:
       # No install step: the project has no dependencies.
       - run: node --test
 
-  deploy:
+  # Upload and deploy are separate jobs on purpose. In one job, deploy-pages looked up the
+  # artifact within a second of the upload and often saw none ("Found 0 artifact(s)"):
+  # the artifact list lags behind the upload. The job hand-off gives it time to catch up.
+  build:
     needs: test
     # Pull requests only run the tests.
     if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      # Ship only the app, not tests, docs or server.js.
+      - run: mkdir _site && cp -r index.html css js fonts img favicon.svg og.png robots.txt sitemap.xml _site
+      # Pages caches every file for 10 minutes and we can't change that, so new URLs per deploy.
+      - run: node scripts/stamp.js _site ${{ github.sha }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -35,13 +51,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-      # Ship only the app, not tests, docs or server.js.
-      - run: mkdir _site && cp -r index.html css js fonts img favicon.svg og.png robots.txt sitemap.xml _site
-      # Pages caches every file for 10 minutes and we can't change that, so new URLs per deploy.
-      - run: node scripts/stamp.js _site ${{ github.sha }}
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5

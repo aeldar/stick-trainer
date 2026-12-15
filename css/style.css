@@ -194,6 +194,19 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 }
 .help-close { float: right; margin: 0 0 8px 12px; }
 .top-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* On wide screens keep the title and the actions on one row, right-aligned: the status pill is the part that gives way and
+   wraps its text. Without this, the pill plus the Guides and Help buttons were a few pixels too wide, and the whole group
+   dropped under the title at the left. Narrow screens still wrap, as before. */
+@media (width > 900px) {
+  .top { flex-wrap: nowrap; column-gap: 12px; }
+  .brand { flex-shrink: 0; }
+  /* Top-aligned with the title: the row is as tall as the 34px title line, so the controls centre on the title, not on the tagline too. */
+  .top-actions { flex-wrap: nowrap; min-width: 0; justify-content: flex-end; align-self: flex-start; min-height: 34px; }
+  .pill { min-width: 0; }
+  /* The buttons keep their size and the pill gives way. */
+  .top-actions > :not(.pill) { flex-shrink: 0; }
+}
+.top-actions .menu summary { white-space: nowrap; }
 /* Header menu: a details element restyled as a button with a popup list. It beats the global details and summary rules
    (panel box, spaced caps) by specificity, because those suit the setup cards, not a toolbar. */
 .top-actions .menu {

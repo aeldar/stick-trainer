@@ -8,7 +8,7 @@ Make Stick Trainer a strong place for space-sim pilots, Elite Dangerous (ED) pla
 flight assist off (FA off), while staying useful to any joystick user. Wording is general: ED and FA off are examples,
 not the identity of the site (decided 2026-12-15, after step A). FA off means no auto-braking: speed and rotation persist until the pilot thrusts the other way.
 
-Non-goals: copying game assets, exact ship stats, a flight sim. Keep the site name "Stick Trainer".
+Non-goals: copying game assets, exact vehicle stats, a flight sim. Keep the site name "Stick Trainer".
 
 ## Starting point (2026-12-15, commit b1ca2c9)
 
@@ -38,8 +38,8 @@ Non-goals: copying game assets, exact ship stats, a flight sim. Keep the site na
 | # | Step | Status |
 |---|------|--------|
 | A | Default, naming and SEO basics | done (6718400) |
-| B1 | Flip and burn drill (ship with a heading) | done (uncommitted) |
-| B4 | Ship presets | todo |
+| B1 | Flip and burn drill (ship with a heading) | done (4b26fa8) |
+| B4 | Vehicle presets | done (uncommitted) |
 | C | Guide pages | todo |
 | B2 | Orbit drill | todo |
 | B3 | Docking drill | todo |
@@ -66,9 +66,9 @@ Goal: fly to the ring and stop in it. Score: median time to stop. Secondary: ove
 `js/drills/flip.js`, ship drawn as a triangle with a velocity line. Tests first (rotation persists, thrust follows the
 heading, settle rule reuses coast's constants).
 
-### B4. Ship presets
+### B4. Vehicle presets
 
-A "Ship feel" select that sets thrust and turn acceleration, from nimble to sluggish (Sidewinder, Cobra Mk III,
+A "Vehicle feel" select that sets thrust and turn acceleration, from nimble to sluggish (Sidewinder, Cobra Mk III,
 Python, Anaconda as labels only). Described as approximate. Applies to Inertia, Inertia Twist and Flip and burn.
 
 ### C. Guide pages

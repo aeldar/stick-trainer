@@ -14,7 +14,7 @@ const none = { x: 0, y: 0, z: 0 };
 const at = over => ({ ...flip.init(cfg), ...over });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 
-test('the ship starts at the centre, at rest, heading up', () => {
+test('the vehicle starts at the centre, at rest, heading up', () => {
   const s = flip.init(cfg);
   assert.deepEqual([s.cur, s.vel, s.head, s.spin], [ZERO, ZERO, 0, 0]);
 });
@@ -45,7 +45,7 @@ test('twist changes the turn rate, not the position', () => {
   assert.deepEqual(s.vel, ZERO);
   assert.deepEqual(s.cur, ZERO);
 });
-test('the ship keeps turning after the twist input stops (flight assist off)', () => {
+test('the vehicle keeps turning after the twist input stops (flight assist off)', () => {
   const s = flip.step(at({ spin: 2, head: 0.5 }), none, 1000);
   assert.equal(s.spin, 2);
   near(s.head, 2.5);
@@ -81,7 +81,7 @@ test('the run ends after the last round and reports the overshoots', () => {
   assert.equal(s.done, true);
   assert.match(flip.summarize(s).aux, /3/);
 });
-test('the wall bounces the ship like in Inertia', () => {
+test('the wall bounces the vehicle like in Inertia', () => {
   const s = flip.step(at({ cur: { x: 0.79, y: 0 }, vel: { x: 1, y: 0 } }), none, 100);
   assert.ok(s.cur.x <= 0.8 + 1e-9 && s.vel.x < 0);
 });

@@ -4,7 +4,7 @@ Practice precise joystick control in the browser. A mouse works too.
 
 Made first for pilots of space sims such as Elite Dangerous who want to practise inertia and flight assist off (FA off), and
 useful for any joystick user. The Inertia drill is the default: the stick pushes a cursor, and it keeps drifting until you
-push back. Flip and Burn adds a ship with a heading: twist turns it, the stick burns along the nose, and you stop by turning around. Unofficial, not affiliated with Frontier Developments.
+push back. Flip and Burn adds a vehicle with a heading: twist turns it, the stick burns along the nose, and you stop by turning around. A Vehicle feel setting (Nimble to Sluggish) sets thrust, turn and reverse thrust together. Unofficial, not affiliated with Frontier Developments.
 
 ## Run
 
@@ -32,6 +32,7 @@ css/style.css        styles
 server.js            tiny static server
 js/main.js           state, frame loop, wiring
 js/settings.js       defaults and localStorage
+js/presets.js        vehicle feel presets (thrust, turn, reverse)
 js/history.js        run history and best scores
 js/math.js           small numeric helpers
 js/input/            gamepad, keyboard, mouse, source picker

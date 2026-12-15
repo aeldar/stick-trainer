@@ -1,8 +1,9 @@
 // Settings panels: the active-area radius and shape, and the other sliders. Every change is saved at once.
+import { PRESETS, applyPreset, presetFor } from '../presets.js';
 import { $ } from './dom.js';
 
-// [key, label, min, max, step, format]
-const SLIDERS = [
+// [key, label, min, max, step, format]. Exported so tests can check that preset values sit on the slider grid.
+export const SLIDERS = [
   ['dz', 'Deadzone', 0, 0.15, 0.005, v => `${(v * 100).toFixed(1)}%`],
   ['reach', 'Radius', 0.05, 1, 0.01, v => `${Math.round(v * 100)}%`],
   ['expo', 'Curve', 0, 1, 0.05, v => v.toFixed(2)],
@@ -12,7 +13,7 @@ const SLIDERS = [
   ['speed', 'Track speed', 0.5, 2, 0.1, v => `${v.toFixed(1)}x`],
   ['gain', 'Rate gain', 0.5, 3, 0.1, v => v.toFixed(1)],
   ['thrust', 'Thrust', 0.5, 5, 0.1, v => v.toFixed(1)],
-  // The default of 12 flips the ship 180 degrees in about a second at full twist.
+  // The default of 12 flips the vehicle 180 degrees in about a second at full twist.
   ['turn', 'Turn', 4, 24, 0.5, v => v.toFixed(1)],
   ['reverse', 'Reverse thrust', 0.1, 1, 0.05, v => `${Math.round(v * 100)}%`]
 ];
@@ -23,15 +24,31 @@ const sliderRow = ([k, name, lo, hi, step]) =>
 export const mountSettings = (state, save) => {
   const { settings } = state;
   $('#areaSliders').innerHTML = SLIDERS.filter(([k]) => k === 'reach').map(sliderRow).join('');
-  $('#settings').innerHTML = SLIDERS.filter(([k]) => k !== 'reach').map(sliderRow).join('') +
+  const feel = [...PRESETS, { id: 'custom', label: 'Custom' }].map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+  $('#settings').innerHTML =
+    `<div class="set"><label for="st-feel">Vehicle feel</label><select id="st-feel" style="grid-column:2 / 4">${feel}</select></div>
+   <p class="note">Vehicle feel sets Thrust, Turn and Reverse thrust together, as an approximate feel, and moving one of those sliders by hand switches it to the matching preset or to Custom.</p>` +
+    SLIDERS.filter(([k]) => k !== 'reach').map(sliderRow).join('') +
     `<div class="set"><label for="st-mode">Track input</label><select id="st-mode" style="grid-column:2 / 4"><option value="abs">Absolute: cursor follows stick</option><option value="rate">Rate: stick moves cursor</option></select></div>
-   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia, Inertia Twist and Flip and Burn. Turn is how fast twist spins the ship in Flip and Burn, and Reverse thrust is how strong pulling back is compared with pushing forward (100% is equal).</p>`;
+   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia, Inertia Twist and Flip and Burn. Turn is how fast twist spins the vehicle in Flip and Burn, and Reverse thrust is how strong pulling back is compared with pushing forward (100% is equal).</p>`;
 
-  for (const [k, , , , , format] of SLIDERS) {
-    const input = $(`#st-${k}`), out = $(`#so-${k}`);
-    input.value = settings[k]; out.textContent = format(+settings[k]);
-    input.addEventListener('input', () => { settings[k] = +input.value; out.textContent = format(+input.value); save(); });
+  const feelSelect = $('#st-feel');
+  feelSelect.value = presetFor(settings);
+  const show = ([k, , , , , format]) => { $(`#st-${k}`).value = settings[k]; $(`#so-${k}`).textContent = format(+settings[k]); };
+  for (const slider of SLIDERS) {
+    const [k] = slider;
+    show(slider);
+    $(`#st-${k}`).addEventListener('input', e => {
+      settings[k] = +e.target.value; show(slider); feelSelect.value = presetFor(settings); save();
+    });
   }
+  // Custom is only a label for "matches no preset", so choosing it by hand changes nothing.
+  feelSelect.addEventListener('change', e => {
+    if (e.target.value === 'custom') return;
+    Object.assign(settings, applyPreset(settings, e.target.value));
+    SLIDERS.filter(([k]) => ['thrust', 'turn', 'reverse'].includes(k)).forEach(show);
+    save();
+  });
   for (const [id, key] of [['#st-mode', 'mode'], ['#shape', 'shape']]) {
     const select = $(id);
     select.value = settings[key];

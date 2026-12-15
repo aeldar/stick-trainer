@@ -1,5 +1,5 @@
 // Entry point: owns the state and the frame loop, and wires input, drills, renderer and panels together.
-import { DRILLS, ORDER } from './drills/index.js';
+import { DEFAULT, DRILLS } from './drills/index.js';
 import { recordRun } from './history.js';
 import { KEYS, createKeyboard } from './input/keyboard.js';
 import { createInput } from './input/index.js';
@@ -25,7 +25,7 @@ const mouse = createMouse(canvas, () => state.settings.shape);
 const input = createInput(state, keyboard, mouse, navigator);
 const status = mountStatus();
 
-let run = null, selected = ORDER[0];
+let run = null, selected = DEFAULT;
 const progressBox = document.querySelector('#prog');
 const persist = () => save(state, storage);
 

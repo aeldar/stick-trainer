@@ -2,7 +2,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { flip } from '../js/drills/flip.js';
 import { SETTLE_MS } from '../js/drills/coast.js';
-import { DRILLS, ORDER } from '../js/drills/index.js';
+import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
 import { DEFAULTS } from '../js/settings.js';
 import { ZERO } from '../js/math.js';
 
@@ -85,11 +85,10 @@ test('the wall bounces the vehicle like in Inertia', () => {
   const s = flip.step(at({ cur: { x: 0.79, y: 0 }, vel: { x: 1, y: 0 } }), none, 100);
   assert.ok(s.cur.x <= 0.8 + 1e-9 && s.vel.x < 0);
 });
-test('flip is registered right after spin, and Inertia stays first', () => {
+test('flip is registered, and Inertia stays the default', () => {
   assert.deepEqual(ORDER, Object.keys(DRILLS));
   assert.equal(DRILLS.flip.label, 'Flip and Burn');
-  assert.equal(ORDER.indexOf('flip'), ORDER.indexOf('spin') + 1);
-  assert.equal(ORDER[0], 'coast');
+  assert.equal(DEFAULT, 'coast');
 });
 test('the turn setting has a default that takes about a second to flip 180 degrees', () => {
   // Full twist: speed up for half the time, slow down for the other half, so angle = turn * t^2 / 4.

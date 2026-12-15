@@ -89,6 +89,8 @@ canvas {
 #prog { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 28px; & .pg { border-top: 0; padding: 0; } }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
 .drills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+/* Space above the second group heading. */
+.drills + .mini { margin-top: 12px; }
 
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }

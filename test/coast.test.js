@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { bounce, coast, spin, SETTLE_MS } from '../js/drills/coast.js';
-import { DRILLS, ORDER } from '../js/drills/index.js';
+import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
 import { ZERO } from '../js/math.js';
 
 // Random targets would make the tests flaky; 0 puts the first target at a fixed spot.
@@ -65,8 +65,8 @@ test('coast and spin are registered', () => {
   assert.deepEqual(ORDER, Object.keys(DRILLS));
   assert.ok(ORDER.includes('coast') && ORDER.includes('spin'));
 });
-test('Inertia is the first drill, and the chips use the new labels with the old ids', () => {
-  assert.equal(ORDER[0], 'coast');
+test('Inertia is the default drill, and the chips use the new labels with the old ids', () => {
+  assert.equal(DEFAULT, 'coast');
   assert.equal(DRILLS.coast.label, 'Inertia');
   assert.equal(DRILLS.spin.label, 'Inertia Twist');
 });

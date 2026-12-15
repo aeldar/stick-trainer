@@ -2,7 +2,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { docking, limitAt, nearLimit, PAD_LIMIT, WARN, ZONE, ZONE_LIMIT } from '../js/drills/docking.js';
 import { SETTLE_MS, SETTLE_SPEED } from '../js/drills/coast.js';
-import { DRILLS, ORDER } from '../js/drills/index.js';
+import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
 import { ZERO } from '../js/math.js';
 
 // Random pads would make the tests flaky; 0 puts the first pad at a fixed spot.
@@ -162,12 +162,11 @@ test('the same pads and inputs give the same run', () => {
   assert.deepEqual(run(), run());
 });
 
-test('docking is registered right after orbit, Inertia stays first, and lower is better', () => {
+test('docking is registered, Inertia stays the default, and lower is better', () => {
   assert.deepEqual(ORDER, Object.keys(DRILLS));
   assert.equal(DRILLS.docking.label, 'Docking');
   assert.equal(docking.id, 'docking');
-  assert.equal(ORDER.indexOf('docking'), ORDER.indexOf('orbit') + 1);
-  assert.equal(ORDER[0], 'coast');
+  assert.equal(DEFAULT, 'coast');
   assert.equal(docking.dir, -1);
   assert.equal(docking.fmt(1234.4), '1234 ms');
 });

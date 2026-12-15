@@ -1,5 +1,5 @@
 // Practice card: input source chips, drill chips, drill description and the Start/Stop button.
-import { DRILLS, ORDER } from '../drills/index.js';
+import { DRILLS, GROUPS } from '../drills/index.js';
 import { $ } from './dom.js';
 
 const setPressed = (box, match) =>
@@ -7,7 +7,9 @@ const setPressed = (box, match) =>
 
 export const mountPractice = (state, { onDrill, onInput, onGo }) => {
   const drillsBox = $('#drills'), inputBox = $('#inputSel'), go = $('#go');
-  drillsBox.innerHTML = ORDER.map(id => `<button class="chip" type="button" data-id="${id}" aria-pressed="false">${DRILLS[id].label}</button>`).join('');
+  // One labelled grid per group; the heading carries the hint as a tooltip.
+  drillsBox.innerHTML = GROUPS.map(g => `<div class="mini" title="${g.hint}">${g.label}</div><div class="drills" role="group" aria-label="${g.label} drills">${
+    g.ids.map(id => `<button class="chip" type="button" data-id="${id}" aria-pressed="false">${DRILLS[id].label}</button>`).join('')}</div>`).join('');
   drillsBox.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) onDrill(b.dataset.id); });
   inputBox.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) onInput(b.dataset.src); });
   go.addEventListener('click', onGo);

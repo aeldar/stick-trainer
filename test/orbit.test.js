@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { BAND, CONE, inBand, inCone, orbit, targetAt } from '../js/drills/orbit.js';
-import { DRILLS, ORDER } from '../js/drills/index.js';
+import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
 import { dist, ZERO } from '../js/math.js';
 
 // Random phases would make the tests flaky; 0 puts the target on a fixed path.
@@ -132,11 +132,10 @@ test('the same phases and inputs give the same run', () => {
   assert.deepEqual(run(), run());
 });
 
-test('orbit is registered right after flip, Inertia stays first, and higher is better', () => {
+test('orbit is registered, Inertia stays the default, and higher is better', () => {
   assert.deepEqual(ORDER, Object.keys(DRILLS));
   assert.equal(DRILLS.orbit.label, 'Orbit');
-  assert.equal(ORDER.indexOf('orbit'), ORDER.indexOf('flip') + 1);
-  assert.equal(ORDER[0], 'coast');
+  assert.equal(DEFAULT, 'coast');
   assert.equal(orbit.dir, 1);
   assert.equal(orbit.fmt(61.6), '62%');
 });

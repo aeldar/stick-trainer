@@ -155,3 +155,13 @@ test('opening the popover triggers a check, with its own gap and not the backgro
   assert.match(src, /addEventListener\('toggle'/);
   assert.match(src, /check\(OPEN_GAP\)/);
 });
+
+test('the popover is as wide as its longest line, so a message breaks only where it was broken on purpose', async () => {
+  const css = await read('css/style.css');
+  assert.match(css, /#build\s*\{[^}]*width: max-content/);
+  assert.doesNotMatch(css, /#build\s*\{[^}]*max-width: min\(320px/);
+  // On a phone it sits against the screen's left margin, not against the badge, so it never touches the right edge.
+  assert.match(css, /@media \(width <= 600px\)\s*\{\s*#build\s*\{[^}]*left: 8px/);
+  // The update message is two short lines, each its own block, so neither is split mid-sentence on a wide screen.
+  assert.match(await read('index.html'), /id="build-new" hidden><span>New version available \(<code id="build-new-id"><\/code>\)\.<\/span> <span><button/);
+});

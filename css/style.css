@@ -40,9 +40,11 @@ h1 {
   &.has-update::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--amber); vertical-align: top; }
 }
 #build {
-  max-width: min(320px, 90vw); padding: 10px 12px; font-size: 13px; color: var(--text);
+  width: max-content; max-width: 90vw; padding: 10px 12px; font-size: 13px; color: var(--text);
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .45);
   & p { margin: 0; }
+  /* One short line each, so a message never breaks mid-sentence unless the screen is too narrow for it. */
+  & #build-new span { display: block; }
   /* Only space the state block once one of its lines shows. */
   & .state:has(p:not([hidden])) { margin-top: 8px; }
   & code { font: 500 12px var(--mono); overflow-wrap: anywhere; }
@@ -56,6 +58,10 @@ h1 {
 /* Anchored under the badge where CSS anchor positioning exists; elsewhere the popover keeps its default centred place. */
 @supports (position-area: bottom) {
   #build { position-anchor: --ver; position-area: bottom span-right; inset: auto; margin: 6px 0 0; }
+  /* On a phone the badge is close to the left edge, so the box starts at the screen margin and keeps a margin on the right too. */
+  @media (width <= 600px) {
+    #build { position-area: none; inset: anchor(bottom) auto auto 8px; left: 8px; max-width: calc(100vw - 16px); }
+  }
 }
 .tagline { margin: 6px 0 0; color: var(--mute); font-size: 14px; max-width: 60ch; }
 h2 { margin: 0 0 10px; font: 600 14px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }

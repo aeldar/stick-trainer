@@ -30,7 +30,7 @@ export const mountSettings = (state, save) => {
    <p class="note">Vehicle feel sets Thrust, Turn and Reverse thrust together, as an approximate feel, and moving one of those sliders by hand switches it to the matching preset or to Custom.</p>` +
     SLIDERS.filter(([k]) => k !== 'reach').map(sliderRow).join('') +
     `<div class="set"><label for="st-mode">Track input</label><select id="st-mode" style="grid-column:2 / 4"><option value="abs">Absolute: cursor follows stick</option><option value="rate">Rate: stick moves cursor</option></select></div>
-   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia, Inertia Twist and Flip and Burn. Turn is how fast twist spins the vehicle in Flip and Burn, and Reverse thrust is how strong pulling back is compared with pushing forward (100% is equal).</p>`;
+   <p class="note">Deadzone and curve apply to every drill straight away, so you can match the values you use in game. Rate gain is used by Hold, and by Track in rate mode. Thrust is how hard the stick pushes in Inertia, Inertia Twist, Flip and Burn and Orbit. Turn is how fast twist spins the vehicle in Flip and Burn and Orbit, and Reverse thrust is how strong pulling back is compared with pushing forward (100% is equal).</p>`;
 
   const feelSelect = $('#st-feel');
   feelSelect.value = presetFor(settings);

@@ -17,7 +17,7 @@ const page = html.split('<dialog')[0];
 const dialog = html.split('<dialog')[1].split('</dialog>')[0];
 const footer = html.split('<footer')[1];
 const text = s => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-const DRILL_HEADINGS = ['Inertia', 'Inertia Twist', 'Flip and Burn', 'Acquire', 'Track', 'Hold', 'Twist'];
+const DRILL_HEADINGS = ['Inertia', 'Inertia Twist', 'Flip and Burn', 'Orbit', 'Acquire', 'Track', 'Hold', 'Twist'];
 const DISCLAIMER = /Unofficial, not affiliated with Frontier Developments/;
 
 test('title and description fit what search results show', () => {

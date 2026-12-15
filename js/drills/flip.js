@@ -4,6 +4,19 @@ import { ZERO } from '../math.js';
 import { bounce, settleRound, summarize } from './coast.js';
 import { newTarget } from './area.js';
 
+// The vehicle model, shared with Orbit: one frame of turning, burning and bouncing off the wall.
+export const fly = (s, p, dt) => {
+  const sec = dt / 1000;
+  // Heading 0 is up and grows clockwise, so the nose is (sin, -cos) on a screen whose y points down.
+  const spin = s.spin + p.z * s.cfg.turn * sec, head = s.head + spin * sec;
+  // Stick forward is negative y, so the sign flips to make forward burn along the nose.
+  // Reverse thrusters are weaker than the main one, so turning around beats pulling back.
+  const burn = -p.y * s.cfg.thrust * (p.y > 0 ? s.cfg.reverse : 1) * sec;
+  const v = { x: s.vel.x + Math.sin(head) * burn, y: s.vel.y - Math.cos(head) * burn };
+  const { cur, vel } = bounce({ x: s.cur.x + v.x * sec, y: s.cur.y + v.y * sec }, v, s.cfg.shape, s.cfg.reach);
+  return { head, spin, cur, vel };
+};
+
 export const flip = {
   id: 'flip', dims: 2, label: 'Flip and Burn', dir: -1,
   desc: 'A vehicle with a nose: twist turns it and the turn keeps going until you twist back, and pushing the stick forward burns along the nose, and pulling back burns weaker. To stop, turn the vehicle around and burn against your speed. Stop inside the ring for 0.5 s. Score is the median time to stop.',
@@ -13,14 +26,7 @@ export const flip = {
     target: newTarget(2, ZERO, 0.35, cfg), times: [], done: false, saved: false
   }),
   step(s, p, dt) {
-    const sec = dt / 1000;
-    // Heading 0 is up and grows clockwise, so the nose is (sin, -cos) on a screen whose y points down.
-    const spin = s.spin + p.z * s.cfg.turn * sec, head = s.head + spin * sec;
-    // Stick forward is negative y, so the sign flips to make forward burn along the nose.
-    // Reverse thrusters are weaker than the main one, so turning around beats pulling back.
-    const burn = -p.y * s.cfg.thrust * (p.y > 0 ? s.cfg.reverse : 1) * sec;
-    const v = { x: s.vel.x + Math.sin(head) * burn, y: s.vel.y - Math.cos(head) * burn };
-    const { cur, vel } = bounce({ x: s.cur.x + v.x * sec, y: s.cur.y + v.y * sec }, v, s.cfg.shape, s.cfg.reach);
+    const { head, spin, cur, vel } = fly(s, p, dt);
     return settleRound({ ...s, head, spin }, cur, vel, dt, 2);
   },
   summarize

@@ -1,6 +1,7 @@
 // Canvas drawing for the pad, targets and cursor. All sizes are in a fixed 720-unit space, scaled to the screen.
 import { CENTER_MS, HOLD_MS } from '../drills/acquire.js';
 import { SETTLE_MS } from '../drills/coast.js';
+import { BAND, CONE } from '../drills/orbit.js';
 import { posOf } from '../drills/area.js';
 import { R, S } from '../input/mouse.js';
 import { padSize } from '../math.js';
@@ -96,6 +97,20 @@ export const createRenderer = (canvas, C) => {
     g.beginPath(); g.moveTo(PX(cur.x), Y(cur.y)); g.lineTo(PX(cur.x + vel.x * 0.5), Y(cur.y + vel.y * 0.5)); g.stroke(); g.restore();
   };
 
+  // Orbit: the target, the two range rings around it and the aiming cone from the nose. The cone turns teal while locked.
+  const drawOrbit = run => {
+    const { tg, cur, head, locked, cfg } = run, color = locked ? C.teal : C.amber, len = BAND[1] * cfg.reach * R;
+    g.save(); g.translate(PX(cur.x), PX(cur.y)); g.rotate(head);
+    g.fillStyle = `${color}${locked ? '55' : '22'}`; g.strokeStyle = `${color}88`; g.lineWidth = 1.5;
+    // The nose points to canvas angle -pi/2 once rotated, so the wedge spans that angle plus and minus the cone.
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, len, -Math.PI / 2 - CONE, -Math.PI / 2 + CONE); g.closePath(); g.fill(); g.stroke();
+    g.restore();
+    g.save(); g.setLineDash([8, 6]); g.strokeStyle = C.teal; g.lineWidth = 2;
+    for (const f of BAND) { circle(PX(tg.x), PX(tg.y), f * cfg.reach * R); g.stroke(); }
+    g.restore();
+    g.fillStyle = C.teal; circle(PX(tg.x), PX(tg.y), 9); g.fill();
+  };
+
   // run is null in free move; its cfg then supplies the area, otherwise the live settings do.
   const draw = (p, run, settings) => {
     trail.push(posOf(2, p)); if (trail.length > 26) trail.shift();
@@ -113,11 +128,13 @@ export const createRenderer = (canvas, C) => {
         } else drawTarget(run.target, size, dims, C.teal, run.hold / HOLD_MS);
       } else if (run.id === 'coast' || run.id === 'spin' || run.id === 'flip') {
         drawTarget(run.target, size, dims, C.teal, run.hold / SETTLE_MS);
+      } else if (run.id === 'orbit') {
+        drawOrbit(run);
       } else {
         drawTarget(run.tg, size, 2, C.teal, 0);
       }
     }
-    // Drills that integrate their own cursor (track, hold, coast, spin, flip) carry it in the run; flip draws a vehicle instead.
+    // Drills that integrate their own cursor (track, hold, coast, spin, flip, orbit) carry it in the run; flip and orbit draw a vehicle instead.
     if (run?.cur && !run.done) {
       if (run.vel) drawVelocity(run.cur, run.vel, dims);
       if (run.head === undefined) drawCursor(run.cur, dims); else drawShip(run.cur, run.head);

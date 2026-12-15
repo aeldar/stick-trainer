@@ -40,8 +40,8 @@ Non-goals: copying game assets, exact vehicle stats, a flight sim. Keep the site
 | A | Default, naming and SEO basics | done (6718400) |
 | B1 | Flip and burn drill (ship with a heading) | done (4b26fa8) |
 | B4 | Vehicle presets | done (f22f11a) |
-| C | Guide pages | done (uncommitted) |
-| B2 | Orbit drill | todo |
+| C | Guide pages | done (61f0f66) |
+| B2 | Orbit drill | done (uncommitted) |
 | B3 | Docking drill | todo |
 | B5 | Two devices (separate twist and thrust device) | todo |
 
@@ -88,6 +88,13 @@ two devices are not supported yet (B5).
 
 Keep a moving target in the front of the ship while drifting around it (circle strafing). Builds on B1's ship model.
 Score: percent of time the target is inside the aiming cone.
+
+Built: `js/drills/orbit.js` (id `orbit`, after `flip`), flying with Flip and Burn's model, now shared as `fly` in `flip.js`. The target
+circles the centre slowly (`LAP` 0.25 rad/s, radius 0.3 of the active radius, breathing by 0.06) from random phases; the vehicle starts at rest
+opposite it. Time counts only while the target is within `CONE` (15 degrees each side of the nose) and the range is within `BAND`
+(0.25 to 0.6 of the active radius, drawn as two dashed rings). The run lasts the existing Run length setting (`duration`, default 30 s), the score
+is percent of it on target (higher is better), the secondary figure is "Lock lost N times". No new setting. A scripted pilot gets about 76%
+at the default feel, an idle vehicle 0%.
 
 ### B3. Docking
 

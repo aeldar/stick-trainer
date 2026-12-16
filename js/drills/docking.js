@@ -8,8 +8,8 @@ import { newTarget } from './area.js';
 
 // The docking zone is this many pad radii around the pad centre, so a bigger ring also gets a wider funnel.
 export const ZONE = 2.5;
-// Speed limit at the zone edge and on the pad (arena radii per second). The pad limit sits above the settle speed, so a
-// slow touch of the pad is a miss to brake from, not a crash; only the settle speed finishes the round.
+// Speed limit at the zone edge and on the pad (arena radii per second). Going over the limit is a crash
+// whatever the settle speed is, so by default the pad limit is what decides how slow you must be.
 export const ZONE_LIMIT = 0.6;
 export const PAD_LIMIT = 0.25;
 
@@ -23,7 +23,7 @@ export const nearLimit = s => Math.hypot(s.vel.x, s.vel.y) > WARN * limitAt(dist
 
 export const docking = {
   id: 'docking', dims: 2, label: 'Docking', dir: -1, axes: SHIP_AXES,
-  desc: 'Approach the pad and stop on it, like docking at a station. The vehicle flies like in Flip and Burn, and you can strafe to line up with the pad, but a speed limit shrinks as you near the pad: inside the outer ring, going too fast is a crash and sends you back to the start of the round while the clock keeps running. The ring and the speed line turn red when you get close to the limit. Stop on the pad for 0.5 s. Score is the median time per round.',
+  desc: 'Approach the pad and stop on it, like docking at a station. The vehicle flies like in Flip and Burn, and you can strafe to line up with the pad, but a speed limit shrinks as you near the pad: inside the outer ring, going too fast is a crash and sends you back to the start of the round while the clock keeps running. The ring and the speed line turn red when you get close to the limit. Stay on the pad for the settle time; the Max settle speed slider can make fast passes not count. Score is the median time per round.',
   fmt: v => `${Math.round(v)} ms`,
   init: cfg => ({
     id: 'docking', dims: 2, cfg, n: 0, t: 0, hold: 0, cur: ZERO, vel: ZERO, head: 0, spin: 0, inRing: false, over: 0, crashes: 0,

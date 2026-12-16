@@ -1,7 +1,6 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { flip } from '../js/drills/flip.js';
-import { SETTLE_MS } from '../js/drills/coast.js';
 import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
 import { DEFAULTS } from '../js/settings.js';
 import { ZERO } from '../js/math.js';
@@ -9,7 +8,9 @@ import { ZERO } from '../js/math.js';
 // Random targets would make the tests flaky; 0 puts the first target at a fixed spot.
 beforeEach(() => mock.method(Math, 'random', () => 0));
 afterEach(() => mock.restoreAll());
-const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2, turn: 10, reverse: 0.5, lateral: 0.5 };
+const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', settle: 0.5, thrust: 2, turn: 10, reverse: 0.5, lateral: 0.5 };
+// The settle time the tests' cfg asks for, in ms.
+const SETTLE_MS = 500;
 const none = { x: 0, y: 0, z: 0 };
 const at = over => ({ ...flip.init(cfg), ...over });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
@@ -82,8 +83,12 @@ test('the heading, turn rate and velocity carry over into the next round', () =>
   assert.equal(s.head, 1 + 0.01 * SETTLE_MS / 1000);
   assert.equal(s.spin, 0.01);
 });
-test('flying through the ring too fast does not count as stopping', () => {
+test('flying through the ring counts by default, whatever the speed', () => {
   const s = flip.step(at({ target: ZERO, vel: { x: 0.5, y: 0 } }), none, 20);
+  assert.equal(s.hold, 20);
+});
+test('with a max settle speed set, flying through the ring faster than it does not count', () => {
+  const s = flip.step({ ...at({ target: ZERO, vel: { x: 0.5, y: 0 } }), cfg: { ...cfg, settleSpeed: 0.1 } }, none, 20);
   assert.equal(s.hold, 0);
 });
 test('leaving the ring after entering it counts one overshoot', () => {

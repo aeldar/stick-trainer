@@ -1,13 +1,15 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { bounce, coast, spin, SETTLE_MS } from '../js/drills/coast.js';
+import { bounce, coast, NO_SPEED_LIMIT, settleMs, settleSpeed, spin } from '../js/drills/coast.js';
 import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
 import { ZERO } from '../js/math.js';
 
 // Random targets would make the tests flaky; 0 puts the first target at a fixed spot.
 beforeEach(() => mock.method(Math, 'random', () => 0));
 afterEach(() => mock.restoreAll());
-const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2 };
+const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', settle: 0.5, thrust: 2 };
+// The settle time the tests' cfg asks for, in ms.
+const SETTLE_MS = 500;
 const none = { x: 0, y: 0, z: 0 };
 const at = (drill, over) => ({ ...drill.init(cfg), ...over });
 
@@ -41,8 +43,44 @@ test('stopping inside the ring for the settle time finishes a round', () => {
   assert.equal(s.n, 1);
   assert.equal(s.times.length, 1);
 });
-test('flying through the ring too fast does not count as stopping', () => {
-  const s = coast.step(at(coast, { target: ZERO, cur: ZERO, vel: { x: 0.5, y: 0 } }), none, 20);
+test('with a settle time of zero, being slow inside the ring finishes the round at once', () => {
+  const s = coast.step({ ...at(coast, { target: ZERO, cur: ZERO }), cfg: { ...cfg, settle: 0 } }, none, 10);
+  assert.equal(s.n, 1);
+});
+test('with a settle time of zero, being outside the ring does not finish the round', () => {
+  const s = coast.step({ ...at(coast, { target: { x: 0.5, y: 0 }, cur: ZERO }), cfg: { ...cfg, settle: 0 } }, none, 10);
+  assert.equal(s.n, 0);
+});
+test('with a settle time of zero and a max settle speed, flying through the ring too fast does not finish the round', () => {
+  const s = coast.step({ ...at(coast, { target: ZERO, cur: ZERO, vel: { x: 0.5, y: 0 } }), cfg: { ...cfg, settle: 0, settleSpeed: 0.1 } }, none, 10);
+  assert.equal(s.n, 0);
+});
+test('by default a fly-through counts once it has stayed in the ring for the settle time', () => {
+  // A short settle time, so the fast cursor is still inside the ring when it ends.
+  const s = coast.step({ ...at(coast, { target: ZERO, cur: ZERO, vel: { x: 0.5, y: 0 } }), cfg: { ...cfg, settle: 0.1 } }, none, 100);
+  assert.equal(s.n, 1);
+});
+test('going over the max settle speed inside the ring restarts the settle time', () => {
+  const c = { ...cfg, settleSpeed: 0.3 };
+  const slow = coast.step({ ...at(coast, { target: ZERO, cur: ZERO, vel: { x: 0.1, y: 0 } }), cfg: c }, none, 100);
+  assert.equal(slow.hold, 100);
+  const fast = coast.step({ ...slow, vel: { x: 0.6, y: 0 } }, none, 10);
+  assert.equal(fast.hold, 0);
+});
+test('the top of the max settle speed slider means no limit', () => {
+  assert.equal(settleSpeed({ settleSpeed: NO_SPEED_LIMIT }), Infinity);
+  assert.equal(settleSpeed({}), Infinity);
+  assert.equal(settleSpeed({ settleSpeed: 0.3 }), 0.3);
+});
+test('a shorter settle time finishes sooner', () => {
+  const s = coast.step({ ...at(coast, { target: ZERO, cur: ZERO }), cfg: { ...cfg, settle: 0.1 } }, none, 100);
+  assert.equal(s.n, 1);
+});
+test('a config without a settle time uses the default', () => {
+  assert.equal(settleMs({}), 1000);
+});
+test('with a max settle speed set, flying through the ring too fast does not count as stopping', () => {
+  const s = coast.step({ ...at(coast, { target: ZERO, cur: ZERO, vel: { x: 0.5, y: 0 } }), cfg: { ...cfg, settleSpeed: 0.1 } }, none, 20);
   assert.equal(s.hold, 0);
 });
 test('leaving the ring after entering it counts one overshoot', () => {

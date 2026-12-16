@@ -22,7 +22,7 @@ export const fly = (s, p, dt) => {
 
 export const flip = {
   id: 'flip', dims: 2, label: 'Flip and Burn', dir: -1, axes: SHIP_AXES,
-  desc: 'A vehicle with a nose: twist turns it and the turn keeps going until you twist back, and pushing the stick forward burns along the nose, and pulling back burns weaker. Pushing it sideways strafes, also weaker than forward. To stop, turn the vehicle around and burn against your speed. Stop inside the ring for 0.5 s. Score is the median time to stop.',
+  desc: 'A vehicle with a nose: twist turns it and the turn keeps going until you twist back, and pushing the stick forward burns along the nose, and pulling back burns weaker. Pushing it sideways strafes, also weaker than forward. To stop, turn the vehicle around and burn against your speed. Stay inside the ring for the settle time; the Max settle speed slider can make fast passes not count. Score is the median time to stop.',
   fmt: v => `${Math.round(v)} ms`,
   init: cfg => ({
     id: 'flip', dims: 2, cfg, n: 0, t: 0, hold: 0, cur: ZERO, vel: ZERO, head: 0, spin: 0, inRing: false, over: 0,

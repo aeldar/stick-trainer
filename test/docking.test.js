@@ -1,14 +1,15 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { docking, limitAt, nearLimit, PAD_LIMIT, WARN, ZONE, ZONE_LIMIT } from '../js/drills/docking.js';
-import { SETTLE_MS, SETTLE_SPEED } from '../js/drills/coast.js';
 import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
 import { ZERO } from '../js/math.js';
 
 // Random pads would make the tests flaky; 0 puts the first pad at a fixed spot.
 beforeEach(() => mock.method(Math, 'random', () => 0));
 afterEach(() => mock.restoreAll());
-const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2, turn: 10, reverse: 0.5, lateral: 0.5 };
+const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', settle: 0.5, thrust: 2, turn: 10, reverse: 0.5, lateral: 0.5 };
+// The settle time the tests' cfg asks for, in ms.
+const SETTLE_MS = 500;
 const none = { x: 0, y: 0, z: 0 };
 const at = over => ({ ...docking.init(cfg), ...over });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
@@ -41,8 +42,8 @@ test('the limit is the zone limit at the zone edge and shrinks toward the pad', 
   }
   near(limitAt(cfg.size, cfg.size), PAD_LIMIT);
 });
-test('on the pad the limit is a low constant, never below the speed that settles a round', () => {
-  assert.ok(PAD_LIMIT >= SETTLE_SPEED && PAD_LIMIT < ZONE_LIMIT);
+test('on the pad the limit is a low constant, below the zone limit', () => {
+  assert.ok(PAD_LIMIT < ZONE_LIMIT);
   near(limitAt(0, cfg.size), PAD_LIMIT);
   near(limitAt(cfg.size / 2, cfg.size), PAD_LIMIT);
 });
@@ -104,8 +105,8 @@ test('stopping on the pad for the settle time docks and finishes the round', () 
   assert.equal(s.times.length, 1);
   assert.equal(s.crashes, 0);
 });
-test('moving slowly on the pad does not dock until it is slow enough', () => {
-  const s = docking.step(at({ target: ZERO, vel: { x: (SETTLE_SPEED + PAD_LIMIT) / 2, y: 0 } }), none, SETTLE_MS);
+test('with a max settle speed set, moving on the pad faster than it does not dock', () => {
+  const s = docking.step({ ...at({ target: ZERO, vel: { x: PAD_LIMIT / 2, y: 0 } }), cfg: { ...cfg, settleSpeed: PAD_LIMIT / 4 } }, none, SETTLE_MS);
   assert.equal(s.n, 0);
   assert.equal(s.crashes, 0);
 });

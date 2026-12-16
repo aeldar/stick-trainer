@@ -2,11 +2,17 @@
 // its speed until you thrust back, as with flight assist off in space sims. Reach the ring, then stop inside it. Both share one state machine.
 import { dist, median, ZERO } from '../math.js';
 import { PAD_AXES, TWIST_AXES } from '../axes.js';
+import { DEFAULTS } from '../settings.js';
 import { inArea, newTarget, posOf } from './area.js';
 
-export const SETTLE_MS = 500;
-// Slow enough to stay inside the ring for the whole settle time.
-export const SETTLE_SPEED = 0.1;
+// How long to stay slow inside the ring is a setting (seconds). Saves from before it existed fall back to the default.
+export const settleMs = cfg => (cfg.settle ?? DEFAULTS.settle) * 1000;
+// The top of the Max settle speed slider means no limit, so a fly-through counts as being inside the ring by default.
+export const NO_SPEED_LIMIT = 2;
+export const settleSpeed = cfg => {
+  const v = cfg.settleSpeed ?? DEFAULTS.settleSpeed;
+  return v >= NO_SPEED_LIMIT ? Infinity : v;
+};
 // Share of the speed kept after hitting the wall, so the edge is a mistake, not a free brake.
 const WALL_KEEP = 0.5;
 
@@ -25,11 +31,12 @@ export const bounce = (cur, vel, kind, r) => {
 // The round loop shared with Flip and Burn: the ring, the settle timer, overshoots and the next target.
 export const settleRound = (s, cur, vel, dt, dims) => {
   const inRing = dist(cur, s.target) < s.cfg.size;
-  const settled = inRing && Math.hypot(vel.x, vel.y) < SETTLE_SPEED;
+  const settled = inRing && Math.hypot(vel.x, vel.y) < settleSpeed(s.cfg);
   const hold = settled ? s.hold + dt : 0;
   // Leaving the ring after being in it means the brake came too late.
   const over = s.over + (s.inRing && !inRing ? 1 : 0), t = s.t + dt;
-  if (hold < SETTLE_MS) return { ...s, t, cur, vel, hold, inRing, over };
+  // Without `settled` a zero settle time would finish the round at once, even outside the ring.
+  if (!settled || hold < settleMs(s.cfg)) return { ...s, t, cur, vel, hold, inRing, over };
   const n = s.n + 1;
   return {
     ...s, n, done: n >= s.cfg.rounds, t: 0, cur, vel, hold: 0, inRing: false, over,
@@ -59,7 +66,7 @@ const makeCoast = meta => ({
 
 export const coast = makeCoast({
   id: 'coast', dims: 2, label: 'Inertia', dir: -1, axes: PAD_AXES,
-  desc: 'The stick pushes, it does not steer: the cursor keeps drifting until you push back, like flight assist off in a space sim. Fly into the ring and stop there for 0.5 s. Score is the median time to stop.',
+  desc: 'The stick pushes, it does not steer: the cursor keeps drifting until you push back, like flight assist off in a space sim. Fly into the ring and stay there for the settle time; the Max settle speed slider can make fast passes not count. Score is the median time to stop.',
   fmt: v => `${Math.round(v)} ms`
 });
 export const spin = makeCoast({

@@ -1,6 +1,6 @@
 // Canvas drawing for the pad, targets and cursor. All sizes are in a fixed 720-unit space, scaled to the screen.
 import { CENTER_MS, HOLD_MS } from '../drills/acquire.js';
-import { SETTLE_MS } from '../drills/coast.js';
+import { settleMs } from '../drills/coast.js';
 import { nearLimit, ZONE } from '../drills/docking.js';
 import { BAND, CONE } from '../drills/orbit.js';
 import { posOf } from '../drills/area.js';
@@ -116,7 +116,7 @@ export const createRenderer = (canvas, C) => {
   const drawDocking = (run, hot) => {
     const { target, cfg } = run;
     g.save(); g.setLineDash([4, 8]); g.strokeStyle = `${C.teal}88`; g.lineWidth = 2; circle(PX(target.x), PX(target.y), ZONE * cfg.size * R); g.stroke(); g.restore();
-    drawTarget(target, cfg.size, 2, hot ? C.bad : C.teal, run.hold / SETTLE_MS);
+    drawTarget(target, cfg.size, 2, hot ? C.bad : C.teal, settleMs(run.cfg) ? run.hold / settleMs(run.cfg) : 0);
   };
 
   // run is null in free move; its cfg then supplies the area, otherwise the live settings do.
@@ -136,7 +136,7 @@ export const createRenderer = (canvas, C) => {
           label('Return to centre', S / 2, dims === 2 ? PX(-1) - 18 : S / 2 - 100, C.amber, 16);
         } else drawTarget(run.target, size, dims, C.teal, run.hold / HOLD_MS);
       } else if (run.id === 'coast' || run.id === 'spin' || run.id === 'flip') {
-        drawTarget(run.target, size, dims, C.teal, run.hold / SETTLE_MS);
+        drawTarget(run.target, size, dims, C.teal, settleMs(run.cfg) ? run.hold / settleMs(run.cfg) : 0);
       } else if (run.id === 'orbit') {
         drawOrbit(run);
       } else if (run.id === 'docking') {

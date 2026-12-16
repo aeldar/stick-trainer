@@ -203,6 +203,14 @@ test('the menu script closes the menu on Escape and on a click outside', () => {
   assert.match(read('js/main.js'), /mountMenu/);
 });
 
+test('every guide footer offers the feedback email and Discussions', () => {
+  for (const g of GUIDES) {
+    const footer = read(g + 'index.html').split('<footer')[1];
+    assert.match(footer, /href="mailto:feedback@sticktrainer\.eu"/, g);
+    assert.match(footer, /href="https:\/\/github\.com\/aeldar\/stick-trainer\/discussions"/, g);
+  }
+});
+
 test('the deploy copies the guides directory', () => {
   assert.match(read('.github/workflows/ci.yml'), /cp -r [^\n]*\bguides\b[^\n]*_site/);
 });

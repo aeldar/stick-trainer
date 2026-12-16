@@ -178,6 +178,23 @@ test('the header has a Guides menu with every guide, and Help is an icon button 
   assert.match(header, /<button id="helpBtn"[^>]*aria-label="Help"[^>]*>\s*\?\s*<\/button>/);
 });
 
+test('the header has a Feedback menu with the email and the GitHub bug link', () => {
+  const header = read('index.html').split('<header')[1].split('</header>')[0];
+  const menu = [...header.matchAll(/<details class="menu"[^>]*>([\s\S]*?)<\/details>/g)].map(m => m[1]).find(m => /Feedback/.test(m)) ?? '';
+  assert.match(menu, /href="mailto:feedback@sticktrainer\.eu"/);
+  assert.match(menu, /id="reportBug"[^>]*>Report a bug on GitHub</);
+});
+
+test('the header keeps to Guides, Feedback and Help, and the Support me card closes the side column', () => {
+  const index = read('index.html');
+  const header = index.split('<header')[1].split('</header>')[0];
+  assert.equal([...header.matchAll(/<details class="menu"/g)].length, 2);
+  const setup = index.split('<aside class="setup">')[1].split('</aside>')[0];
+  assert.match(setup, /<h2>Support me<\/h2>/);
+  assert.match(setup, /href="https:\/\/liberapay\.com\/aeldar\/donate"/);
+  assert.match(setup, /href="https:\/\/ko-fi\.com\/C2W02CFU9U"/);
+});
+
 test('the menu script closes the menu on Escape and on a click outside', () => {
   const js = read('js/ui/menu.js');
   assert.match(js, /Escape/);

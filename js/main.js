@@ -8,6 +8,7 @@ import { createRenderer, readColors } from './render/canvas.js';
 import { browserStorage, load, save } from './settings.js';
 import { mountAxes } from './ui/axes.js';
 import { mountDevices } from './ui/devices.js';
+import { mountFeedback } from './ui/feedback.js';
 import { mountHelp } from './ui/help.js';
 import { mountMenu } from './ui/menu.js';
 import { mountUpdate } from './ui/update.js';
@@ -78,6 +79,7 @@ mountSettings(state, persist);
 mountHelp({ onOpen: stopDrill });
 mountMenu();
 mountUpdate();
+mountFeedback(document.querySelector('#reportBug'));
 const devices = mountDevices(state, persist);
 const axes = mountAxes(state, persist);
 

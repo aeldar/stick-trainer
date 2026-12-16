@@ -79,7 +79,10 @@ mountSettings(state, persist);
 mountHelp({ onOpen: stopDrill });
 mountMenu();
 mountUpdate();
-mountFeedback(document.querySelector('#reportBug'));
+mountFeedback({
+  menu: document.querySelector('#feedbackMenu'), issue: document.querySelector('#reportBug'), mail: document.querySelector('#mailMe'),
+  version: document.querySelector('#build').dataset.build
+});
 const devices = mountDevices(state, persist);
 const axes = mountAxes(state, persist);
 

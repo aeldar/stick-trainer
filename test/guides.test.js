@@ -183,6 +183,7 @@ test('the header has a Feedback menu with the email and the GitHub bug link', ()
   const menu = [...header.matchAll(/<details class="menu"[^>]*>([\s\S]*?)<\/details>/g)].map(m => m[1]).find(m => /Feedback/.test(m)) ?? '';
   assert.match(menu, /href="mailto:feedback@sticktrainer\.eu"/);
   assert.match(menu, /id="reportBug"[^>]*>Report a bug on GitHub</);
+  assert.match(menu, /href="https:\/\/github\.com\/aeldar\/stick-trainer\/discussions"/);
 });
 
 test('the header keeps to Guides, Feedback and Help, and the Support me card closes the side column', () => {

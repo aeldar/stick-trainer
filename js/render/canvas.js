@@ -120,11 +120,12 @@ export const createRenderer = (canvas, C) => {
   };
 
   // run is null in free move; its cfg then supplies the area, otherwise the live settings do.
-  const draw = (p, run, settings) => {
+  // idleDims is the selected drill's pad, so a one-axis drill shows its 1-D pad before START, not only after.
+  const draw = (p, run, settings, idleDims) => {
     trail.push(posOf(2, p)); if (trail.length > 26) trail.shift();
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.clearRect(0, 0, S, S);
-    const dims = run ? run.dims : 2;
+    const dims = run ? run.dims : idleDims;
     drawPad(dims, run ? run.cfg : settings);
     const pos = posOf(dims, p);
     if (run && !run.done) {

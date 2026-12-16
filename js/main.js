@@ -104,7 +104,7 @@ const frame = now => {
   devices.update(p, dt);
   if (run && !run.done) run = DRILLS[run.id].step(run, p, dt);
   if (run?.done && !run.saved) { run = { ...run, saved: true }; finishRun(run); }
-  renderer.draw(p, run, state.settings);
+  renderer.draw(p, run, state.settings, DRILLS[selected].dims);
   status.update(p, run, state.settings);
   requestAnimationFrame(frame);
 };

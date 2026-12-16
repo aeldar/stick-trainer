@@ -1,12 +1,9 @@
-// Header pill, live axis bars and the strip above the pad. Written every frame; the DOM is cheap here.
+// Header pill, the strip above the pad and the hint under it. Written every frame; the DOM is cheap here.
 import { padLabel } from '../input/gamepad.js';
-import { clamp } from '../math.js';
 import { DRILLS } from '../drills/index.js';
 import { $ } from './dom.js';
 
-const AXES = [['x', 'X left/right'], ['y', 'Y forward/back'], ['z', 'Z twist']];
-
-// Bars grow from the centre line toward the sign of the value.
+// Bars (live and raw) grow from the centre line toward the sign of the value.
 export const setBar = (el, v) => {
   el.style.left = `${v < 0 ? 50 + v * 50 : 50}%`;
   el.style.width = `${Math.abs(v) * 50}%`;
@@ -48,8 +45,6 @@ export const padHint = p => {
 };
 
 export const mountStatus = () => {
-  $('#live').innerHTML = AXES.map(([k, n]) =>
-    `<div class="axis"><span>${n}</span><div class="bar"><i id="lv-${k}"></i></div><output id="lo-${k}">0.00</output></div>`).join('');
   const pill = $('#pill');
   const strip = $('.strip');
   const hint = $('#padHint');
@@ -58,7 +53,6 @@ export const mountStatus = () => {
       if (settings.input === 'mouse') { const m = mousePill(p, settings); pill.className = m.cls; pill.textContent = m.text; }
       else if (p.pad) { pill.className = 'pill ok'; pill.textContent = padLabel(p); }
       else { pill.className = 'pill warn'; pill.textContent = 'No stick found. Move it or press a button. Keyboard demo is active.'; }
-      for (const [k] of AXES) { setBar($(`#lv-${k}`), clamp(p[k], -1, 1)); $(`#lo-${k}`).textContent = p[k].toFixed(2); }
       hint.textContent = padHint(p); hint.hidden = !hint.textContent;
       [$('#sLeft').textContent, $('#sRight').textContent] = stripText(run);
       // The readout lights up amber while a drill runs, so it reads as live at a glance.

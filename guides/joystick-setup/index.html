@@ -61,7 +61,7 @@
 <p>If nothing appears, unplug and plug the stick in again, press a button, and reload the page. A HOTAS may show up as two devices, one for the stick and one for the throttle, so check the device list. You can also try another current browser. Without a stick, the keyboard demo and the Mouse input still work.</p>
 
 <h2>Map the axes</h2>
-<p>In Axis mapping, press Detect next to left/right, forward/back or twist, then move only that axis through its full travel. The trainer picks the axis that moved. If an axis works backwards, press Flip. The map is saved for each device in your browser.</p>
+<p>Live axes shows the axes of the drill you picked, for example left/right and up/down in Acquire, or yaw and forward/back in Flip and Burn. Press Map next to an axis, then Detect, and move only that axis through its full travel. The trainer picks the axis that moved. If an axis works backwards, press Flip. A mapping is shared by every drill that uses the same axis, so you map left/right once for all of them. To map the twist axis, pick Twist or Flip and Burn first. The map is saved for each device in your browser.</p>
 
 <h2>Deadzone</h2>
 <p>A deadzone ignores small movements near the centre. A worn stick may not return to exactly zero, and without a deadzone that small offset keeps adding speed in the inertia drills.</p>
@@ -87,9 +87,9 @@
 <p>Many pilots use one device for left/right and forward/back and another for thrust and twist. The trainer lets you choose the device for each channel. Plug in both devices and move each one once, so the browser shows them. Chrome-based browsers list each stick separately, and a HOTAS may appear as a stick and a throttle. Other browsers can list devices differently, so check the device list.</p>
 <ol>
 <li>In Devices, pick the device in the list. With one device that is all you need.</li>
-<li>When two or more devices are found, each row (left/right, forward/back, twist) in Axis mapping shows a Device list with the device it uses now. Pick the device that should supply that channel. The picker in Devices is then the main device: rows set to it follow it.</li>
+<li>When two or more devices are found, press Map on a row in Live axes. It shows a Device list with the device that row uses now. Pick the device that should supply that axis. The picker in Devices is then the main device: rows set to it follow it.</li>
 <li>Choose the Axis for the row, and use Detect to find it. Axis, Flip and Detect always act on the device chosen in that row, and each device keeps its own axis map.</li>
-<li>The header shows both device names when channels come from more than one device.</li>
+<li>The header shows both device names when axes come from more than one device.</li>
 </ol>
 <p>If you take the second device out, its channels quietly switch back to the main device, and return when you plug it in again. The raw axis bars show the main device only, and their picker is in the same Devices card. If you use two sticks of the same model, they report the same name, so the second one is listed with "#2" after it, in the order your browser lists them. That order can change when you plug devices in a different order, so check the row after replugging. The mouse input and the keyboard demo do not use these choices. Two-device support has not been checked on every device and browser.</p>
 

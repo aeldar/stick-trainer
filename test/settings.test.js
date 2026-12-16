@@ -34,9 +34,26 @@ test('chanPad defaults to an empty object', () => {
   assert.deepEqual(load(null).settings.chanPad, {});
   assert.deepEqual(DEFAULTS.chanPad, {});
 });
-test('a saved chanPad is kept', () => {
-  const db = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { chanPad: { y: 'B' } } }) }));
-  assert.deepEqual(db.settings.chanPad, { y: 'B' });
+test('a saved chanPad keyed by axis name is kept', () => {
+  const db = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { chanPad: { upDown: 'B' } } }) }));
+  assert.deepEqual(db.settings.chanPad, { upDown: 'B' });
+});
+test('an old chanPad keyed by channel feeds every axis name that read that channel', () => {
+  const db = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { chanPad: { y: 'B', z: 'C' } } }) }));
+  assert.deepEqual(db.settings.chanPad, { upDown: 'B', forwardBack: 'B', twist: 'C', yaw: 'C' });
+});
+test('old per-channel maps convert to per-name entries, keeping axes and flips', () => {
+  const old = { P: { x: 3, y: 4, z: 5, ix: true, iy: false, iz: true } };
+  const db = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { maps: old } }) }));
+  assert.deepEqual(db.settings.maps, { P: {
+    leftRight: { axis: 3, inv: true }, upDown: { axis: 4, inv: false }, forwardBack: { axis: 4, inv: false },
+    twist: { axis: 5, inv: true }, yaw: { axis: 5, inv: true }
+  } });
+});
+test('maps already keyed by axis name are left as they are', () => {
+  const maps = { P: { twist: { axis: 5, inv: false } } };
+  const db = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { maps } }) }));
+  assert.deepEqual(db.settings.maps, maps);
 });
 test('a malformed chanPad is reset', () => {
   for (const bad of [5, 'x', [1], null, true]) {
@@ -45,7 +62,7 @@ test('a malformed chanPad is reset', () => {
   }
 });
 test('load does not share the chanPad object with DEFAULTS or between loads', () => {
-  load(null).settings.chanPad.y = 'B';
+  load(null).settings.chanPad.upDown = 'B';
   assert.deepEqual(DEFAULTS.chanPad, {});
   assert.deepEqual(load(null).settings.chanPad, {});
 });

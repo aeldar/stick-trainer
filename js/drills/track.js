@@ -1,5 +1,6 @@
 // Track: keep the cursor inside a ring that moves on its own.
 import { inArea, posOf } from './area.js';
+import { PAD_AXES } from '../axes.js';
 import { advance, summarizeTracking, tally, trackInit } from './tracking.js';
 
 // Sum of two sines per axis: smooth but hard to predict. Scaled with reach so the path fits the active area.
@@ -12,7 +13,7 @@ const tpos = (s, ts) => {
 };
 
 export const track = {
-  id: 'track', dims: 2, label: 'Track', dir: 1,
+  id: 'track', dims: 2, label: 'Track', dir: 1, axes: PAD_AXES,
   desc: 'Keep the cursor inside the moving ring. Score is the percent of time inside it.',
   fmt: v => `${v.toFixed(0)}%`,
   init: trackInit('track'),

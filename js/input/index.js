@@ -2,11 +2,12 @@
 import { getPads, keyPads, pickPad, readDevs } from './gamepad.js';
 
 export const createInput = (state, keyboard, mouse, nav) => ({
-  read(dt) {
+  // `axes` is the drill's [slot, name] list, so only the axes it shows are read from the stick.
+  read(dt, axes) {
     const { settings } = state;
     const pads = getPads(nav), devs = keyPads(pads), main = devs.find(d => d.pad === pickPad(pads, settings.padId)) ?? null;
     // The keyboard only eases while it is the active source, as before.
-    const base = main ? { ...readDevs(devs, main, settings), src: 'pad' } : { ...keyboard.read(dt), raw: [], rawBy: {}, by: {}, src: 'key' };
+    const base = main ? { ...readDevs(devs, main, settings, axes), src: 'pad' } : { ...keyboard.read(dt), raw: [], rawBy: {}, by: {}, src: 'key' };
     const out = { ...base, pad: main?.pad ?? null, key: main?.key ?? null, devs, pads };
     if (settings.input === 'mouse') {
       const { x, y, rel, locked } = mouse.read(dt);

@@ -1,10 +1,11 @@
 // Hold: the cursor drifts by itself; counter it to stay in the centre ring.
 import { ZERO } from '../math.js';
+import { PAD_AXES } from '../axes.js';
 import { posOf } from './area.js';
 import { advance, summarizeTracking, tally, trackInit } from './tracking.js';
 
 export const hold = {
-  id: 'hold', dims: 2, label: 'Hold', dir: 1,
+  id: 'hold', dims: 2, label: 'Hold', dir: 1, axes: PAD_AXES,
   desc: 'The cursor drifts on its own. Counter it with small inputs to stay in the centre ring. Drift grows during the run.',
   fmt: v => `${v.toFixed(0)}%`,
   init: trackInit('hold'),

@@ -33,7 +33,7 @@ test('padHint is empty unless the relative mouse is in use', () => {
 });
 
 test('key names are marked up as keys wherever the page names them', () => {
-  for (const path of ['js/ui/status.js', 'js/ui/settings.js', 'js/ui/devices.js', 'index.html']) {
+  for (const path of ['js/ui/status.js', 'js/ui/settings.js', 'js/ui/devices.js', 'js/ui/axes.js', 'index.html']) {
     const text = read(path).replace(/<kbd>[^<]*<\/kbd>/g, '');
     assert.doesNotMatch(text, /\bEsc\b(?! to close)/, `${path} has a bare Esc`);
     assert.doesNotMatch(text, /\b(and|for) [QE]\b|\bQ and E\b/, `${path} has a bare Q or E`);

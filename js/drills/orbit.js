@@ -1,6 +1,7 @@
 // Orbit: circle strafing. Keep a slowly moving target in front of the nose while you drift around it, as with flight
 // assist off in a space sim. It flies like Flip and Burn; time counts only with the target in the cone and inside the band.
 import { dist, rnd } from '../math.js';
+import { SHIP_AXES } from '../axes.js';
 import { fly } from './flip.js';
 
 // Half the width of the aiming cone, in radians (15 degrees).
@@ -27,7 +28,7 @@ export const inBand = (cur, tg, reach) => {
 };
 
 export const orbit = {
-  id: 'orbit', dims: 2, label: 'Orbit', dir: 1,
+  id: 'orbit', dims: 2, label: 'Orbit', dir: 1, axes: SHIP_AXES,
   desc: 'Circle strafing: keep the moving target in front of the nose while you stay between the two rings around it. The vehicle flies like in Flip and Burn, so you drift around the target instead of turning on the spot. Score is the percent of time on target.',
   fmt: v => `${v.toFixed(0)}%`,
   init: cfg => {

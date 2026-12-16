@@ -6,6 +6,7 @@ import { createInput } from './input/index.js';
 import { createMouse, hidesCursor } from './input/mouse.js';
 import { createRenderer, readColors } from './render/canvas.js';
 import { browserStorage, load, save } from './settings.js';
+import { mountAxes } from './ui/axes.js';
 import { mountDevices } from './ui/devices.js';
 import { mountHelp } from './ui/help.js';
 import { mountMenu } from './ui/menu.js';
@@ -78,6 +79,7 @@ mountHelp({ onOpen: stopDrill });
 mountMenu();
 mountUpdate();
 const devices = mountDevices(state, persist);
+const axes = mountAxes(state, persist);
 
 // Letter keys arrive in either case; the keyboard source only knows lower case.
 const normKey = key => key.length === 1 ? key.toLowerCase() : key;
@@ -98,10 +100,11 @@ let last = performance.now(), first = true;
 const openDeviceHelp = p => { if (!p.pad && state.settings.input === 'stick') document.querySelector('#deviceBox').open = true; };
 const frame = now => {
   const dt = Math.min(50, now - last); last = now;
-  const p = input.read(dt);
+  const p = input.read(dt, DRILLS[selected].axes);
   if (first) { first = false; openDeviceHelp(p); }
   canvas.classList.toggle('mouse', hidesCursor(p));
-  devices.update(p, dt);
+  devices.update(p);
+  axes.update(p, dt, selected);
   if (run && !run.done) run = DRILLS[run.id].step(run, p, dt);
   if (run?.done && !run.saved) { run = { ...run, saved: true }; finishRun(run); }
   renderer.draw(p, run, state.settings, DRILLS[selected].dims);

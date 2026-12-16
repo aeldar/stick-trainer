@@ -1,6 +1,7 @@
 // Flip and Burn: a top-down vehicle with a heading. Thrust acts along the nose and the turn rate also persists, so to stop
 // you twist the vehicle around and burn against your speed, as with flight assist off in a space sim.
 import { ZERO } from '../math.js';
+import { SHIP_AXES } from '../axes.js';
 import { bounce, settleRound, summarize } from './coast.js';
 import { newTarget } from './area.js';
 
@@ -18,7 +19,7 @@ export const fly = (s, p, dt) => {
 };
 
 export const flip = {
-  id: 'flip', dims: 2, label: 'Flip and Burn', dir: -1,
+  id: 'flip', dims: 2, label: 'Flip and Burn', dir: -1, axes: SHIP_AXES,
   desc: 'A vehicle with a nose: twist turns it and the turn keeps going until you twist back, and pushing the stick forward burns along the nose, and pulling back burns weaker. To stop, turn the vehicle around and burn against your speed. Stop inside the ring for 0.5 s. Score is the median time to stop.',
   fmt: v => `${Math.round(v)} ms`,
   init: cfg => ({

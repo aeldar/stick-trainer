@@ -4,6 +4,7 @@ import { createKeyboard } from '../js/input/keyboard.js';
 import { PX, RATE, createMouse, hidesCursor, pointerToStick, relativeStep } from '../js/input/mouse.js';
 import { createInput } from '../js/input/index.js';
 import { startDetect, stepDetect } from '../js/input/gamepad.js';
+import { SHIP_AXES } from '../js/axes.js';
 
 test('keyboard eases toward the pressed direction', () => {
   const k = createKeyboard();
@@ -71,7 +72,7 @@ const two = (chanPad, extra = {}) => {
   return { st, left, right, input: createInput(st, keyboard, mouse, { getGamepads: () => [left, null, right] }) };
 };
 test('two pads: channels come from the chosen devices and pad stays the main one', () => {
-  const { input, left } = two({ y: 'Right stick', z: 'Right stick' });
+  const { input, left } = two({ upDown: 'Right stick', twist: 'Right stick' });
   const r = input.read(16);
   assert.deepEqual([r.src, r.x, r.y, r.z], ['pad', 0.5, -0.7, 0.3]);
   assert.equal(r.pad, left);
@@ -80,7 +81,7 @@ test('two pads: channels come from the chosen devices and pad stays the main one
   assert.deepEqual(r.devs.map(d => d.key), ['Left stick', 'Right stick']);
   assert.deepEqual(r.raw, [0.5, 0.9, 0.9]);
   assert.deepEqual(r.rawBy['Right stick'], [0.1, -0.7, 0.3]);
-  assert.deepEqual(r.by, { x: 'Left stick', y: 'Right stick', z: 'Right stick' });
+  assert.deepEqual(r.by, { leftRight: 'Left stick', upDown: 'Right stick', twist: 'Right stick' });
 });
 test('two pads, empty chanPad: everything comes from the main device, as with one stick', () => {
   const r = two({}).input.read(16);
@@ -93,7 +94,7 @@ test('two pads: padId makes the other one the main device', () => {
   assert.equal(r.x, 0.1);
 });
 test('two pads: a chosen device that disappears falls back to the main device', () => {
-  const { input, st, right } = two({ y: 'Right stick' });
+  const { input, st, right } = two({ upDown: 'Right stick' });
   assert.equal(input.read(16).y, -0.7);
   const only = createInput(st, keyboard, mouse, { getGamepads: () => [{ id: 'Left stick', axes: [0.5, 0.9, 0.9] }] });
   assert.equal(only.read(16).y, 0.9);
@@ -101,23 +102,28 @@ test('two pads: a chosen device that disappears falls back to the main device', 
 });
 test('two pads with the same id: the second one is selectable as id#2', () => {
   const a = { id: 'Twin', axes: [0.2, 0.4, 0.6] }, b = { id: 'Twin', axes: [-0.2, -0.4, -0.6] };
-  const st = { settings: { dz: 0, expo: 0, padId: null, maps: {}, input: 'stick', chanPad: { z: 'Twin#2' } } };
+  const st = { settings: { dz: 0, expo: 0, padId: null, maps: {}, input: 'stick', chanPad: { twist: 'Twin#2' } } };
   const r = createInput(st, keyboard, mouse, { getGamepads: () => [a, b] }).read(16);
   assert.deepEqual([r.x, r.y, r.z], [0.2, 0.4, -0.6]);
   assert.deepEqual(r.devs.map(d => d.key), ['Twin', 'Twin#2']);
 });
+test('a drill\'s axes decide what is read: SHIP_AXES leave x at 0 and read yaw and forward/back', () => {
+  const r = two({}).input.read(16, SHIP_AXES);
+  assert.deepEqual([r.x, r.y, r.z], [0, 0.9, 0.9]);
+  assert.deepEqual(r.by, { yaw: 'Left stick', forwardBack: 'Left stick' });
+});
 test('mouse input ignores chanPad', () => {
-  const r = two({ y: 'Right stick' }, { input: 'mouse' }).input.read(16);
+  const r = two({ upDown: 'Right stick' }, { input: 'mouse' }).input.read(16);
   assert.deepEqual([r.src, r.x, r.y, r.z], ['mouse', 0.4, 0.5, 0.4]);
 });
 test('no pad: no devices, and the keyboard ignores chanPad', () => {
-  const st = { settings: { dz: 0, expo: 0, padId: null, maps: {}, input: 'stick', chanPad: { y: 'Right stick' } } };
+  const st = { settings: { dz: 0, expo: 0, padId: null, maps: {}, input: 'stick', chanPad: { upDown: 'Right stick' } } };
   const r = createInput(st, keyboard, mouse, { getGamepads: () => [] }).read(16);
   assert.deepEqual([r.src, r.y, r.raw, r.rawBy, r.devs, r.key], ['key', 0.2, [], {}, [], null]);
 });
 test('Detect on the second device reads that device\'s axes', () => {
-  const { input, right } = two({ y: 'Right stick' });
-  const d = startDetect(right, 'y');
+  const { input, right } = two({ upDown: 'Right stick' });
+  const d = startDetect(right, 'upDown');
   right.axes = [0.1, -0.7, 1];
   const r = input.read(16);
   assert.deepEqual(stepDetect(d, r.rawBy['Right stick'], 16), { detect: null, axis: 2 });

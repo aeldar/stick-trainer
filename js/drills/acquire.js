@@ -1,5 +1,6 @@
 // Acquire (2D) and Twist (1D): reach a target, hold it, return to centre. Both share one state machine.
 import { clamp, dist, mean, median, ZERO } from '../math.js';
+import { PAD_AXES, TWIST_AXES } from '../axes.js';
 import { newTarget, posOf } from './area.js';
 
 export const CENTER_MS = 250;
@@ -33,12 +34,12 @@ const makeAcquire = meta => ({
 });
 
 export const acquire = makeAcquire({
-  id: 'acquire', dims: 2, label: 'Acquire', dir: -1,
+  id: 'acquire', dims: 2, label: 'Acquire', dir: -1, axes: PAD_AXES,
   desc: 'Deflect to the ring, hold it for 0.4 s, then return to centre. Score is the median time to reach the ring.',
   fmt: v => `${Math.round(v)} ms`
 });
 export const twist = makeAcquire({
-  id: 'twist', dims: 1, label: 'Twist', dir: -1,
+  id: 'twist', dims: 1, label: 'Twist', dir: -1, axes: TWIST_AXES,
   desc: 'Acquire on the twist axis only: move the marker into the band, hold, return to centre.',
   fmt: v => `${Math.round(v)} ms`
 });

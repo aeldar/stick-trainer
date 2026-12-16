@@ -1,8 +1,15 @@
-// Gamepad reading: pad lookup, axis mapping, deadzone and curve, and the "Detect axis" helper.
-export const defaultMap = () => ({ x: 0, y: 1, z: 2, ix: false, iy: false, iz: false });
+// Gamepad reading: pad lookup, axis mapping by axis name, deadzone and curve, and the "Detect axis" helper.
+import { AXES, NAMES } from '../axes.js';
 
-// Each device keeps its own axis map, created on first use.
-export const mapFor = (settings, id) => settings.maps[id] ??= defaultMap();
+// What a name means on one device: its saved entry, else the entry of the name it is modelled on, else the built-in axis.
+// Reading never writes, so a name that was never set stays visibly unset and keeps following its model.
+export const axisFor = (settings, dev, name) => {
+  const m = settings.maps[dev] ?? {}, { axis, like } = AXES[name];
+  return m[name] ?? (like && m[like]) ?? { axis, inv: false };
+};
+
+// A copy with one entry set, so the old maps object is never edited in place.
+export const withAxis = (maps, dev, name, entry) => ({ ...maps, [dev]: { ...maps[dev], [name]: entry } });
 
 // The Gamepad API can throw when blocked by a permissions policy.
 export const getPads = nav => {
@@ -30,40 +37,37 @@ export const shape = (v, { dz, expo }) => {
 
 const cleanAxes = pad => Array.from(pad.axes, v => Number.isFinite(v) ? v : 0);
 
-// One channel of one device: that device's own axis index and flip flag, then deadzone and curve.
-const channel = (raw, m, ch, settings) => shape((raw[m[ch]] ?? 0) * (m[`i${ch}`] ? -1 : 1), settings);
+// One axis of one device: that device's own axis index and flip flag, then deadzone and curve.
+const channel = (raw, { axis, inv }, settings) => shape((raw[axis] ?? 0) * (inv ? -1 : 1), settings);
 
-export const readPad = (pad, settings, key = pad.id) => {
-  const raw = cleanAxes(pad), m = mapFor(settings, key);
-  return { x: channel(raw, m, 'x', settings), y: channel(raw, m, 'y', settings), z: channel(raw, m, 'z', settings), raw };
-};
+// Without a drill's axes (tests, tools) the three classic slots are read.
+const LEGACY = [['x', 'leftRight'], ['y', 'upDown'], ['z', 'twist']];
 
-export const CHANNELS = ['x', 'y', 'z'];
+// The device behind each axis name: the chosen one if it is connected, else the main device.
+export const chanDevs = (devs, main, chanPad, names = NAMES) =>
+  Object.fromEntries(names.map(n => [n, devs.find(d => d.key === chanPad?.[n]) ?? main]));
 
-// The device behind each channel: the chosen one if it is connected, else the main device.
-export const chanDevs = (devs, main, chanPad) =>
-  Object.fromEntries(CHANNELS.map(ch => [ch, devs.find(d => d.key === chanPad?.[ch]) ?? main]));
-
-// Reads every channel from its own device. `raw` stays the main device's axes; `rawBy` has all of them for Detect.
-export const readDevs = (devs, main, settings) => {
+// Reads each axis of the drill from its own device into the drill's x, y or z slot; slots the drill does not use read 0.
+// `raw` stays the main device's axes; `rawBy` has all of them for Detect.
+export const readDevs = (devs, main, settings, axes = LEGACY) => {
   const rawBy = Object.fromEntries(devs.map(d => [d.key, cleanAxes(d.pad)]));
-  const by = chanDevs(devs, main, settings.chanPad);
-  const read = ch => channel(rawBy[by[ch].key], mapFor(settings, by[ch].key), ch, settings);
+  const by = chanDevs(devs, main, settings.chanPad, axes.map(([, n]) => n));
+  const read = n => channel(rawBy[by[n].key], axisFor(settings, by[n].key, n), settings);
   return {
-    x: read('x'), y: read('y'), z: read('z'), raw: rawBy[main.key], rawBy,
-    by: Object.fromEntries(CHANNELS.map(ch => [ch, by[ch].key]))
+    x: 0, y: 0, z: 0, ...Object.fromEntries(axes.map(([slot, n]) => [slot, read(n)])), raw: rawBy[main.key], rawBy,
+    by: Object.fromEntries(Object.entries(by).map(([n, d]) => [n, d.key]))
   };
 };
 
 // "" is the main device, so it removes the entry instead of storing an empty key.
-export const setChanPad = (chanPad, ch, key) => {
-  const { [ch]: _, ...rest } = chanPad;
-  return key ? { ...rest, [ch]: key } : rest;
+export const setChanPad = (chanPad, name, key) => {
+  const { [name]: _, ...rest } = chanPad;
+  return key ? { ...rest, [name]: key } : rest;
 };
 
-// Header pill text: one device by its full id, several by their short names in x, y, z order.
+// Header pill text: one device by its full id, several by their short names in the drill's axis order.
 export const padLabel = ({ devs, by }) => {
-  const used = [...new Set(CHANNELS.map(ch => by[ch]))].map(k => devs.find(d => d.key === k));
+  const used = [...new Set(Object.values(by))].map(k => devs.find(d => d.key === k));
   return (used.length > 1 ? used.map(d => deviceLabel(d, 30)).join(' + ') : deviceLabel(used[0], 70)).slice(0, 70);
 };
 

@@ -110,9 +110,21 @@ test('JSON-LD parses and matches the visible text', () => {
 test('no FAQ structured data and no script on the guides', () => {
   for (const { url, html } of guides) {
     assert.doesNotMatch(html, /FAQPage/, url);
-    // Only the JSON-LD block is a script: the pages stay light.
-    assert.equal(html.match(/<script\b/g)?.length, ldBlocks(html).length, url);
+    // Only the JSON-LD block and the visit counter are scripts: the pages stay light.
+    assert.equal(html.match(/<script\b/g)?.length, ldBlocks(html).length + 1, url);
   }
+});
+
+// ADR 0004: every page is counted, from our own copy of count.js, never from gc.zgo.at.
+test('every page loads the visit counter from this site, async, once', () => {
+  for (const { url, html } of pages) {
+    const tags = html.match(/<script\b[^>]*data-goatcounter=[^>]*>/g) ?? [];
+    assert.equal(tags.length, 1, url);
+    assert.match(tags[0], /data-goatcounter="https:\/\/[a-z0-9.-]+\/count"/, url);
+    assert.match(tags[0], /\sasync[\s>]/, url);
+    assert.match(tags[0], /src="\/?js\/vendor\/count\.js"/, url);
+  }
+  assert.ok(existsSync(new URL('js/vendor/count.js', root)));
 });
 
 test('every internal link and asset resolves to a real file', () => {

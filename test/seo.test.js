@@ -101,6 +101,12 @@ test('a privacy section explains local storage, cookies and hosting, and is link
   assert.match(html, /<footer[\s\S]*href="#privacy"/);
 });
 
+test('the privacy section names GoatCounter as the one request to another site', () => {
+  const section = html.split('id="privacy"')[1].split('</section>')[0];
+  assert.match(section, /GoatCounter/);
+  assert.doesNotMatch(section, /no analytics|no requests to other sites/i);
+});
+
 test('the About text lives in a labelled Help dialog', () => {
   assert.match(html, /<dialog id="help" aria-labelledby="about-title">/);
   assert.match(html, /id="helpBtn"/);

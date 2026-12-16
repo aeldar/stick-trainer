@@ -205,8 +205,8 @@
   </details>
 
   <h2 id="privacy">Privacy</h2>
-  <p>Stick Trainer sets no cookies and has no analytics, advertising or other trackers. Your settings and run history are saved in your browser's local storage on this device, so the page can show your progress. That data is never sent anywhere. You can delete the run history with the Clear history button under Progress, or remove everything by clearing this site's data in your browser.</p>
-  <p>All fonts and scripts are served from this site, with no requests to other sites. The page is hosted on GitHub Pages, so GitHub receives your IP address and the usual request details when you load it, like any web host. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. The Liberapay and Ko-fi links and buttons are plain links, and the button images are served from this site: nothing is sent to Liberapay or Ko-fi unless you click.</p>
+  <p>Stick Trainer sets no cookies, shows no advertising and does no tracking. Visits are counted anonymously with <a href="https://www.goatcounter.com/help/gdpr">GoatCounter</a>: each page load sends the page address, the page you came from, the page title, your screen width, your browser and the country worked out from your IP address. GoatCounter does not keep the IP address, and the counter stores nothing on your device, so a returning visitor cannot be recognised. Your settings and run history are saved in your browser's local storage on this device, so the page can show your progress. That data is never sent anywhere. You can delete the run history with the Clear history button under Progress, or remove everything by clearing this site's data in your browser.</p>
+  <p>All fonts and scripts are served from this site. The only request that leaves this site is the visit count. It goes to stats.sticktrainer.eu, an address that points to GoatCounter's servers, so GoatCounter receives it. The page is hosted on GitHub Pages, so GitHub receives your IP address and the usual request details when you load it, like any web host. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. The Liberapay and Ko-fi links and buttons are plain links, and the button images are served from this site: nothing is sent to Liberapay or Ko-fi unless you click.</p>
 </section>
 </dialog>
 
@@ -217,6 +217,8 @@
   <!-- Self-hosted copies of the buttons, so loading the page makes no request to Liberapay or Ko-fi. Liberapay is CC0 (https://github.com/liberapay/liberapay.com#license); Ko-fi allows its badges for promoting your page (https://help.ko-fi.com/hc/en-us/articles/360007169493). -->
   <p class="donate"><a href="https://liberapay.com/aeldar/donate"><img src="img/liberapay-donate.svg" width="83" height="30" alt="Donate using Liberapay"></a><a href="https://ko-fi.com/C2W02CFU9U"><img src="img/kofi-button.png" width="119" height="30" alt="Buy me a coffee on Ko-fi"></a></p>
 </footer>
+<!-- async so counting never delays the page. Our own copy of count.js (ADR 0004). -->
+<script data-goatcounter="https://stats.sticktrainer.eu/count" async src="js/vendor/count.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

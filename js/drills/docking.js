@@ -23,7 +23,7 @@ export const nearLimit = s => Math.hypot(s.vel.x, s.vel.y) > WARN * limitAt(dist
 
 export const docking = {
   id: 'docking', dims: 2, label: 'Docking', dir: -1, axes: SHIP_AXES,
-  desc: 'Approach the pad and stop on it, like docking at a station. The vehicle flies like in Flip and Burn, but a speed limit shrinks as you near the pad: inside the outer ring, going too fast is a crash and sends you back to the start of the round while the clock keeps running. The ring and the speed line turn red when you get close to the limit. Stop on the pad for 0.5 s. Score is the median time per round.',
+  desc: 'Approach the pad and stop on it, like docking at a station. The vehicle flies like in Flip and Burn, and you can strafe to line up with the pad, but a speed limit shrinks as you near the pad: inside the outer ring, going too fast is a crash and sends you back to the start of the round while the clock keeps running. The ring and the speed line turn red when you get close to the limit. Stop on the pad for 0.5 s. Score is the median time per round.',
   fmt: v => `${Math.round(v)} ms`,
   init: cfg => ({
     id: 'docking', dims: 2, cfg, n: 0, t: 0, hold: 0, cur: ZERO, vel: ZERO, head: 0, spin: 0, inRing: false, over: 0, crashes: 0,

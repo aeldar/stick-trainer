@@ -1,11 +1,11 @@
-// Flip and Burn: a top-down vehicle with a heading. Thrust acts along the nose and the turn rate also persists, so to stop
+// Flip and Burn: a top-down vehicle with a heading. Thrust acts along the nose (and weaker to the side), and the turn rate also persists, so to stop
 // you twist the vehicle around and burn against your speed, as with flight assist off in a space sim.
 import { ZERO } from '../math.js';
 import { SHIP_AXES } from '../axes.js';
 import { bounce, settleRound, summarize } from './coast.js';
 import { newTarget } from './area.js';
 
-// The vehicle model, shared with Orbit: one frame of turning, burning and bouncing off the wall.
+// The vehicle model, shared with Orbit and Docking: one frame of turning, burning, strafing and bouncing off the wall.
 export const fly = (s, p, dt) => {
   const sec = dt / 1000;
   // Heading 0 is up and grows clockwise, so the nose is (sin, -cos) on a screen whose y points down.
@@ -13,14 +13,16 @@ export const fly = (s, p, dt) => {
   // Stick forward is negative y, so the sign flips to make forward burn along the nose.
   // Reverse thrusters are weaker than the main one, so turning around beats pulling back.
   const burn = -p.y * s.cfg.thrust * (p.y > 0 ? s.cfg.reverse : 1) * sec;
-  const v = { x: s.vel.x + Math.sin(head) * burn, y: s.vel.y - Math.cos(head) * burn };
+  // The vehicle's right is the nose turned 90 degrees clockwise: (cos, sin) on a screen whose y points down.
+  const side = p.x * s.cfg.thrust * s.cfg.lateral * sec;
+  const v = { x: s.vel.x + Math.sin(head) * burn + Math.cos(head) * side, y: s.vel.y - Math.cos(head) * burn + Math.sin(head) * side };
   const { cur, vel } = bounce({ x: s.cur.x + v.x * sec, y: s.cur.y + v.y * sec }, v, s.cfg.shape, s.cfg.reach);
   return { head, spin, cur, vel };
 };
 
 export const flip = {
   id: 'flip', dims: 2, label: 'Flip and Burn', dir: -1, axes: SHIP_AXES,
-  desc: 'A vehicle with a nose: twist turns it and the turn keeps going until you twist back, and pushing the stick forward burns along the nose, and pulling back burns weaker. To stop, turn the vehicle around and burn against your speed. Stop inside the ring for 0.5 s. Score is the median time to stop.',
+  desc: 'A vehicle with a nose: twist turns it and the turn keeps going until you twist back, and pushing the stick forward burns along the nose, and pulling back burns weaker. Pushing it sideways strafes, also weaker than forward. To stop, turn the vehicle around and burn against your speed. Stop inside the ring for 0.5 s. Score is the median time to stop.',
   fmt: v => `${Math.round(v)} ms`,
   init: cfg => ({
     id: 'flip', dims: 2, cfg, n: 0, t: 0, hold: 0, cur: ZERO, vel: ZERO, head: 0, spin: 0, inRing: false, over: 0,

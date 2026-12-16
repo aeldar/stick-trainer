@@ -6,11 +6,12 @@ import { DRILLS, ORDER } from '../js/drills/index.js';
 
 test('the axis names, labels and built-in stick axes', () => {
   assert.deepEqual(Object.entries(AXES).map(([k, a]) => [k, a.label, a.axis, a.like]), [
-    ['leftRight', 'Left / right', 0, undefined],
-    ['upDown', 'Up / down', 1, 'forwardBack'],
-    ['forwardBack', 'Forward / back', 1, 'upDown'],
-    ['twist', 'Twist left / right', 2, 'yaw'],
-    ['yaw', 'Yaw left / right', 2, 'twist']
+    ['leftRight', 'Left / Right', 0, 'strafe'],
+    ['upDown', 'Up / Down', 1, 'forwardBack'],
+    ['forwardBack', 'Thrust', 1, 'upDown'],
+    ['twist', 'Twist', 2, 'yaw'],
+    ['yaw', 'Yaw', 2, 'twist'],
+    ['strafe', 'Strafe', 0, 'leftRight']
   ]);
   assert.deepEqual(NAMES, Object.keys(AXES));
 });
@@ -29,7 +30,7 @@ test('every drill declares axes: unique x/y/z slots and names from the list', ()
 });
 
 test('each drill shows the axes it reads, named for what they do there', () => {
-  const pad = [['x', 'leftRight'], ['y', 'upDown']], ship = [['z', 'yaw'], ['y', 'forwardBack']], twist = [['z', 'twist']];
+  const pad = [['x', 'leftRight'], ['y', 'upDown']], ship = [['z', 'yaw'], ['x', 'strafe'], ['y', 'forwardBack']], twist = [['z', 'twist']];
   const want = { acquire: pad, track: pad, hold: pad, coast: pad, twist, spin: twist, flip: ship, docking: ship, orbit: ship };
   for (const id of ORDER) assert.deepEqual(DRILLS[id].axes, want[id], id);
 });
@@ -37,7 +38,7 @@ test('each drill shows the axes it reads, named for what they do there', () => {
 const rows = a => a.map(([, n]) => n);
 test('mapRows: only a real stick gets Map buttons, for every name the drill shows', () => {
   assert.deepEqual(mapRows(PAD_AXES, { src: 'pad' }), ['leftRight', 'upDown']);
-  assert.deepEqual(mapRows(SHIP_AXES, { src: 'pad' }), ['yaw', 'forwardBack']);
+  assert.deepEqual(mapRows(SHIP_AXES, { src: 'pad' }), ['yaw', 'strafe', 'forwardBack']);
   assert.deepEqual(mapRows(TWIST_AXES, { src: 'pad' }), ['twist']);
   assert.deepEqual(mapRows(PAD_AXES, { src: 'mouse' }), []);
   assert.deepEqual(mapRows(PAD_AXES, { src: 'key' }), []);

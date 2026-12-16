@@ -11,7 +11,9 @@ export const createInput = (state, keyboard, mouse, nav) => ({
     const out = { ...base, pad: main?.pad ?? null, key: main?.key ?? null, devs, pads };
     if (settings.input === 'mouse') {
       const { x, y, rel, locked } = mouse.read(dt);
-      return { ...out, x, y, z: x, src: 'mouse', rel: !!rel, locked: !!locked };
+      // The mouse has one horizontal axis and yaw already uses it, so a drill that also strafes gets no strafe from it.
+      const strafes = ['x', 'z'].every(slot => axes?.some(([s]) => s === slot));
+      return { ...out, x: strafes ? 0 : x, y, z: x, src: 'mouse', rel: !!rel, locked: !!locked };
     }
     return out;
   }

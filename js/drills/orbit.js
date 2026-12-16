@@ -29,7 +29,7 @@ export const inBand = (cur, tg, reach) => {
 
 export const orbit = {
   id: 'orbit', dims: 2, label: 'Orbit', dir: 1, axes: SHIP_AXES,
-  desc: 'Circle strafing: keep the moving target in front of the nose while you stay between the two rings around it. The vehicle flies like in Flip and Burn, so you drift around the target instead of turning on the spot. Score is the percent of time on target.',
+  desc: 'Circle strafing: keep the moving target in front of the nose while you stay between the two rings around it. The vehicle flies like in Flip and Burn, so you drift around the target instead of turning on the spot, and strafing sideways is what keeps you circling it. Score is the percent of time on target.',
   fmt: v => `${v.toFixed(0)}%`,
   init: cfg => {
     const ph = [0, 1].map(() => rnd(0, 6.28)), tg = targetAt(ph, cfg.reach, 0);

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULTS, STORE, load, save } from '../js/settings.js';
+import { presetFor } from '../js/presets.js';
 
 // In-memory stand-in for localStorage.
 const fakeStorage = (init = {}) => {
@@ -21,6 +22,12 @@ test('saved values override defaults, the rest stay', () => {
   assert.equal(db.settings.dz, 0.1);
   assert.equal(db.settings.reach, DEFAULTS.reach);
   assert.deepEqual(db.history, { track: [] });
+});
+test('a save from before lateral thrust loads 0.5 and still shows Balanced', () => {
+  const old = { thrust: 2, turn: 12, reverse: 0.5 };
+  const { settings } = load(fakeStorage({ [STORE]: JSON.stringify({ settings: old }) }));
+  assert.equal(settings.lateral, 0.5);
+  assert.equal(presetFor(settings), 'balanced');
 });
 test('a non-object maps value is reset', () => {
   const db = load(fakeStorage({ [STORE]: JSON.stringify({ settings: { maps: 5 } }) }));

@@ -8,7 +8,7 @@ import { ZERO } from '../js/math.js';
 // Random pads would make the tests flaky; 0 puts the first pad at a fixed spot.
 beforeEach(() => mock.method(Math, 'random', () => 0));
 afterEach(() => mock.restoreAll());
-const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2, turn: 10, reverse: 0.5 };
+const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2, turn: 10, reverse: 0.5, lateral: 0.5 };
 const none = { x: 0, y: 0, z: 0 };
 const at = over => ({ ...docking.init(cfg), ...over });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
@@ -17,6 +17,10 @@ const flying = (d, v, over = {}) => at({ target: ZERO, cur: { x: d, y: 0 }, vel:
 // A distance inside the zone but off the pad, and the speed limit there.
 const d = 0.2, limit = limitAt(d, cfg.size);
 
+test('docking strafes: stick right pushes the vehicle sideways', () => {
+  const s = docking.step(at({}), { x: 1, y: 0, z: 0 }, 100);
+  assert.ok(s.vel.x > 0);
+});
 test('the vehicle starts at rest at the centre, with no crashes', () => {
   const s = docking.init(cfg);
   assert.deepEqual([s.cur, s.vel, s.head, s.spin, s.crashes, s.n], [ZERO, ZERO, 0, 0, 0, 0]);

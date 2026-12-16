@@ -6,7 +6,7 @@ import { clamp } from '../math.js';
 import { $ } from './dom.js';
 import { setBar } from './status.js';
 
-const KEYBOARD_NOTE = '<p class="note">Keyboard demo: arrows for left/right and up/down, <kbd>Q</kbd> and <kbd>E</kbd> for twist.</p>';
+const KEYBOARD_NOTE = '<p class="note">Keyboard demo: arrows for left/right (strafe) and up/down (thrust), <kbd>Q</kbd> and <kbd>E</kbd> for twist or yaw.</p>';
 const esc = s => s.replace(/</g, '&lt;');
 
 // Mapping only means something for a real stick; the mouse and the keyboard demo have nothing to map.

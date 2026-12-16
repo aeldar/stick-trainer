@@ -15,12 +15,12 @@ test('shape applies the deadzone, keeps sign and full travel', () => {
 test('shape with full expo is cubic', () => assert.equal(shape(0.5, S({ dz: 0, expo: 1 })), 0.125));
 test('axisFor gives the built-in axis for a name never mapped, and does not write', () => {
   const s = S();
-  assert.deepEqual(['leftRight', 'upDown', 'forwardBack', 'twist', 'yaw'].map(n => axisFor(s, 'pad', n)),
-    [0, 1, 1, 2, 2].map(axis => ({ axis, inv: false })));
+  assert.deepEqual(['leftRight', 'upDown', 'forwardBack', 'twist', 'yaw', 'strafe'].map(n => axisFor(s, 'pad', n)),
+    [0, 1, 1, 2, 2, 0].map(axis => ({ axis, inv: false })));
   assert.deepEqual(s.maps, {});
 });
 test('axisFor: a name never set follows its partner on the same device, in both directions', () => {
-  const pairs = [['twist', 'yaw'], ['yaw', 'twist'], ['upDown', 'forwardBack'], ['forwardBack', 'upDown']];
+  const pairs = [['twist', 'yaw'], ['yaw', 'twist'], ['upDown', 'forwardBack'], ['forwardBack', 'upDown'], ['leftRight', 'strafe'], ['strafe', 'leftRight']];
   for (const [set, follows] of pairs) {
     const maps = withAxis({}, 'A', set, { axis: 5, inv: true });
     assert.deepEqual(axisFor(S({ maps }), 'A', follows), { axis: 5, inv: true }, `${follows} follows ${set}`);
@@ -30,7 +30,7 @@ test('axisFor: a name never set follows its partner on the same device, in both 
     assert.deepEqual(axisFor(S({ maps: own }), 'A', set), { axis: 5, inv: true }, `${set} is not touched`);
   }
 });
-test('axisFor: left/right follows nothing', () => {
+test('axisFor: left/right ignores the twist entry', () => {
   const maps = withAxis({}, 'A', 'twist', { axis: 5, inv: true });
   assert.deepEqual(axisFor(S({ maps }), 'A', 'leftRight'), { axis: 0, inv: false });
 });
@@ -136,8 +136,8 @@ test('readDevs flips, and cleans NaN and missing axes', () => {
 test('readDevs with a drill\'s axes reads only those names; other slots are 0, never undefined', () => {
   const { s: settings, devs, main } = setup([pad('A', [0.9, 0.5, 0.25])], {});
   const r = readDevs(devs, main, settings, SHIP_AXES);
-  assert.deepEqual([r.x, r.y, r.z], [0, 0.5, 0.25]);
-  assert.deepEqual(r.by, { yaw: 'A', forwardBack: 'A' });
+  assert.deepEqual([r.x, r.y, r.z], [0.9, 0.5, 0.25]);
+  assert.deepEqual(r.by, { yaw: 'A', strafe: 'A', forwardBack: 'A' });
 });
 test('setChanPad sets an axis name without touching the old object, and "" clears it', () => {
   const a = { leftRight: 'A' }, b = setChanPad(a, 'upDown', 'B');

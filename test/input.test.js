@@ -4,7 +4,7 @@ import { createKeyboard } from '../js/input/keyboard.js';
 import { PX, RATE, createMouse, hidesCursor, pointerToStick, relativeStep } from '../js/input/mouse.js';
 import { createInput } from '../js/input/index.js';
 import { startDetect, stepDetect } from '../js/input/gamepad.js';
-import { SHIP_AXES } from '../js/axes.js';
+import { PAD_AXES, SHIP_AXES } from '../js/axes.js';
 
 test('keyboard eases toward the pressed direction', () => {
   const k = createKeyboard();
@@ -107,10 +107,18 @@ test('two pads with the same id: the second one is selectable as id#2', () => {
   assert.deepEqual([r.x, r.y, r.z], [0.2, 0.4, -0.6]);
   assert.deepEqual(r.devs.map(d => d.key), ['Twin', 'Twin#2']);
 });
-test('a drill\'s axes decide what is read: SHIP_AXES leave x at 0 and read yaw and forward/back', () => {
+test('a drill\'s axes decide what is read: SHIP_AXES read yaw, strafe and thrust', () => {
   const r = two({}).input.read(16, SHIP_AXES);
-  assert.deepEqual([r.x, r.y, r.z], [0, 0.9, 0.9]);
-  assert.deepEqual(r.by, { yaw: 'Left stick', forwardBack: 'Left stick' });
+  assert.deepEqual([r.x, r.y, r.z], [0.5, 0.9, 0.9]);
+  assert.deepEqual(r.by, { yaw: 'Left stick', strafe: 'Left stick', forwardBack: 'Left stick' });
+});
+test('mouse in a vehicle drill drives yaw only, so it cannot strafe at the same time', () => {
+  const r = two({}, { input: 'mouse' }).input.read(16, SHIP_AXES);
+  assert.deepEqual([r.src, r.x, r.y, r.z], ['mouse', 0, 0.5, 0.4]);
+});
+test('mouse in a pad drill keeps x', () => {
+  const r = two({}, { input: 'mouse' }).input.read(16, PAD_AXES);
+  assert.deepEqual([r.x, r.y], [0.4, 0.5]);
 });
 test('mouse input ignores chanPad', () => {
   const r = two({ upDown: 'Right stick' }, { input: 'mouse' }).input.read(16);

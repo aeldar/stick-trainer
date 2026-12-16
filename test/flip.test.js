@@ -9,7 +9,7 @@ import { ZERO } from '../js/math.js';
 // Random targets would make the tests flaky; 0 puts the first target at a fixed spot.
 beforeEach(() => mock.method(Math, 'random', () => 0));
 afterEach(() => mock.restoreAll());
-const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2, turn: 10, reverse: 0.5 };
+const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2, turn: 10, reverse: 0.5, lateral: 0.5 };
 const none = { x: 0, y: 0, z: 0 };
 const at = over => ({ ...flip.init(cfg), ...over });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
@@ -35,9 +35,25 @@ test('a reverse setting of 1 brakes as hard as it accelerates', () => {
 test('reverse thrust is weaker than forward thrust by default', () => {
   assert.ok(DEFAULTS.reverse > 0 && DEFAULTS.reverse < 1);
 });
-test('the left/right axis does nothing', () => {
+test('stick right pushes the vehicle to its right', () => {
   const s = flip.step(at({}), { x: 1, y: 0, z: 0 }, 500);
-  assert.deepEqual(s.vel, ZERO);
+  near(s.vel.x, 0.5); near(s.vel.y, 0);
+});
+test('the sideways push turns with the nose', () => {
+  // Nose to the right: the vehicle's right is down the screen.
+  const s = flip.step(at({ head: Math.PI / 2 }), { x: 1, y: 0, z: 0 }, 500);
+  near(s.vel.x, 0); near(s.vel.y, 0.5);
+});
+test('stick left pushes the other way', () => {
+  const s = flip.step(at({}), { x: -1, y: 0, z: 0 }, 500);
+  near(s.vel.x, -0.5);
+});
+test('a lateral setting of 1 strafes as hard as the main engine burns', () => {
+  const s = flip.step({ ...at({}), cfg: { ...cfg, lateral: 1 } }, { x: 1, y: 0, z: 0 }, 500);
+  near(s.vel.x, 1);
+});
+test('lateral thrust is weaker than forward thrust by default', () => {
+  assert.ok(DEFAULTS.lateral > 0 && DEFAULTS.lateral < 1);
 });
 test('twist changes the turn rate, not the position', () => {
   const s = flip.step(at({}), { x: 0, y: 0, z: 1 }, 100);

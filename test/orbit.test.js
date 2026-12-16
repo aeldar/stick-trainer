@@ -7,7 +7,7 @@ import { dist, ZERO } from '../js/math.js';
 // Random phases would make the tests flaky; 0 puts the target on a fixed path.
 beforeEach(() => mock.method(Math, 'random', () => 0));
 afterEach(() => mock.restoreAll());
-const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2, turn: 10, reverse: 0.5, duration: 20 };
+const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', thrust: 2, turn: 10, reverse: 0.5, lateral: 0.5, duration: 20 };
 const none = { x: 0, y: 0, z: 0 };
 const at = over => ({ ...orbit.init(cfg), ...over });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
@@ -18,6 +18,10 @@ const tgAfter = (s, ms) => targetAt(s.ph, s.cfg.reach, (s.t + ms) / 1000);
 const below = (tg, d) => ({ x: tg.x, y: tg.y + d });
 const mid = (BAND[0] + BAND[1]) / 2 * cfg.reach;
 
+test('orbit strafes: stick right pushes the vehicle sideways', () => {
+  const s = orbit.step(at({}), { x: 1, y: 0, z: 0 }, 100);
+  assert.ok(s.vel.x > 0);
+});
 test('the vehicle starts at rest, away from the target', () => {
   const s = orbit.init(cfg);
   assert.deepEqual([s.vel, s.head, s.spin, s.t, s.inside, s.lost], [ZERO, 0, 0, 0, 0, 0]);

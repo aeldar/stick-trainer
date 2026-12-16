@@ -7,13 +7,13 @@ Made first for pilots of space sims such as Elite Dangerous who want to practise
 ## Drills
 
 - **Inertia** (the default): the stick pushes a cursor, and it keeps drifting until you push back.
-- **Flip and Burn**: a vehicle with a heading. Twist turns it, the stick burns along the nose, and you stop by turning around.
+- **Flip and Burn**: a vehicle with a heading. Twist turns it, the stick burns along the nose or strafes sideways (weaker), and you stop by turning around.
 - **Orbit**: circle strafing with the same vehicle. Keep a moving target in front of the nose while you drift around it, between two range rings. The score is the percent of the run on target.
 - **Docking**: stop on a pad under a speed limit that shrinks near the pad. Going over it inside the docking zone is a crash that sends you back to the round start while the clock keeps running.
 
-A Vehicle feel setting (Nimble to Sluggish) sets thrust, turn and reverse thrust together.
+A Vehicle feel setting (Nimble to Sluggish) sets thrust, turn, reverse thrust and strafe thrust together.
 
-With two or more sticks connected, each of left/right, forward/back and twist can come from its own device (a main device is the default). Two sticks of the same model are told apart by a `#2` suffix, and axis maps stay per device.
+With two or more sticks connected, each of left/right, forward/back, twist and strafe can come from its own device (a main device is the default). Two sticks of the same model are told apart by a `#2` suffix, and axis maps stay per device.
 
 Three static guides sit next to the trainer, for readers and search engines: flying with flight assist off, flip and burn, and joystick and HOTAS setup. They live in `guides/*/index.html`, need no JavaScript, and are listed in `sitemap.xml`.
 

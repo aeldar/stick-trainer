@@ -4,6 +4,13 @@ Practise precise joystick control in the browser: <https://sticktrainer.eu>. A m
 
 Made first for pilots of space sims such as Elite Dangerous who want to practise inertia and flight assist off (FA off), and useful for any joystick user. Unofficial, not affiliated with Frontier Developments.
 
+<p>
+  <img src="img/demo-inertia.gif" width="320" alt="Inertia drill: a cursor is pushed to a ring, drifts, is pushed back and stops inside it.">
+  <img src="img/demo-flip.gif" width="320" alt="Flip and Burn drill: a vehicle turns, burns, flips around and stops inside a ring.">
+</p>
+
+Both clips are scripted demos of the drills (Inertia, then Flip and Burn), not a person flying.
+
 ## Drills
 
 - **Inertia** (the default): the stick pushes a cursor, and it keeps drifting until you push back.

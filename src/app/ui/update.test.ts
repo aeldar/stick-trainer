@@ -1,16 +1,33 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { CHECK_GAP, LEAN_GAP, OPEN_GAP, checkGap, dueToCheck, parseVersion, verdict, whileVisible } from './update.ts';
+import {
+  CHECK_GAP,
+  LEAN_GAP,
+  OPEN_GAP,
+  checkGap,
+  dueToCheck,
+  parseVersion,
+  verdict,
+  whileVisible,
+} from './update.ts';
 
 const read = (path: string) => readFile(new URL(path, import.meta.url), 'utf8');
-const ID = '20261215.0026.93e3b72', NEXT = '20261216.0029.abc1234';
+const ID = '20261215.0026.93e3b72',
+  NEXT = '20261216.0029.abc1234';
 
 test('parseVersion accepts a build id, also with a trailing newline, and nothing else', () => {
   assert.equal(parseVersion(`${ID}\n`), ID);
   assert.equal(parseVersion('  ' + ID + '  '), ID);
   // Pages can answer a missing file with an HTML page, which must never look like a new version.
-  for (const bad of ['', 'dev', '<!doctype html><title>404</title>', '20261215.26.93e3b72', '20261215.0026.93E3B72', `${ID} ${NEXT}`]) {
+  for (const bad of [
+    '',
+    'dev',
+    '<!doctype html><title>404</title>',
+    '20261215.26.93e3b72',
+    '20261215.0026.93E3B72',
+    `${ID} ${NEXT}`,
+  ]) {
     assert.equal(parseVersion(bad), null, JSON.stringify(bad));
   }
 });
@@ -30,21 +47,43 @@ const fakePage = (hidden: boolean) => {
   let next = 1;
   // Like the browser's own timers, these refuse to run as a method of another object ("Illegal invocation").
   const api = {
-    setTimeout: function (fn: () => unknown, ms: number) { if (this !== undefined) throw new TypeError('Illegal invocation'); timers.set(next, { fn, ms }); return next++; },
-    clearTimeout: function (id: number) { if (this !== undefined) throw new TypeError('Illegal invocation'); timers.delete(id); }
+    setTimeout: function (fn: () => unknown, ms: number) {
+      if (this !== undefined) throw new TypeError('Illegal invocation');
+      timers.set(next, { fn, ms });
+      return next++;
+    },
+    clearTimeout: function (id: number) {
+      if (this !== undefined) throw new TypeError('Illegal invocation');
+      timers.delete(id);
+    },
   };
-  const show = (hidden_: boolean) => { doc.hidden = hidden_; doc.dispatchEvent(new Event('visibilitychange')); };
-  return { doc: doc as Document, timers, api, show, fire: () => { const [[id, t]] = [...timers]; timers.delete(id); return t.fn(); } };
+  const show = (hidden_: boolean) => {
+    doc.hidden = hidden_;
+    doc.dispatchEvent(new Event('visibilitychange'));
+  };
+  return {
+    doc: doc as Document,
+    timers,
+    api,
+    show,
+    fire: () => {
+      const [[id, t]] = [...timers];
+      timers.delete(id);
+      return t.fn();
+    },
+  };
 };
 
 test('a page that starts hidden has no timer and makes no check', () => {
-  const p = fakePage(true), calls: string[] = [];
+  const p = fakePage(true),
+    calls: string[] = [];
   whileVisible(p.doc, () => calls.push('check'), 3600000, p.api);
   assert.equal(p.timers.size, 0);
   assert.deepEqual(calls, []);
 });
 test('a page that starts visible schedules one timer for the interval, without checking right away', () => {
-  const p = fakePage(false), calls: string[] = [];
+  const p = fakePage(false),
+    calls: string[] = [];
   whileVisible(p.doc, () => calls.push('check'), 3600000, p.api);
   assert.equal(p.timers.size, 1);
   assert.equal([...p.timers.values()][0].ms, 3600000);
@@ -57,18 +96,28 @@ test('hiding the tab cancels the timer, so nothing wakes the page while the user
   assert.equal(p.timers.size, 0);
 });
 test('showing the tab again checks once and starts a fresh timer, however long it was hidden', () => {
-  const p = fakePage(true), calls: string[] = [];
+  const p = fakePage(true),
+    calls: string[] = [];
   whileVisible(p.doc, () => calls.push('check'), 3600000, p.api);
   p.show(false);
   assert.deepEqual(calls, ['check']);
   assert.equal(p.timers.size, 1);
-  p.show(true); p.show(false);
+  p.show(true);
+  p.show(false);
   assert.equal(p.timers.size, 1);
   assert.deepEqual(calls, ['check', 'check']);
 });
 test('when the timer fires while visible it checks and schedules the next one', async () => {
-  const p = fakePage(false), calls: string[] = [];
-  whileVisible(p.doc, async () => { calls.push('check'); }, 3600000, p.api);
+  const p = fakePage(false),
+    calls: string[] = [];
+  whileVisible(
+    p.doc,
+    async () => {
+      calls.push('check');
+    },
+    3600000,
+    p.api,
+  );
   await p.fire();
   assert.deepEqual(calls, ['check']);
   assert.equal(p.timers.size, 1);
@@ -86,13 +135,15 @@ test('checkGap: the normal gap when the connection looks fine or tells nothing',
 test('checkGap: the long gap on data saver, a mobile network or a slow link', () => {
   assert.equal(checkGap({ saveData: true, effectiveType: '4g' }), LEAN_GAP);
   assert.equal(checkGap({ type: 'cellular', effectiveType: '4g' }), LEAN_GAP);
-  for (const effectiveType of ['slow-2g', '2g', '3g']) assert.equal(checkGap({ effectiveType }), LEAN_GAP, effectiveType);
+  for (const effectiveType of ['slow-2g', '2g', '3g'])
+    assert.equal(checkGap({ effectiveType }), LEAN_GAP, effectiveType);
 });
 test('the long gap is much longer than the normal one', () => {
   assert.ok(LEAN_GAP >= 6 * 60 * 60 * 1000);
 });
 test('dueToCheck takes the gap, so the same last check can be due on wifi and not on mobile data', () => {
-  const last = 1000, now = last + CHECK_GAP + 1;
+  const last = 1000,
+    now = last + CHECK_GAP + 1;
   assert.equal(dueToCheck(last, now, checkGap({ type: 'wifi' })), true);
   assert.equal(dueToCheck(last, now, checkGap({ type: 'cellular' })), false);
   assert.equal(dueToCheck(last, last + LEAN_GAP, LEAN_GAP), true);

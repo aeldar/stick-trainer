@@ -10,11 +10,18 @@ export const AXES: Record<AxisName, { label: string; axis: number; like: AxisNam
   forwardBack: { label: 'Thrust', axis: 1, like: 'upDown' },
   twist: { label: 'Twist', axis: 2, like: 'yaw' },
   yaw: { label: 'Yaw', axis: 2, like: 'twist' },
-  strafe: { label: 'Strafe', axis: 0, like: 'leftRight' }
+  strafe: { label: 'Strafe', axis: 0, like: 'leftRight' },
 };
 export const NAMES = Object.keys(AXES) as AxisName[];
 
 // A drill lists [slot, name]: the slot is the x, y or z its code reads, the name is the axis the player sees and maps.
-export const PAD_AXES: readonly AxisPair[] = [['x', 'leftRight'], ['y', 'upDown']];
+export const PAD_AXES: readonly AxisPair[] = [
+  ['x', 'leftRight'],
+  ['y', 'upDown'],
+];
 export const TWIST_AXES: readonly AxisPair[] = [['z', 'twist']];
-export const SHIP_AXES: readonly AxisPair[] = [['z', 'yaw'], ['x', 'strafe'], ['y', 'forwardBack']];
+export const SHIP_AXES: readonly AxisPair[] = [
+  ['z', 'yaw'],
+  ['x', 'strafe'],
+  ['y', 'forwardBack'],
+];

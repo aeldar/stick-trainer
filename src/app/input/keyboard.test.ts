@@ -10,14 +10,16 @@ test('keyboard eases toward the pressed direction', () => {
 });
 test('keyboard: Up is negative y, Q and E drive twist', () => {
   const k = createKeyboard();
-  k.press('ArrowUp'); k.press('e');
+  k.press('ArrowUp');
+  k.press('e');
   const v = k.read(140);
   assert.equal(v.y, -1);
   assert.equal(v.z, 1);
 });
 test('keyboard decays after release or clear', () => {
   const k = createKeyboard();
-  k.press('ArrowLeft'); k.read(140);
+  k.press('ArrowLeft');
+  k.read(140);
   k.clear();
   assert.ok(Math.abs(k.read(140).x) < 1e-9);
 });

@@ -1,10 +1,32 @@
-.drills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-/* Space above the second group heading. */
-.drills + :global(.mini) { margin-top: 12px; }
-.chip {
-  padding: 8px 4px; border-radius: 8px; border: 1px solid var(--line); background: transparent;
-  font: 600 15px/1 var(--display); letter-spacing: .05em; text-transform: uppercase;
-  &:hover { border-color: var(--mute); }
-  &[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: rgb(255 138 31 / .08); }
+.drills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
 }
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+/* Space above the second group heading. */
+.drills + :global(.mini) {
+  margin-top: 12px;
+}
+.chip {
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font: 600 15px/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  &:hover {
+    border-color: var(--mute);
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgb(255 138 31 / 0.08);
+  }
+}
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}

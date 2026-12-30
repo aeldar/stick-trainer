@@ -10,8 +10,14 @@ const KEYS = ['thrust', 'turn', 'reverse', 'lateral'] as const;
 test('applyPreset sets the four handling values and leaves the rest alone', () => {
   const base = { ...DEFAULTS, dz: 0.1, gain: 2 };
   const next = applyPreset(base, 'heavy');
-  assert.deepEqual(KEYS.map(k => next[k]), [1.4, 8, 0.4, 0.4]);
-  for (const k of (Object.keys(base) as (keyof Settings)[]).filter(k => !(KEYS as readonly string[]).includes(k))) assert.equal(next[k], base[k], k);
+  assert.deepEqual(
+    KEYS.map((k) => next[k]),
+    [1.4, 8, 0.4, 0.4],
+  );
+  for (const k of (Object.keys(base) as (keyof Settings)[]).filter(
+    (k) => !(KEYS as readonly string[]).includes(k),
+  ))
+    assert.equal(next[k], base[k], k);
 });
 test('applyPreset does not mutate its input', () => {
   const base = { ...DEFAULTS };
@@ -31,20 +37,30 @@ test('the default settings are the balanced preset', () => {
   assert.equal(presetFor(DEFAULTS), 'balanced');
 });
 test('presets run from nimble to sluggish: less thrust, slower turn, weaker reverse and strafe', () => {
-  assert.deepEqual(PRESETS.map(p => p.id), ['nimble', 'balanced', 'heavy', 'sluggish']);
+  assert.deepEqual(
+    PRESETS.map((p) => p.id),
+    ['nimble', 'balanced', 'heavy', 'sluggish'],
+  );
   for (const k of KEYS) {
-    const v = PRESETS.map(p => p[k]);
-    assert.deepEqual(v, [...v].sort((a, b) => b - a), k);
+    const v = PRESETS.map((p) => p[k]);
+    assert.deepEqual(
+      v,
+      [...v].sort((a, b) => b - a),
+      k,
+    );
     assert.equal(new Set(v).size, v.length, `${k} values are distinct`);
   }
 });
 test('every preset value is reachable with its slider', () => {
   for (const k of KEYS) {
-    const [, , lo, hi, step] = SLIDERS.find(s => s[0] === k)!;
+    const [, , lo, hi, step] = SLIDERS.find((s) => s[0] === k)!;
     for (const p of PRESETS) {
       assert.ok(p[k] >= lo && p[k] <= hi, `${p.id} ${k} is outside ${lo}..${hi}`);
       const steps = (p[k] - lo) / step;
-      assert.ok(Math.abs(steps - Math.round(steps)) < 1e-9, `${p.id} ${k} is not on the ${step} step`);
+      assert.ok(
+        Math.abs(steps - Math.round(steps)) < 1e-9,
+        `${p.id} ${k} is not on the ${step} step`,
+      );
     }
   }
 });

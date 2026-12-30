@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { issueUrl, mailUrl, mountFeedback } from './feedback.ts';
 import type { PadLike } from '../types.ts';
 
-const info = { version: '20261216.0029.abc1234', agent: 'Firefox/130', pads: [{ id: 'T16000M (Vendor: 044f)', axes: 6 }] };
+const info = {
+  version: '20261216.0029.abc1234',
+  agent: 'Firefox/130',
+  pads: [{ id: 'T16000M (Vendor: 044f)', axes: 6 }],
+};
 const bodyOf = (url: string) => decodeURIComponent(new URL(url).searchParams.get('body')!);
 
 test('the issue opens on the project repository with the version, browser and each stick listed', () => {
@@ -17,7 +21,9 @@ test('the issue opens on the project repository with the version, browser and ea
 
 test('the email goes to the feedback address with a subject and the same details', () => {
   const url = mailUrl(info);
-  assert.ok(url.startsWith('mailto:feedback@sticktrainer.eu?subject=Stick%20Trainer%20feedback&body='));
+  assert.ok(
+    url.startsWith('mailto:feedback@sticktrainer.eu?subject=Stick%20Trainer%20feedback&body='),
+  );
   const body = bodyOf(url);
   assert.match(body, /Version: 20261216\.0029\.abc1234/);
   assert.match(body, /Sticks: T16000M/);
@@ -39,8 +45,13 @@ test('a stick name with &, # or a space cannot break either link', () => {
 test('opening the menu rebuilds both links with the sticks plugged in at that moment', () => {
   // Set by mountFeedback, which the compiler cannot see.
   let onToggle!: () => void;
-  const menu = { addEventListener: (_: string, f: () => void) => { onToggle = f; } };
-  const issue = { href: '' }, mail = { href: '' };
+  const menu = {
+    addEventListener: (_: string, f: () => void) => {
+      onToggle = f;
+    },
+  };
+  const issue = { href: '' },
+    mail = { href: '' };
   let pads: (PadLike | null)[] = [null];
   const nav = { userAgent: 'UA', getGamepads: () => pads };
   mountFeedback({ menu, issue, mail, version: 'dev' }, nav);

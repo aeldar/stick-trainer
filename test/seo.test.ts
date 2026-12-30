@@ -10,16 +10,34 @@ const html = read('index.html');
 const ORIGIN = 'https://sticktrainer.eu/';
 
 // First match of a tag attribute, e.g. meta[name=description] content.
-const meta = (attr: string, name: string) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
+const meta = (attr: string, name: string) =>
+  html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
 // Every JSON-LD block on the page, parsed, so each schema type can be checked on its own.
-const ldBlocks = () => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
-const ldOf = (type: string) => ldBlocks().find(b => b['@type'] === type);
+const ldBlocks = () =>
+  [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) =>
+    JSON.parse(m[1]),
+  );
+const ldOf = (type: string) => ldBlocks().find((b) => b['@type'] === type);
 // Everything before the Help dialog: the app itself.
 const page = html.split('<dialog')[0];
 const dialog = html.split('<dialog')[1].split('</dialog>')[0];
 const footer = html.split('<footer')[1];
-const text = (s: string) => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-const DRILL_HEADINGS = ['Inertia', 'Inertia Twist', 'Flip and Burn', 'Orbit', 'Docking', 'Acquire', 'Track', 'Hold', 'Twist'];
+const text = (s: string) =>
+  s
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const DRILL_HEADINGS = [
+  'Inertia',
+  'Inertia Twist',
+  'Flip and Burn',
+  'Orbit',
+  'Docking',
+  'Acquire',
+  'Track',
+  'Hold',
+  'Twist',
+];
 const DISCLAIMER = /Unofficial, not affiliated with Frontier Developments/;
 
 test('title and description fit what search results show', () => {
@@ -34,18 +52,30 @@ test('title, description and social tags are general, with Elite Dangerous and f
   assert.match(meta('name', 'description')!, /flight assist off/i);
   const social = (t: string) => meta(t.startsWith('og') ? 'property' : 'name', t);
   for (const t of ['og:title', 'twitter:title']) assert.match(social(t)!, /Space Sims/, t);
-  for (const t of ['og:description', 'twitter:description']) assert.match(social(t)!, /Elite Dangerous/, t);
+  for (const t of ['og:description', 'twitter:description'])
+    assert.match(social(t)!, /Elite Dangerous/, t);
   assert.match(ldOf('WebApplication').description, /Elite Dangerous/);
 });
 test('the title has a visible tagline next to it', () => {
   const header = html.split('<header')[1].split('</header>')[0];
-  assert.match(text(header.match(/<p class="tagline">([\s\S]*?)<\/p>/)?.[1] ?? ''), /^Joystick precision and inertia practice, for space sims like Elite Dangerous$/);
+  assert.match(
+    text(header.match(/<p class="tagline">([\s\S]*?)<\/p>/)?.[1] ?? ''),
+    /^Joystick precision and inertia practice, for space sims like Elite Dangerous$/,
+  );
 });
 test('canonical URL is the custom domain', () => {
   assert.match(html, new RegExp(`<link rel="canonical" href="${ORIGIN}">`));
 });
 test('Open Graph and Twitter tags are complete and point to real files', () => {
-  for (const p of ['og:title', 'og:description', 'og:url', 'og:type', 'og:image', 'og:image:alt', 'og:site_name']) {
+  for (const p of [
+    'og:title',
+    'og:description',
+    'og:url',
+    'og:type',
+    'og:image',
+    'og:image:alt',
+    'og:site_name',
+  ]) {
     assert.ok(meta('property', p), `missing ${p}`);
   }
   assert.equal(meta('property', 'og:url'), ORIGIN);
@@ -83,12 +113,16 @@ test('no third-party font requests (speed and GDPR)', () => {
 });
 
 test('self-hosted fonts are declared and the files exist', () => {
-  const css = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"/g)].map(m => read(m[1])).join('');
-  const fonts = [...css.matchAll(/url\(["']?\/(assets\/[^"')]+\.woff2)["']?\)/g)].map(m => m[1]);
+  const css = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"/g)]
+    .map((m) => read(m[1]))
+    .join('');
+  const fonts = [...css.matchAll(/url\(["']?\/(assets\/[^"')]+\.woff2)["']?\)/g)].map((m) => m[1]);
   assert.equal(new Set(fonts).size, 5);
   for (const f of fonts) assert.ok(existsSync(new URL(f, root)), f);
   // A preload of another address than the stylesheet's would load the font twice.
-  const preloads = [...html.matchAll(/<link rel="preload" href="\/([^"]+\.woff2)"/g)].map(m => m[1]);
+  const preloads = [...html.matchAll(/<link rel="preload" href="\/([^"]+\.woff2)"/g)].map(
+    (m) => m[1],
+  );
   assert.equal(preloads.length, 2);
   for (const f of preloads) assert.ok(fonts.includes(f), `${f} is preloaded but not used`);
 });
@@ -102,7 +136,8 @@ test('font license texts ship with the fonts', () => {
 test('a privacy section explains local storage, cookies and hosting, and is linked from the footer', () => {
   assert.match(html, /<h2 id="privacy">Privacy<\/h2>/);
   const section = html.split('id="privacy"')[1].split('</section>')[0];
-  for (const word of [/cookies/i, /local storage/i, /Clear history/, /GitHub Pages/]) assert.match(section, word);
+  for (const word of [/cookies/i, /local storage/i, /Clear history/, /GitHub Pages/])
+    assert.match(section, word);
   assert.match(html, /<footer[\s\S]*href="#privacy"/);
 });
 
@@ -128,7 +163,8 @@ test('the no-JavaScript Help style outweighs the stylesheet', () => {
 });
 
 test('the Help dialog explains flight assist off and keeps it off the main page', () => {
-  for (const word of [/Inertia and flight assist off/, /Elite Dangerous/, /FA off/]) assert.match(dialog, word);
+  for (const word of [/Inertia and flight assist off/, /Elite Dangerous/, /FA off/])
+    assert.match(dialog, word);
   assert.doesNotMatch(page, /id="fa-off"/);
 });
 test('the unofficial disclaimer is in the footer and the Help dialog', () => {

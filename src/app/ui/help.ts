@@ -13,6 +13,11 @@ export const mountHelp = ({ onOpen }: { onOpen(): void }) => {
   $('#helpBtn').addEventListener('click', () => open());
   // The footer link and a direct /#privacy visit both land on the privacy part of the dialog.
   const privacy = () => open($('#privacy'));
-  document.querySelectorAll('a[href="#privacy"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); privacy(); }));
+  document.querySelectorAll('a[href="#privacy"]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      privacy();
+    }),
+  );
   if (location.hash === '#privacy') privacy();
 };

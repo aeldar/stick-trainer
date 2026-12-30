@@ -1,13 +1,42 @@
 /* Four drill groups side by side when there is room, instead of one long list. */
-.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 28px; }
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px 28px;
+}
 .head {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-  & b { font: 600 15px var(--display); letter-spacing: .05em; text-transform: uppercase; }
-  & em { font: 500 12px var(--mono); font-style: normal; color: var(--teal); }
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  & b {
+    font: 600 15px var(--display);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  & em {
+    font: 500 12px var(--mono);
+    font-style: normal;
+    color: var(--teal);
+  }
 }
 .run {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) 100px; gap: 4px 10px; align-items: center; padding: 3px 0;
-  & span { color: var(--mute); font: 500 12px var(--mono); }
-  & small { color: var(--mute); font: 400 12px var(--mono); overflow-wrap: anywhere; }
-  & svg { width: 100px; height: 26px; }
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 100px;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 3px 0;
+  & span {
+    color: var(--mute);
+    font: 500 12px var(--mono);
+  }
+  & small {
+    color: var(--mute);
+    font: 400 12px var(--mono);
+    overflow-wrap: anywhere;
+  }
+  & svg {
+    width: 100px;
+    height: 26px;
+  }
 }

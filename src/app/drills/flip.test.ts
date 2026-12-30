@@ -9,7 +9,17 @@ import type { FlipState, Settings } from '../types.ts';
 // Random targets would make the tests flaky; 0 puts the first target at a fixed spot.
 beforeEach(() => vi.spyOn(Math, 'random').mockImplementation(() => 0));
 afterEach(() => vi.restoreAllMocks());
-const cfg = { size: 0.12, rounds: 2, reach: 0.8, shape: 'circle', settle: 0.5, thrust: 2, turn: 10, reverse: 0.5, lateral: 0.5 } as Settings;
+const cfg = {
+  size: 0.12,
+  rounds: 2,
+  reach: 0.8,
+  shape: 'circle',
+  settle: 0.5,
+  thrust: 2,
+  turn: 10,
+  reverse: 0.5,
+  lateral: 0.5,
+} as Settings;
 // The settle time the tests' cfg asks for, in ms.
 const SETTLE_MS = 500;
 const none = { x: 0, y: 0, z: 0 };
@@ -22,9 +32,11 @@ test('the vehicle starts at the centre, at rest, heading up', () => {
 });
 test('pushing the stick forward thrusts along the nose', () => {
   const up = flip.step(at({}), { x: 0, y: -1, z: 0 }, 500);
-  near(up.vel.x, 0); near(up.vel.y, -1);
+  near(up.vel.x, 0);
+  near(up.vel.y, -1);
   const right = flip.step(at({ head: Math.PI / 2 }), { x: 0, y: -1, z: 0 }, 500);
-  near(right.vel.x, 1); near(right.vel.y, 0);
+  near(right.vel.x, 1);
+  near(right.vel.y, 0);
 });
 test('pulling the stick back thrusts backward, at the reverse share of forward thrust', () => {
   const s = flip.step(at({}), { x: 0, y: 1, z: 0 }, 500);
@@ -39,12 +51,14 @@ test('reverse thrust is weaker than forward thrust by default', () => {
 });
 test('stick right pushes the vehicle to its right', () => {
   const s = flip.step(at({}), { x: 1, y: 0, z: 0 }, 500);
-  near(s.vel.x, 0.5); near(s.vel.y, 0);
+  near(s.vel.x, 0.5);
+  near(s.vel.y, 0);
 });
 test('the sideways push turns with the nose', () => {
   // Nose to the right: the vehicle's right is down the screen.
   const s = flip.step(at({ head: Math.PI / 2 }), { x: 1, y: 0, z: 0 }, 500);
-  near(s.vel.x, 0); near(s.vel.y, 0.5);
+  near(s.vel.x, 0);
+  near(s.vel.y, 0.5);
 });
 test('stick left pushes the other way', () => {
   const s = flip.step(at({}), { x: -1, y: 0, z: 0 }, 500);
@@ -81,7 +95,7 @@ test('stopping inside the ring for the settle time finishes a round', () => {
 test('the heading, turn rate and velocity carry over into the next round', () => {
   const s = flip.step(at({ target: ZERO, head: 1, spin: 0.01 }), none, SETTLE_MS);
   assert.equal(s.n, 1);
-  assert.equal(s.head, 1 + 0.01 * SETTLE_MS / 1000);
+  assert.equal(s.head, 1 + (0.01 * SETTLE_MS) / 1000);
   assert.equal(s.spin, 0.01);
 });
 test('flying through the ring counts by default, whatever the speed', () => {
@@ -89,7 +103,11 @@ test('flying through the ring counts by default, whatever the speed', () => {
   assert.equal(s.hold, 20);
 });
 test('with a max settle speed set, flying through the ring faster than it does not count', () => {
-  const s = flip.step({ ...at({ target: ZERO, vel: { x: 0.5, y: 0 } }), cfg: { ...cfg, settleSpeed: 0.1 } }, none, 20);
+  const s = flip.step(
+    { ...at({ target: ZERO, vel: { x: 0.5, y: 0 } }), cfg: { ...cfg, settleSpeed: 0.1 } },
+    none,
+    20,
+  );
   assert.equal(s.hold, 0);
 });
 test('leaving the ring after entering it counts one overshoot', () => {

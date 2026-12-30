@@ -19,32 +19,38 @@ export const fileFor = (url: string) => {
 // Git knows a page by its source path: the deployed copy has no history.
 export const sourceFor = (url: string) => `src/${fileFor(url)}`;
 
-export const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+export const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
 // Pure so it can be tested without git. `dates` maps each URL to its YYYY-MM-DD.
 export const addLastmod = (xml: string, dates: Readonly<Record<string, string>>) =>
-  xml.replace(/^([ \t]*)<loc>([^<]+)<\/loc>/gm, (loc: string, indent: string, url: string) => `${loc}\n${indent}<lastmod>${dates[url]}</lastmod>`);
+  xml.replace(
+    /^([ \t]*)<loc>([^<]+)<\/loc>/gm,
+    (loc: string, indent: string, url: string) =>
+      `${loc}\n${indent}<lastmod>${dates[url]}</lastmod>`,
+  );
 
 // The round trip rejects dates like 2026-02-30 that look right but do not exist.
 const isRealDate = (d: string) => {
   const t = Date.parse(`${d}T00:00:00Z`);
-  return /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(t) && new Date(t).toISOString().startsWith(d);
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(t) && new Date(t).toISOString().startsWith(d)
+  );
 };
 
 // Returns the problems found, so one run reports all of them. `today` is passed in to keep this pure.
 export const checkSitemap = (xml: string, today: string) => {
-  const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1]);
+  const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
   return [
     ...(entries.length ? [] : ['the sitemap has no <url> entries']),
-    ...entries.flatMap(entry => {
+    ...entries.flatMap((entry) => {
       const url = entry.match(/<loc>([^<]+)<\/loc>/)?.[1] ?? '(entry without <loc>)';
-      const dates = [...entry.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map(m => m[1]);
+      const dates = [...entry.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1]);
       if (dates.length !== 1) return [`${url}: expected one <lastmod>, found ${dates.length}`];
       if (!isRealDate(dates[0])) return [`${url}: "${dates[0]}" is not a real YYYY-MM-DD date`];
       // ISO dates sort the same as text, so a plain comparison works.
       if (dates[0] > today) return [`${url}: ${dates[0]} is in the future`];
       return [];
-    })
+    }),
   ];
 };
 
@@ -64,13 +70,16 @@ const stampSitemap = async (path: string) => {
   }
   const xml = await readFile(path, 'utf8');
   const dates = Object.fromEntries(
-    await Promise.all(locs(xml).map(async url => [url, await lastCommitDate(sourceFor(url))]))
+    await Promise.all(locs(xml).map(async (url) => [url, await lastCommitDate(sourceFor(url))])),
   );
   await writeFile(path, addLastmod(xml, dates));
 };
 
 const checkFile = async (path: string) => {
-  const problems = checkSitemap(await readFile(path, 'utf8'), new Date().toISOString().slice(0, 10));
+  const problems = checkSitemap(
+    await readFile(path, 'utf8'),
+    new Date().toISOString().slice(0, 10),
+  );
   if (problems.length) {
     console.error(problems.join('\n'));
     process.exitCode = 1;

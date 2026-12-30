@@ -15,7 +15,8 @@ test('pointerToStick stays inside the area far outside the canvas', () => {
   const s = pointerToStick(-5000, 5000, rect, 'square');
   assert.deepEqual(s, { x: -1, y: 1 });
 });
-test('pointerToStick ignores a zero-width canvas', () => assert.equal(pointerToStick(1, 1, { ...rect, width: 0 }, 'circle'), null));
+test('pointerToStick ignores a zero-width canvas', () =>
+  assert.equal(pointerToStick(1, 1, { ...rect, width: 0 }, 'circle'), null));
 
 // Relative mouse: movement pushes the axis, and the axis fades back to zero by itself.
 const still = { x: 0, y: 0 };
@@ -32,34 +33,59 @@ test('relativeStep: full auto-centre fades by e^-1 in 1/RATE seconds', () => {
   assert.ok(Math.abs(r.x - Math.exp(-1)) < 1e-9);
 });
 test('relativeStep: zero auto-centre never fades, yet stays inside the area', () => {
-  assert.deepEqual(relativeStep({ x: 0.5, y: -0.25 }, still, { ...opts, dt: 50 }), { x: 0.5, y: -0.25 });
+  assert.deepEqual(relativeStep({ x: 0.5, y: -0.25 }, still, { ...opts, dt: 50 }), {
+    x: 0.5,
+    y: -0.25,
+  });
   let a = still;
   for (let i = 0; i < 20; i++) a = relativeStep(a, { x: 400, y: 400 }, opts);
   assert.ok(Math.hypot(a.x, a.y) <= 1 + 1e-9);
   let s = still;
-  for (let i = 0; i < 20; i++) s = relativeStep(s, { x: -400, y: 400 }, { ...opts, kind: 'square' });
+  for (let i = 0; i < 20; i++)
+    s = relativeStep(s, { x: -400, y: 400 }, { ...opts, kind: 'square' });
   assert.deepEqual(s, { x: -1, y: 1 });
 });
 test('relativeStep: dt 0 changes nothing, and the 50 ms cap never flips the sign or gives NaN', () => {
-  assert.deepEqual(relativeStep({ x: 0.7, y: 0.1 }, still, { ...opts, decay: 1, dt: 0 }), { x: 0.7, y: 0.1 });
+  assert.deepEqual(relativeStep({ x: 0.7, y: 0.1 }, still, { ...opts, decay: 1, dt: 0 }), {
+    x: 0.7,
+    y: 0.1,
+  });
   const r = relativeStep({ x: 0.7, y: -0.1 }, still, { ...opts, decay: 1, dt: 50 });
   assert.ok(r.x > 0 && r.x < 0.7 && r.y < 0 && r.y > -0.1);
 });
 
 // createMouse with a fake window, document and canvas.
 const rig = (cfg: Partial<MouseCfg> = {}) => {
-  const handlers: Record<string, (e: object) => void> = {}, canvasHandlers: Record<string, () => void> = {};
+  const handlers: Record<string, (e: object) => void> = {},
+    canvasHandlers: Record<string, () => void> = {};
   const log = { lock: 0, exit: 0 };
   const canvas = {
     getBoundingClientRect: () => rect,
-    addEventListener: (n: string, f: () => void) => { canvasHandlers[n] = f; },
-    requestPointerLock: () => { log.lock++; }
+    addEventListener: (n: string, f: () => void) => {
+      canvasHandlers[n] = f;
+    },
+    requestPointerLock: () => {
+      log.lock++;
+    },
   };
-  const doc = { pointerLockElement: null as object | null, exitPointerLock: () => { log.exit++; doc.pointerLockElement = null; } };
+  const doc = {
+    pointerLockElement: null as object | null,
+    exitPointerLock: () => {
+      log.exit++;
+      doc.pointerLockElement = null;
+    },
+  };
   const conf: MouseCfg = { shape: 'circle', sens: 1, decay: 0, relative: true, ...cfg };
-  const win = { addEventListener: (n: string, f: (e: object) => void) => { handlers[n] = f; } };
+  const win = {
+    addEventListener: (n: string, f: (e: object) => void) => {
+      handlers[n] = f;
+    },
+  };
   // The fakes hold only what createMouse touches.
-  const mouse = createMouse(canvas as unknown as HTMLCanvasElement, () => conf, { win: win as unknown as Window, doc: doc as unknown as Document });
+  const mouse = createMouse(canvas as unknown as HTMLCanvasElement, () => conf, {
+    win: win as unknown as Window,
+    doc: doc as unknown as Document,
+  });
   return { mouse, handlers, canvasHandlers, canvas, doc, conf, log };
 };
 test('relative and locked: movement pushes the axis', () => {

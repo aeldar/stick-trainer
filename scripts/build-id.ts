@@ -21,10 +21,11 @@ export const badgeText = (id: string) => `v${id.split('.')[0]}`;
 
 // Three markers in index.html: the badge text, the id the page knows about itself (read by the update check), and the id
 // shown in the popover. The source page holds `dev` in all three.
-export const stampBadge = (html: string, id: string) => html
-  .replace(/(<button type="button" class="ver"[^>]*>)[^<]*(<\/button>)/, `$1${badgeText(id)}$2`)
-  .replace('data-build="dev"', `data-build="${id}"`)
-  .replace('<code id="build-id">dev</code>', `<code id="build-id">${id}</code>`);
+export const stampBadge = (html: string, id: string) =>
+  html
+    .replace(/(<button type="button" class="ver"[^>]*>)[^<]*(<\/button>)/, `$1${badgeText(id)}$2`)
+    .replace('data-build="dev"', `data-build="${id}"`)
+    .replace('<code id="build-id">dev</code>', `<code id="build-id">${id}</code>`);
 
 const git = async (...args: string[]) => (await run('git', args)).stdout.trim();
 
@@ -38,13 +39,14 @@ const currentId = async () => {
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [dir] = process.argv.slice(2), id = await currentId();
+  const [dir] = process.argv.slice(2),
+    id = await currentId();
   if (!dir) console.log(id);
   else {
     const file = join(dir, 'index.html');
     await Promise.all([
       writeFile(file, stampBadge(await readFile(file, 'utf8'), id)),
-      writeFile(join(dir, 'version.txt'), `${id}\n`)
+      writeFile(join(dir, 'version.txt'), `${id}\n`),
     ]);
   }
 }

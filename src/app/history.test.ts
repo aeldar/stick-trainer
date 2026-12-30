@@ -5,7 +5,10 @@ import type { RunEntry, RunHistory } from './types.ts';
 
 test('an entry without src counts as stick', () => {
   assert.equal(srcOf({ score: 1 } as RunEntry), 'stick');
-  assert.deepEqual(scoresFor([{ score: 1 }, { score: 2, src: 'mouse' }] as RunEntry[], 'stick'), [1]);
+  assert.deepEqual(
+    scoresFor([{ score: 1 }, { score: 2, src: 'mouse' }] as RunEntry[], 'stick'),
+    [1],
+  );
 });
 test('bestOf picks min for dir -1, max for dir 1, null when empty', () => {
   assert.equal(bestOf([3, 1, 2], -1), 1);
@@ -22,7 +25,12 @@ test('recordRun keeps the last MAX_RUNS and does not mutate', () => {
   assert.equal(before.acquire.length, MAX_RUNS);
 });
 test('prevBest only looks at the same src', () => {
-  const h = { track: [{ score: 90, src: 'mouse' }, { score: 50, src: 'stick' }] } as RunHistory;
+  const h = {
+    track: [
+      { score: 90, src: 'mouse' },
+      { score: 50, src: 'stick' },
+    ],
+  } as RunHistory;
   assert.equal(recordRun(h, 'track', { score: 60, src: 'stick' } as RunEntry, 1).prevBest, 50);
   assert.equal(recordRun({}, 'track', { score: 60, src: 'stick' } as RunEntry, 1).prevBest, null);
 });

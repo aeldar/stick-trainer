@@ -11,34 +11,43 @@ const GUIDES = ['guides/flight-assist-off/', 'guides/flip-and-burn/', 'guides/jo
 const DISCLAIMER = /Unofficial, not affiliated with Frontier Developments/;
 
 // The sitemap is the source of truth for "every page", so a new page cannot skip these checks.
-const sitemapUrls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+const sitemapUrls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 // A clean URL ends in a slash and is served from that directory's index.html.
 const fileFor = (url: string) => {
   const path = url.slice(ORIGIN.length);
   return path === '' || path.endsWith('/') ? `${path}index.html` : path;
 };
-const pages = sitemapUrls.map(url => ({ url, file: fileFor(url), html: read(fileFor(url)) }));
-const guides = pages.filter(p => p.url !== ORIGIN);
+const pages = sitemapUrls.map((url) => ({ url, file: fileFor(url), html: read(fileFor(url)) }));
+const guides = pages.filter((p) => p.url !== ORIGIN);
 
-const meta = (html: string, attr: string, name: string) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
+const meta = (html: string, attr: string, name: string) =>
+  html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
 const titleOf = (html: string) => html.match(/<title>([^<]*)<\/title>/)?.[1];
-const text = (s: string) => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-const ldBlocks = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+const text = (s: string) =>
+  s
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const ldBlocks = (html: string) =>
+  [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) =>
+    JSON.parse(m[1]),
+  );
 
 // Every href and src that stays on this site, resolved against the page's own URL.
 const internalRefs = ({ url, html }: { url: string; html: string }) =>
   [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)]
-    .map(m => m[1])
-    .filter(ref => !/^(mailto:|data:)/.test(ref))
-    .map(ref => new URL(ref, url))
-    .filter(u => u.origin + '/' === ORIGIN);
+    .map((m) => m[1])
+    .filter((ref) => !/^(mailto:|data:)/.test(ref))
+    .map((ref) => new URL(ref, url))
+    .filter((u) => u.origin + '/' === ORIGIN);
 
 test('the sitemap lists the trainer and the three guides, once each', () => {
-  assert.deepEqual(sitemapUrls, [ORIGIN, ...GUIDES.map(g => ORIGIN + g)]);
+  assert.deepEqual(sitemapUrls, [ORIGIN, ...GUIDES.map((g) => ORIGIN + g)]);
 });
 
 test('every sitemap URL is a real file', () => {
-  for (const { url, file } of pages) assert.ok(existsSync(new URL(file, root)), `${url} has no ${file}`);
+  for (const { url, file } of pages)
+    assert.ok(existsSync(new URL(file, root)), `${url} has no ${file}`);
 });
 
 test('robots.txt does not block any sitemap URL', () => {
@@ -49,16 +58,25 @@ test('robots.txt does not block any sitemap URL', () => {
 
 test('titles and descriptions fit search results and are unique', () => {
   for (const { url, html } of pages) {
-    const title = titleOf(html), d = meta(html, 'name', 'description');
-    assert.ok(title && title.length >= 20 && title.length <= 60, `${url} title is ${title?.length} chars`);
+    const title = titleOf(html),
+      d = meta(html, 'name', 'description');
+    assert.ok(
+      title && title.length >= 20 && title.length <= 60,
+      `${url} title is ${title?.length} chars`,
+    );
     assert.ok(d && d.length >= 70 && d.length <= 160, `${url} description is ${d?.length} chars`);
   }
-  assert.equal(new Set(pages.map(p => titleOf(p.html))).size, pages.length, 'duplicate title');
-  assert.equal(new Set(pages.map(p => meta(p.html, 'name', 'description'))).size, pages.length, 'duplicate description');
+  assert.equal(new Set(pages.map((p) => titleOf(p.html))).size, pages.length, 'duplicate title');
+  assert.equal(
+    new Set(pages.map((p) => meta(p.html, 'name', 'description'))).size,
+    pages.length,
+    'duplicate description',
+  );
 });
 
 test('each page has a canonical URL equal to its own sitemap URL', () => {
-  for (const { url, html } of pages) assert.match(html, new RegExp(`<link rel="canonical" href="${url}">`), url);
+  for (const { url, html } of pages)
+    assert.match(html, new RegExp(`<link rel="canonical" href="${url}">`), url);
 });
 
 test('Open Graph and Twitter tags match the page', () => {
@@ -91,8 +109,11 @@ test('each guide links back to the trainer', () => {
 
 test('the guides link to each other', () => {
   for (const g of guides) {
-    for (const other of GUIDES.map(x => ORIGIN + x).filter(x => x !== g.url)) {
-      assert.ok(internalRefs(g).some(u => u.href === other), `${g.url} does not link to ${other}`);
+    for (const other of GUIDES.map((x) => ORIGIN + x).filter((x) => x !== g.url)) {
+      assert.ok(
+        internalRefs(g).some((u) => u.href === other),
+        `${g.url} does not link to ${other}`,
+      );
     }
   }
 });
@@ -100,7 +121,7 @@ test('the guides link to each other', () => {
 test('JSON-LD parses and matches the visible text', () => {
   for (const { url, html } of guides) {
     const blocks = ldBlocks(html);
-    const article = blocks.find(b => b['@type'] === 'TechArticle');
+    const article = blocks.find((b) => b['@type'] === 'TechArticle');
     assert.ok(article, `${url} has no TechArticle block`);
     assert.equal(article.headline, text(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]));
     assert.equal(article.description, meta(html, 'name', 'description'));
@@ -133,7 +154,10 @@ test('every internal link and asset resolves to a real file', () => {
   for (const page of pages) {
     for (const u of internalRefs(page)) {
       const file = fileFor(u.origin + u.pathname);
-      assert.ok(existsSync(new URL(file, root)), `${page.url} points to ${u.pathname}, which has no file`);
+      assert.ok(
+        existsSync(new URL(file, root)),
+        `${page.url} points to ${u.pathname}, which has no file`,
+      );
     }
   }
 });
@@ -155,7 +179,7 @@ test('the guides keep a general tone: vehicle, not ship, and no search or game-a
 });
 
 test('the joystick page describes two-device support accurately', () => {
-  const t = text(guides.find(g => g.url.endsWith('joystick-setup/'))!.html);
+  const t = text(guides.find((g) => g.url.endsWith('joystick-setup/'))!.html);
   assert.doesNotMatch(t, /not supported yet/i);
   assert.match(t, /Chrome-based browsers list each stick separately/);
   assert.match(t, /#2/);
@@ -170,7 +194,10 @@ test('the trainer page links to every guide from the footer, and the Help dialog
   for (const g of GUIDES) assert.match(footer, new RegExp(`href="${g}"`), g);
   assert.match(dialog, /href="guides\/flight-assist-off\/"/);
   // Apart from the header menu, the main page body stays the app: no guide text or guide links before the dialog.
-  assert.doesNotMatch(index.split('<dialog')[0].replace(/<header[\s\S]*?<\/header>/, ''), /guides\//);
+  assert.doesNotMatch(
+    index.split('<dialog')[0].replace(/<header[\s\S]*?<\/header>/, ''),
+    /guides\//,
+  );
 });
 
 test('the header has a Guides menu with every guide, and Help is an icon button with a name', () => {
@@ -185,7 +212,10 @@ test('the header has a Guides menu with every guide, and Help is an icon button 
 
 test('the header has a Feedback menu with the email and the GitHub bug link', () => {
   const header = read('index.html').split('<header')[1].split('</header>')[0];
-  const menu = [...header.matchAll(/<details class="menu"[^>]*>([\s\S]*?)<\/details>/g)].map(m => m[1]).find(m => /Feedback/.test(m)) ?? '';
+  const menu =
+    [...header.matchAll(/<details class="menu"[^>]*>([\s\S]*?)<\/details>/g)]
+      .map((m) => m[1])
+      .find((m) => /Feedback/.test(m)) ?? '';
   assert.match(menu, /href="mailto:feedback@sticktrainer\.eu"/);
   assert.match(menu, /id="reportBug"[^>]*>Report a bug on GitHub</);
   assert.match(menu, /href="https:\/\/github\.com\/aeldar\/stick-trainer\/discussions"/);

@@ -1,4 +1,13 @@
 .set {
-  display: grid; grid-template-columns: 96px minmax(0, 1fr) 54px; gap: 8px; align-items: center; margin: 8px 0; font-size: 13px;
-  & output { font: 400 13px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 54px;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 13px;
+  & output {
+    font: 400 13px var(--mono);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
 }

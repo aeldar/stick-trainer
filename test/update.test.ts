@@ -11,7 +11,10 @@ test('the badge is a button that opens a native popover, and the popover holds t
   assert.ok(pop, 'popover element');
   // Reload sits behind the deliberate act of opening the popover, never on the tiny badge itself.
   assert.match(pop, /<button type="button" id="reload"/);
-  assert.doesNotMatch(html.match(/<button type="button" class="ver"[^>]*>[^<]*<\/button>/)![0], /reload/i);
+  assert.doesNotMatch(
+    html.match(/<button type="button" class="ver"[^>]*>[^<]*<\/button>/)![0],
+    /reload/i,
+  );
   // The update message starts hidden, and no default title tooltip is left on the badge.
   assert.match(pop, /id="build-new" hidden/);
   assert.doesNotMatch(html, /class="ver"[^>]*title=/);
@@ -29,7 +32,10 @@ test('the popover has an up-to-date line and a Refresh action that looks like a 
   const html = await read('src/index.html');
   const pop = html.match(/<div id="build" popover[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '';
   assert.match(pop, /id="build-ok" hidden>Up to date, checked <span id="build-ok-time"><\/span>/);
-  assert.match(pop, /<button type="button" id="reload" class="link">Refresh<\/button> the page in the browser/);
+  assert.match(
+    pop,
+    /<button type="button" id="reload" class="link">Refresh<\/button> the page in the browser/,
+  );
   assert.match(pop, /aria-live="polite"/);
   assert.match(await read('src/styles/global.css'), /\.link\s*\{[^}]*underline dotted/);
 });
@@ -41,5 +47,8 @@ test('the popover is as wide as its longest line, so a message breaks only where
   // On a phone it sits against the screen's left margin, not against the badge, so it never touches the right edge.
   assert.match(css, /@media \(width <= 600px\)\s*\{\s*#build\s*\{[^}]*left: 8px/);
   // The update message is two short lines, each its own block, so neither is split mid-sentence on a wide screen.
-  assert.match(await read('src/index.html'), /id="build-new" hidden><span>New version available \(<code id="build-new-id"><\/code>\)\.<\/span> <span><button/);
+  assert.match(
+    await read('src/index.html'),
+    /id="build-new" hidden><span>New version available \(<code id="build-new-id"><\/code>\)\.<\/span> <span><button/,
+  );
 });

@@ -1,17 +1,56 @@
 .axis {
-  display: grid; grid-template-columns: 62px 1fr 52px; gap: 8px; align-items: center;
-  font: 400 13px/1 var(--mono); margin: 7px 0; color: var(--mute);
-  & output { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  display: grid;
+  grid-template-columns: 62px 1fr 52px;
+  gap: 8px;
+  align-items: center;
+  font: 400 13px/1 var(--mono);
+  margin: 7px 0;
+  color: var(--mute);
+  & output {
+    text-align: right;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
 }
 /* "Twist left / right" in 13px mono is about 143px; nowrap keeps a long label from splitting onto a second line. The last column holds the Map button.
    Two classes, so these columns beat .axis by weight. */
-.axis.live { grid-template-columns: 146px 1fr 44px auto; & span { white-space: nowrap; } }
+.axis.live {
+  grid-template-columns: 146px 1fr 44px auto;
+  & span {
+    white-space: nowrap;
+  }
+}
 .bar {
-  position: relative; height: 10px; background: #0f141b; border: 1px solid var(--line); border-radius: 5px; overflow: hidden;
-  &::after { content: ""; position: absolute; left: 50%; inset-block: 0; width: 1px; background: var(--line); }
-  & i { position: absolute; inset-block: 0; background: var(--amber); }
+  position: relative;
+  height: 10px;
+  background: #0f141b;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    inset-block: 0;
+    width: 1px;
+    background: var(--line);
+  }
+  & i {
+    position: absolute;
+    inset-block: 0;
+    background: var(--amber);
+  }
 }
 /* The Map panel under a Live axes row: axis, Flip and Detect. */
-.map { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; margin: 8px 0 12px; font-size: 13px; }
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
 /* With two devices the panel gets a second line: device first, then axis, Flip and Detect under it. */
-.dev { grid-column: 1 / -1; }
+.dev {
+  grid-column: 1 / -1;
+}

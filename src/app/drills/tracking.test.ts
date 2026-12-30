@@ -4,7 +4,15 @@ import { advance, summarizeTracking } from './tracking.ts';
 import { ZERO } from '../math.ts';
 import type { Settings } from '../types.ts';
 
-const cfg = { size: 0.12, duration: 0.001, gain: 1, speed: 1, reach: 0.8, shape: 'circle', mode: 'abs' } as Settings;
+const cfg = {
+  size: 0.12,
+  duration: 0.001,
+  gain: 1,
+  speed: 1,
+  reach: 0.8,
+  shape: 'circle',
+  mode: 'abs',
+} as Settings;
 
 test('advance moves the cursor by input times gain times seconds', () => {
   const s = { cfg, cur: ZERO };
@@ -15,5 +23,8 @@ test('advance keeps the cursor inside the full-travel circle', () => {
   assert.ok(Math.hypot(c.x, c.y) <= 1 + 1e-9);
 });
 test('summarizeTracking with no samples does not divide by zero', () => {
-  assert.deepEqual(summarizeTracking({ inside: 0, sq: 0, N: 0 }), { score: 0, aux: 'RMS error 0.0% of travel' });
+  assert.deepEqual(summarizeTracking({ inside: 0, sq: 0, N: 0 }), {
+    score: 0,
+    aux: 'RMS error 0.0% of travel',
+  });
 });

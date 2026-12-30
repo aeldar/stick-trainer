@@ -13,9 +13,11 @@ const PROFILE = `${process.env.TMPDIR}/ffprof-${Date.now()}`;
 mkdirSync(PROFILE, { recursive: true }); // Firefox refuses a profile folder that does not exist
 
 const [drill = 'coast', rounds = '4', out = './out', W = '1000', H = '700'] = process.argv.slice(2);
-const PORT = process.env.APP_PORT || '8123', BIDI = 9334, TICKS_PER_FRAME = 3; // 60 Hz physics, 20 fps capture
+const PORT = process.env.APP_PORT || '8123',
+  BIDI = 9334,
+  TICKS_PER_FRAME = 3; // 60 Hz physics, 20 fps capture
 mkdirSync(out, { recursive: true });
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const INIT = `() => {
   let vt = 0; const q = [];
@@ -67,44 +69,121 @@ const INIT = `() => {
   });
 }`;
 
-const ff = spawn('firefox', ['--headless', '--no-remote', '--profile', PROFILE, '--remote-debugging-port', String(BIDI), 'about:blank'],
-  { stdio: 'ignore', env: { ...process.env, MOZ_HEADLESS: '1' } });
+const ff = spawn(
+  'firefox',
+  [
+    '--headless',
+    '--no-remote',
+    '--profile',
+    PROFILE,
+    '--remote-debugging-port',
+    String(BIDI),
+    'about:blank',
+  ],
+  { stdio: 'ignore', env: { ...process.env, MOZ_HEADLESS: '1' } },
+);
 
 let ws;
 for (let i = 0; i < 60 && !ws; i++) {
-  try { const w = new WebSocket(`ws://127.0.0.1:${BIDI}/session`); await new Promise((ok, no) => { w.onopen = ok; w.onerror = no; }); ws = w; } catch { await sleep(500); }
+  try {
+    const w = new WebSocket(`ws://127.0.0.1:${BIDI}/session`);
+    await new Promise((ok, no) => {
+      w.onopen = ok;
+      w.onerror = no;
+    });
+    ws = w;
+  } catch {
+    await sleep(500);
+  }
 }
 if (!ws) throw new Error('no BiDi');
 // Only the parts of a BiDi answer that are read here; `result` differs per method, so the caller names it.
-interface Reply { id?: number; type: string; message?: string; result: unknown }
-let id = 0; const waits = new Map<number, (m: Reply) => void>();
-ws.onmessage = e => { const m = JSON.parse(e.data) as Reply; if (m.id) { waits.get(m.id)?.(m); waits.delete(m.id); } };
-const send = <R = unknown>(method: string, params: object = {}) => new Promise<R>((ok, no) => { const i = ++id; waits.set(i, m => m.type === 'error' ? no(new Error(`${method}: ${m.message}`)) : ok(m.result as R)); ws.send(JSON.stringify({ id: i, method, params })); });
+interface Reply {
+  id?: number;
+  type: string;
+  message?: string;
+  result: unknown;
+}
+let id = 0;
+const waits = new Map<number, (m: Reply) => void>();
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data) as Reply;
+  if (m.id) {
+    waits.get(m.id)?.(m);
+    waits.delete(m.id);
+  }
+};
+const send = <R = unknown>(method: string, params: object = {}) =>
+  new Promise<R>((ok, no) => {
+    const i = ++id;
+    waits.set(i, (m) =>
+      m.type === 'error' ? no(new Error(`${method}: ${m.message}`)) : ok(m.result as R),
+    );
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
 
 await send('session.new', { capabilities: {} });
-const ctx = (await send<{ contexts: { context: string }[] }>('browsingContext.getTree', {})).contexts[0].context;
-const evalJs = async (expression: string) => (await send<{ result?: { value?: unknown } }>('script.evaluate', { expression, target: { context: ctx }, awaitPromise: true })).result?.value;
-const shot = async () => Buffer.from((await send<{ data: string }>('browsingContext.captureScreenshot', { context: ctx, origin: 'viewport' })).data, 'base64');
+const ctx = (await send<{ contexts: { context: string }[] }>('browsingContext.getTree', {}))
+  .contexts[0].context;
+const evalJs = async (expression: string) =>
+  (
+    await send<{ result?: { value?: unknown } }>('script.evaluate', {
+      expression,
+      target: { context: ctx },
+      awaitPromise: true,
+    })
+  ).result?.value;
+const shot = async () =>
+  Buffer.from(
+    (
+      await send<{ data: string }>('browsingContext.captureScreenshot', {
+        context: ctx,
+        origin: 'viewport',
+      })
+    ).data,
+    'base64',
+  );
 
-await send('browsingContext.setViewport', { context: ctx, viewport: { width: +W, height: +H }, devicePixelRatio: 1 });
+await send('browsingContext.setViewport', {
+  context: ctx,
+  viewport: { width: +W, height: +H },
+  devicePixelRatio: 1,
+});
 await send('script.addPreloadScript', { functionDeclaration: INIT });
-await send('browsingContext.navigate', { context: ctx, url: `http://localhost:${PORT}/`, wait: 'complete' });
+await send('browsingContext.navigate', {
+  context: ctx,
+  url: `http://localhost:${PORT}/`,
+  wait: 'complete',
+});
 for (let i = 0; i < 60 && !(await evalJs('window.__ready === true')); i++) await sleep(200);
 
 const label = { coast: 'Inertia', flip: 'Flip and Burn' }[drill];
-await evalJs(`[...document.querySelectorAll('#drills button')].find(b => b.textContent.trim().startsWith(${JSON.stringify(label)}))?.click()`);
+await evalJs(
+  `[...document.querySelectorAll('#drills button')].find(b => b.textContent.trim().startsWith(${JSON.stringify(label)}))?.click()`,
+);
 await evalJs('__step(5)');
-if (process.env.SHOT) { writeFileSync(`${out}/shot.png`, await shot()); }
-else {
+if (process.env.SHOT) {
+  writeFileSync(`${out}/shot.png`, await shot());
+} else {
   const name = (n: number) => `${out}/f${String(n).padStart(5, '0')}.png`;
   let n = 0;
   // A short still lead-in, then Start.
-  for (let i = 0; i < 6; i++) { await evalJs(`__step(${TICKS_PER_FRAME})`); writeFileSync(name(n++), await shot()); }
+  for (let i = 0; i < 6; i++) {
+    await evalJs(`__step(${TICKS_PER_FRAME})`);
+    writeFileSync(name(n++), await shot());
+  }
   await evalJs(`document.querySelector('#go').click()`);
-  for (let i = 0; i < 1500 && !(await evalJs('window.__done === true')); i++) { await evalJs(`__step(${TICKS_PER_FRAME})`); writeFileSync(name(n++), await shot()); }
+  for (let i = 0; i < 1500 && !(await evalJs('window.__done === true')); i++) {
+    await evalJs(`__step(${TICKS_PER_FRAME})`);
+    writeFileSync(name(n++), await shot());
+  }
   // Hold the last frame a moment so the loop does not cut off mid-stop.
-  for (let i = 0; i < 12; i++) { await evalJs(`__step(${TICKS_PER_FRAME})`); writeFileSync(name(n++), await shot()); }
+  for (let i = 0; i < 12; i++) {
+    await evalJs(`__step(${TICKS_PER_FRAME})`);
+    writeFileSync(name(n++), await shot());
+  }
   console.log('frames', n, 'seconds at 20fps', (n / 20).toFixed(1));
 }
-ws.close(); ff.kill();
+ws.close();
+ff.kill();
 process.exit(0);

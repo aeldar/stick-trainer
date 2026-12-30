@@ -1,6 +1,7 @@
 # 8. Build with Vite, with TypeScript and CSS modules
 
-Status: accepted, 2026-12-30. ADR 0009 allows new libraries, each with its own ADR.
+Status: accepted, 2026-12-30. ADR 0009 allows new libraries, each with its own ADR. ADR 0010 adds format and
+lint checks before a deploy, and ADR 0011 adds a library to the site.
 
 ## Context
 

@@ -39,8 +39,8 @@ export const PRESETS: readonly (Handling & { id: string; label: string })[] = [
   },
 ];
 
-// Exported so the settings panel refreshes exactly the sliders a preset sets.
-export const KEYS: readonly (keyof Handling)[] = ['thrust', 'turn', 'reverse', 'lateral'];
+// The four settings a preset sets, and so the ones that decide which preset is shown.
+const KEYS: readonly (keyof Handling)[] = ['thrust', 'turn', 'reverse', 'lateral'];
 
 // Returns new settings; the input is left alone so callers decide when to commit.
 export const applyPreset = (settings: Settings, id: string): Settings => {

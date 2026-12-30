@@ -8,7 +8,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://sticktrainer.eu/">
 <meta name="theme-color" content="#0d1117">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stick Trainer">
 <meta property="og:title" content="Stick Trainer: Joystick Practice for Space Sims">
@@ -38,10 +38,11 @@
   "sameAs": ["https://github.com/aeldar/stick-trainer"]
 }
 </script>
-<link rel="preload" href="fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/rajdhani-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-<noscript><style>#help { display: block; position: static; max-height: none; } #helpBtn, #help form { display: none; }</style></noscript>
+<link rel="preload" href="./styles/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./styles/fonts/rajdhani-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles/global.css">
+<!-- dialog#help, not #help: the build puts the stylesheet below this, so it must win by weight, not by order. -->
+<noscript><style>dialog#help { display: block; position: static; max-height: none; } #helpBtn, #help form { display: none; }</style></noscript>
 </head>
 <body>
 <header class="top">
@@ -85,9 +86,9 @@
       <div class="strip"><span id="sLeft">Free move</span><span id="sRight"></span></div>
       <canvas id="cv" role="img" aria-label="Stick position trainer pad"></canvas>
       <div id="padHint" class="hint" hidden></div>
-      <div id="result" class="result" hidden>
+      <div id="result" hidden>
         <h3 id="rTitle">Result</h3>
-        <div id="rBig" class="big"></div>
+        <div id="rBig"></div>
         <p id="rLine1"></p>
         <p id="rLine2"></p>
         <div class="row"><button id="rAgain" class="btn">Again</button><button id="rClose" class="btn">Close</button></div>
@@ -99,7 +100,7 @@
     <section class="card">
       <h2>Practice</h2>
       <div class="mini">Input</div>
-      <div id="inputSel" class="seg" role="group" aria-label="Input device"><button class="chip" type="button" data-src="stick" aria-pressed="true">Stick</button><button class="chip" type="button" data-src="mouse" aria-pressed="false">Mouse</button></div>
+      <div id="inputSel" role="group" aria-label="Input device"></div>
       <div id="drills"></div>
       <p id="desc" class="desc"></p>
       <button id="go" class="btn primary">Start</button>
@@ -123,7 +124,6 @@
     <details>
       <summary>Active area</summary>
       <div>
-        <div class="set"><label for="shape">Shape</label><select id="shape" style="grid-column:2 / 4"><option value="circle">Circle</option><option value="square">Square</option></select></div>
         <div id="areaSliders"></div>
       </div>
     </details>
@@ -138,7 +138,7 @@
     <section class="card">
       <h2>Support me</h2>
       <p class="note">Free and open source. If it is useful to you, you can help me keep it going.</p>
-      <p class="donate"><a href="https://liberapay.com/aeldar/donate"><img src="img/liberapay-donate.svg" width="83" height="30" alt="Donate using Liberapay"></a><a href="https://ko-fi.com/C2W02CFU9U"><img src="img/kofi-button.png" width="119" height="30" alt="Buy me a coffee on Ko-fi"></a></p>
+      <p class="donate"><a href="https://liberapay.com/aeldar/donate"><img src="/img/liberapay-donate.svg" width="83" height="30" alt="Donate using Liberapay"></a><a href="https://ko-fi.com/C2W02CFU9U"><img src="/img/kofi-button.png" width="119" height="30" alt="Buy me a coffee on Ko-fi"></a></p>
     </section>
   </aside>
 
@@ -225,7 +225,7 @@
   <p>Unofficial, not affiliated with Frontier Developments.</p>
 </footer>
 <!-- async so counting never delays the page. Our own copy of count.js (ADR 0004). -->
-<script data-goatcounter="https://stats.sticktrainer.eu/count" async src="js/vendor/count.js"></script>
-<script type="module" src="js/main.js"></script>
+<script data-goatcounter="https://stats.sticktrainer.eu/count" async src="/js/vendor/count.js"></script>
+<script type="module" src="/app/main.ts"></script>
 </body>
 </html>

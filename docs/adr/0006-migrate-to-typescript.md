@@ -1,6 +1,6 @@
 # 6. Migrate to TypeScript
 
-Status: accepted, 2026-12-30
+Status: accepted, 2026-12-30. ADR 0008 replaces "no bundler" and the compiler-only build.
 
 ## Context
 

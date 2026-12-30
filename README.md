@@ -5,8 +5,8 @@ Practise precise joystick control in the browser: <https://sticktrainer.eu>. A m
 Made first for pilots of space sims such as Elite Dangerous who want to practise inertia and flight assist off (FA off), and useful for any joystick user. Unofficial, not affiliated with Frontier Developments.
 
 <p>
-  <img src="src/img/demo-inertia.gif" width="320" alt="Inertia drill: a cursor is pushed to a ring, drifts, is pushed back and stops inside it.">
-  <img src="src/img/demo-flip.gif" width="320" alt="Flip and Burn drill: a vehicle turns, burns, flips around and stops inside a ring.">
+  <img src="public/img/demo-inertia.gif" width="320" alt="Inertia drill: a cursor is pushed to a ring, drifts, is pushed back and stops inside it.">
+  <img src="public/img/demo-flip.gif" width="320" alt="Flip and Burn drill: a vehicle turns, burns, flips around and stops inside a ring.">
 </p>
 
 Both clips are scripted demos of the drills (Inertia, then Flip and Burn), not a person flying.
@@ -26,21 +26,23 @@ Three static guides sit next to the trainer, for readers and search engines: fly
 
 ## Run
 
-No bundler and no dependencies. The site lives in `src/`. `pnpm start` builds it into `dist/`, serves that with Node (browsers do not load ES modules from `file://`) and rebuilds after a change. `pnpm build` only builds.
+The site lives in `src/`, and files copied as they are live in `public/`. It is built with Vite.
 
 ```bash
+pnpm install
 pnpm start
 ```
 
-Then open <http://localhost:8000> and press Start. Set `PORT` to use another port.
+Then open <http://localhost:8000> and press Start. Set `PORT` to use another port. The page updates after a change. `pnpm build` builds the site into `dist/`, and `pnpm preview` serves that build.
 
 ## Test
 
 ```bash
+pnpm check
 pnpm test
 ```
 
-Uses Node's built-in test runner on the pure logic (drills, input shaping, settings, history). Tests sit next to the code they test; feature tests are in `test/`.
+`pnpm check` checks the types. `pnpm test` builds the site, then runs Vitest on the pure logic (drills, input shaping, settings, history) and on the pages. Tests sit next to the code they test; feature tests are in `test/`.
 
 ## Feedback
 

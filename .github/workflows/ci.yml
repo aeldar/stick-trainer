@@ -12,12 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      # Before setup-node, which needs pnpm to find its cache. The version comes from packageManager.
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
           # Same major as local development.
           node-version: 24
-      # No install step: the project has no dependencies.
-      - run: node --test
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Vite and Vitest drop types without checking them, so a type error would otherwise reach the live site.
+      - run: pnpm check
+      - run: pnpm test
 
   # Upload and deploy are separate jobs on purpose. In one job, deploy-pages looked up the
   # artifact within a second of the upload and often saw none ("Found 0 artifact(s)"):
@@ -33,16 +38,21 @@ jobs:
           # Full history: the sitemap dates come from each page's last commit. The default is a
           # shallow clone with only the newest commit, which would give every page today's date.
           fetch-depth: 0
-      # Ship only the app: the build copies src/ to dist/ without tests.
-      - run: node scripts/build.js
+      # Before setup-node, which needs pnpm to find its cache. The version comes from packageManager.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          # Same major as local development.
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       # Dates come from git so they can't go stale. Only the deployed copy gets them.
-      - run: node scripts/lastmod.js dist/sitemap.xml
+      - run: node scripts/lastmod.ts dist/sitemap.xml
       # A bad date fails the build, and so the deploy, instead of reaching search engines.
-      - run: node scripts/lastmod.js --check dist/sitemap.xml
+      - run: node scripts/lastmod.ts --check dist/sitemap.xml
       # The build id (date, commit count, hash) goes into the deployed page; the source keeps `dev`.
-      - run: node scripts/build-id.js dist
-      # Pages caches every file for 10 minutes and we can't change that, so new URLs per deploy.
-      - run: node scripts/stamp.js dist ${{ github.sha }}
+      - run: node scripts/build-id.ts dist
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

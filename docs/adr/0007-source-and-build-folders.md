@@ -1,6 +1,6 @@
 # 7. Separate source and build folders, tests next to the code
 
-Status: accepted, 2026-12-30
+Status: accepted, 2026-12-30. ADR 0008 changes the build, the local run and the folders inside `src/`.
 
 ## Context
 

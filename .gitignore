@@ -2,6 +2,9 @@
 .DS_Store
 Thumbs.db
 *~
+# Emacs auto-save (#file#) and lock (.#file); "\" stops the first from reading as a comment
+\#*#
+.#*
 *.swp
 
 # personal Claude Code settings, not for sharing
@@ -9,3 +12,6 @@ Thumbs.db
 
 # build output
 dist/
+
+# installed packages
+node_modules/

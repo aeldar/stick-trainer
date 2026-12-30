@@ -5,7 +5,8 @@ import { $ } from './dom.ts';
 import type { DrillId, InputKind, Settings } from '../types.ts';
 import styles from './practice.module.css';
 
-const SOURCES: readonly [InputKind, string][] = [
+// The two inputs a score is kept for, in the order both cards show them.
+export const SOURCES: readonly [InputKind, string][] = [
   ['stick', 'Stick'],
   ['mouse', 'Mouse'],
 ];

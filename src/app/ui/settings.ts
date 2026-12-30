@@ -149,6 +149,28 @@ export const settingsView = (s: Settings, on: SettingsHandlers) =>
       stick centres by its own spring, so these three settings are for the mouse only.
     </p>`;
 
+// What each control writes; `changed` is called only when something was written.
+export const settingsHandlers = (
+  state: { settings: Settings },
+  changed: () => void,
+): SettingsHandlers => ({
+  slider: (key, value) => {
+    state.settings[key] = value;
+    changed();
+  },
+  // Custom is only a label for "matches no preset", so choosing it by hand changes nothing.
+  preset: (id) => {
+    if (id === 'custom') return;
+    Object.assign(state.settings, applyPreset(state.settings, id));
+    changed();
+  },
+  // The options above are the only values a select can give, so the key is widened to take a string.
+  choose: (key, value) => {
+    (state.settings as Record<typeof key, string>)[key] = value;
+    changed();
+  },
+});
+
 export const mountSettings = (state: { settings: Settings }, save: () => void) => {
   const areaBox = $('#areaSliders'),
     settingsBox = $('#settings');
@@ -161,22 +183,6 @@ export const mountSettings = (state: { settings: Settings }, save: () => void) =
     draw();
     save();
   };
-  const on: SettingsHandlers = {
-    slider: (key, value) => {
-      state.settings[key] = value;
-      changed();
-    },
-    // Custom is only a label for "matches no preset", so choosing it by hand changes nothing.
-    preset: (id) => {
-      if (id === 'custom') return;
-      Object.assign(state.settings, applyPreset(state.settings, id));
-      changed();
-    },
-    // The options above are the only values a select can give, so the key is widened to take a string.
-    choose: (key, value) => {
-      (state.settings as Record<typeof key, string>)[key] = value;
-      changed();
-    },
-  };
+  const on = settingsHandlers(state, changed);
   draw();
 };

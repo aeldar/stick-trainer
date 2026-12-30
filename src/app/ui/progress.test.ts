@@ -10,7 +10,10 @@ test('a drill without runs says so for both inputs', () => {
 });
 test('two runs draw a line with the latest and the best dot', () => {
   const run = (score: number) => ({ t: 0, score, aux: '', src: 'stick' as const });
-  const t = templateText(progressView({ coast: [run(900), run(700)] }, C));
-  assert.match(t, /best 700 ms · last 700 ms/);
-  assert.match(t, /<polyline[^>]*points="?1,[\d.]+ 99,[\d.]+/);
+  // The best run is not the latest one, so the two dots sit apart.
+  const t = templateText(progressView({ coast: [run(700), run(900)] }, C));
+  assert.match(t, /best 700 ms · last 900 ms/);
+  assert.match(t, /<polyline[^>]*points="?1,23 99,1/);
+  assert.match(t, /cx="?99"? cy="?1"? r="?3"? fill="?orange/);
+  assert.match(t, /cx="?1"? cy="?23"? r="?2\.5"? fill="?cyan/);
 });

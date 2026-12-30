@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { PAD_AXES, SHIP_AXES, TWIST_AXES } from '../axes.ts';
-import { axesView, liveDetect, mapRows } from './axes.ts';
+import { axesView, chanPadFor, liveDetect, mapRows, remapped } from './axes.ts';
 import { templateText } from '../../../test/template-text.ts';
 import type { AxisName, AxisPair, InputFrame, Settings } from '../types.ts';
 
@@ -66,4 +66,37 @@ test('each row shows its value', () => {
 test('a saved axis the stick does not have shows the first one', () => {
   const t = view('pad', ['leftRight'], { A: { leftRight: { axis: 5, inv: false } } });
   assert.match(t, /value="?0"? \.selected="?true/);
+});
+
+test('with two devices a row lists both and marks its own, with that device’s axes', () => {
+  const devs = [
+    { key: 'A', pad },
+    { key: 'B', pad: { id: 'B', axes: [0, 0, 0] } },
+  ];
+  const t = templateText(
+    axesView({
+      p: { ...frame('pad'), by: { leftRight: 'B', upDown: 'A' }, devs },
+      axes: PAD_AXES,
+      open: new Set<AxisName>(['leftRight']),
+      detecting: null,
+      settings: { maps: {} },
+      on,
+    }),
+  );
+  assert.match(t, /value="?A"? \.selected="?false[\s\S]*value="?B"? \.selected="?true/);
+  assert.match(t, /Axis 2/);
+});
+test('a picked device is stored for its row, and the main device stores nothing', () => {
+  assert.deepEqual(chanPadFor({ chanPad: {} }, 'A', 'leftRight', 'B'), { leftRight: 'B' });
+  assert.deepEqual(chanPadFor({ chanPad: { leftRight: 'B' } }, 'A', 'leftRight', 'A'), {});
+});
+test('Axis and Flip are saved for the row’s device only, keeping the other field', () => {
+  const maps = { A: { leftRight: { axis: 1, inv: false } } };
+  assert.deepEqual(remapped({ maps }, 'A', 'leftRight', { inv: true }), {
+    A: { leftRight: { axis: 1, inv: true } },
+  });
+  assert.deepEqual(remapped({ maps }, 'B', 'leftRight', { axis: 2 }), {
+    ...maps,
+    B: { leftRight: { axis: 2, inv: false } },
+  });
 });

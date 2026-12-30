@@ -2,14 +2,10 @@
 import { html, render } from 'lit-html';
 import { DRILLS, ORDER } from '../drills/index.ts';
 import { bestOf, compareBests, scoresFor } from '../history.ts';
+import { SOURCES } from './practice.ts';
 import type { Colors } from '../render/canvas.ts';
-import type { Direction, InputKind, RunHistory } from '../types.ts';
+import type { Direction, RunHistory } from '../types.ts';
 import styles from './progress.module.css';
-
-const SOURCES: readonly [InputKind, string][] = [
-  ['stick', 'Stick'],
-  ['mouse', 'Mouse'],
-];
 
 // Line of recent scores: amber dot is the latest, teal dot is the best.
 const spark = (vals: readonly number[], dir: Direction, C: Colors) => {

@@ -28,6 +28,22 @@ export const liveDetect = <D extends Pick<Detect, 'ch'>>(
   rows: readonly AxisName[],
 ) => (detect && rows.includes(detect.ch) ? detect : null);
 
+// A row set to the main device stores nothing, so it keeps following the main device.
+export const chanPadFor = (
+  s: Pick<Settings, 'chanPad'>,
+  main: string | null,
+  name: AxisName,
+  key: string,
+) => setChanPad(s.chanPad, name, key === main ? '' : key);
+
+// Axis and Flip belong to the device that supplies the row, so only its entry changes.
+export const remapped = (
+  s: Pick<Settings, 'maps'>,
+  dev: string,
+  name: AxisName,
+  change: Partial<AxisMap>,
+) => withAxis(s.maps, dev, name, { ...axisFor(s, dev, name), ...change });
+
 export interface AxisHandlers {
   map: (name: AxisName) => void;
   detect: (name: AxisName) => void;
@@ -118,9 +134,9 @@ export const axesView = (m: AxesModel) => {
       return html`<div class="${styles.axis} ${styles.live}">
           <span>${AXES[name].label}</span>
           <div class=${styles.bar}>
-            <i id="lv-${slot}" style=${barStyle(clamp(p[slot], -1, 1))}></i>
+            <i style=${barStyle(clamp(p[slot], -1, 1))}></i>
           </div>
-          <output id="lo-${slot}">${p[slot].toFixed(2)}</output>
+          <output>${p[slot].toFixed(2)}</output>
           ${can ? button() : nothing}
         </div>
         ${shown ? panelView(m, name) : nothing}`;
@@ -136,12 +152,10 @@ export const mountAxes = (state: { settings: Settings }, save: () => void) => {
   let detect: Detect | null = null,
     latest: InputFrame | null = null;
 
-  // Axis and Flip belong to the device that supplies this row's axis.
   const remap = (name: AxisName, change: Partial<AxisMap>) => {
     if (!latest?.pad) return;
-    const key = latest.by[name]!,
-      s = state.settings;
-    s.maps = withAxis(s.maps, key, name, { ...axisFor(s, key, name), ...change });
+    const s = state.settings;
+    s.maps = remapped(s, latest.by[name]!, name, change);
     save();
   };
 
@@ -158,8 +172,7 @@ export const mountAxes = (state: { settings: Settings }, save: () => void) => {
     device: (name, key) => {
       if (!latest?.pad) return;
       const s = state.settings;
-      // A row set to the main device stores nothing, so it keeps following the main device.
-      s.chanPad = setChanPad(s.chanPad, name, key === latest.key ? '' : key);
+      s.chanPad = chanPadFor(s, latest.key, name, key);
       detect = null;
       save();
     },
@@ -175,7 +188,7 @@ export const mountAxes = (state: { settings: Settings }, save: () => void) => {
       r = stepDetect(detect, p.rawBy[key] ?? [], dt),
       s = state.settings;
     if (r.axis !== null) {
-      s.maps = withAxis(s.maps, key, detect.ch, { ...axisFor(s, key, detect.ch), axis: r.axis });
+      s.maps = remapped(s, key, detect.ch, { axis: r.axis });
       save();
     }
     detect = r.detect;

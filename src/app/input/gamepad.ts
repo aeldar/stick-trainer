@@ -150,6 +150,8 @@ export const stepDetect = (
   raw: readonly number[],
   dt: number,
 ): { detect: Detect | null; axis: number | null } => {
+  // No axes means the device is gone. Read as zeros, an axis resting at -1 would look like a move.
+  if (!raw.length) return { detect: null, axis: null };
   const maxd = d.maxd.map((m, i) => Math.max(m, Math.abs((raw[i] ?? 0) - d.base[i]))),
     t = d.t + dt;
   const top = Math.max(...maxd);

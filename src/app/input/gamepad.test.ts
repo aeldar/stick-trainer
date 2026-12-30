@@ -110,6 +110,10 @@ test('stepDetect gives up after 8 seconds', () => {
   const d = { ...startDetect({ axes: [0] }, 'leftRight'), t: 7990 };
   assert.deepEqual(stepDetect(d, [0], 20), { detect: null, axis: null });
 });
+test('stepDetect stops without saving when its device is gone', () => {
+  const throttleAtRest = startDetect({ axes: [0, 0, -1] }, 'twist');
+  assert.deepEqual(stepDetect(throttleAtRest, [], 16), { detect: null, axis: null });
+});
 
 // Two devices: fake pads, keyed the way createInput keys them.
 const pad = (id: string, axes: number[]): PadLike => ({ id, axes });

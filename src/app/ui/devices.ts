@@ -1,61 +1,58 @@
 // The "Devices" card: the device picker and the raw axis bars. Mapping lives in the Live axes card.
+import { html, render } from 'lit-html';
+import { live } from 'lit-html/directives/live.js';
 import { deviceLabel } from '../input/gamepad.ts';
+import { clamp } from '../math.ts';
+import { barStyle } from './bar.ts';
 import { $ } from './dom.ts';
-import { setBar } from './status.ts';
 import type { InputFrame, Settings } from '../types.ts';
 import styles from './axis.module.css';
 
-const esc = (s: string) => s.replace(/</g, '&lt;');
+// live() compares with what the list shows, not with the last render, so the user's own pick cannot drift from ours.
+export const deviceOptions = ({ devs, key }: Pick<InputFrame, 'devs' | 'key'>) =>
+  devs.length
+    ? devs.map(
+        (d) =>
+          html`<option value=${d.key} .selected=${live(d.key === key)}>
+            ${deviceLabel(d, 60)}
+          </option>`,
+      )
+    : html`<option>No stick found</option>`;
+
+// The bar stops at its ends; the number still shows what the device really sends.
+export const rawRows = (raw: readonly number[]) =>
+  raw.map(
+    (v, k) =>
+      html`<div class=${styles.axis}>
+        <span>Axis ${k}</span>
+        <div class=${styles.bar}><i style=${barStyle(clamp(v, -1, 1))}></i></div>
+        <output>${v.toFixed(2)}</output>
+      </div>`,
+  );
 
 export const mountDevices = (state: { settings: Settings }, save: () => void) => {
   const padSel = $<HTMLSelectElement>('#padSel'),
     padLabel = $('#padLabel'),
     padNote = $('#padNote'),
     rawBox = $('#raw');
-  let sig = '';
-
-  // Rebuilding the panel every frame would close open dropdowns, so it is rebuilt only when this signature changes.
-  const sync = (p: InputFrame) => {
-    const n = p.pad?.axes.length ?? 0,
-      multi = p.devs.length > 1;
-    const next = [p.devs.map((d) => `${d.key}:${d.pad.axes.length}`).join('|'), p.key].join('#');
-    if (next === sig) return;
-    sig = next;
-    // The picker never moves. With two devices it becomes the main device, which is the default for every row.
-    padLabel.textContent = multi ? 'Main device' : 'Device';
-    padNote.hidden = !multi;
-    padSel.innerHTML = p.devs.length
-      ? p.devs
-          .map(
-            (d) =>
-              `<option value="${encodeURIComponent(d.key)}"${d.key === p.key ? ' selected' : ''}>${esc(deviceLabel(d, 60))}</option>`,
-          )
-          .join('')
-      : '<option>No stick found</option>';
-    padSel.disabled = !p.devs.length;
-    rawBox.innerHTML = Array.from(
-      { length: n },
-      (_, k) =>
-        `<div class="${styles.axis}"><span>Axis ${k}</span><div class="${styles.bar}"><i id="rw-${k}"></i></div><output id="ro-${k}">0.00</output></div>`,
-    ).join('');
-  };
 
   padSel.addEventListener('change', () => {
-    state.settings.padId = decodeURIComponent(padSel.value);
+    state.settings.padId = padSel.value;
     save();
-    sig = '';
   });
 
   return {
+    // Runs every frame: lit-html touches only what changed, so an open dropdown stays open.
     update(p: InputFrame) {
-      sync(p);
-      p.raw.forEach((v, i) => {
-        const bar = $(`#rw-${i}`);
-        if (bar) {
-          setBar(bar, Math.max(-1, Math.min(1, v)));
-          $(`#ro-${i}`).textContent = v.toFixed(2);
-        }
-      });
+      const multi = p.devs.length > 1;
+      // The picker never moves. With two devices it becomes the main device, which is the default for every row.
+      // Written only on a change, so the page is not mutated on every frame.
+      const label = multi ? 'Main device' : 'Device';
+      if (padLabel.textContent !== label) padLabel.textContent = label;
+      if (padNote.hidden !== !multi) padNote.hidden = !multi;
+      render(deviceOptions(p), padSel);
+      padSel.disabled = !p.devs.length;
+      render(rawRows(p.raw), rawBox);
     },
   };
 };

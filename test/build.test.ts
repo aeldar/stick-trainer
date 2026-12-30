@@ -48,3 +48,19 @@ test('dist/ holds no test or source file', () => {
     [],
   );
 });
+
+// BSD-3-Clause asks for the notice to travel with the code.
+test('the built script keeps the lit-html licence notice', () => {
+  const js = globSync('assets/*.js', { cwd: DIST })
+    .map((f) => readFileSync(join(DIST, f), 'utf8'))
+    .join('');
+  assert.match(js, /BSD-3-Clause/);
+});
+
+// The script keeps only short headers, and BSD-3-Clause asks for its conditions and disclaimer too.
+test('dist/ ships the full lit-html licence, as the installed package has it', () => {
+  assert.deepEqual(
+    readFileSync(join(DIST, 'licenses/lit-html.txt')),
+    readFileSync(join(dir('node_modules'), 'lit-html/LICENSE')),
+  );
+});

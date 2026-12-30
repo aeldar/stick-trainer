@@ -17,6 +17,8 @@ export default defineConfig({
     emptyOutDir: true,
     // The polyfill is code we did not write, and current browsers do not need it.
     modulePreload: { polyfill: false },
+    // Vite drops licence comments when it minifies, but lit-html's BSD-3-Clause notice must ship with its code.
+    rolldownOptions: { output: { comments: { legal: true } } },
   },
   // A busy port must fail: scripts/record-demo.ts would otherwise drive whatever already listens there.
   server: { port, strictPort: true },

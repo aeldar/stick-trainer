@@ -38,7 +38,7 @@ const signature = async dir => (await Promise.all(
 
 // Checks src on each request instead of watching it, so a reload can never run ahead of a watcher.
 const rebuilder = (src, dist) => {
-  // Chained, so a request never reads dist while another one is rebuilding it. A failure is retried next time.
+  // Chained, so rebuilds never overlap and a request waits for the one in progress. A failure is retried next time.
   let seen, current = Promise.resolve();
   return () => current = current.then(async () => {
     const now = await signature(src);

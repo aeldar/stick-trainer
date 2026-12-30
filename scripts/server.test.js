@@ -59,7 +59,7 @@ test('requests that arrive together after a change all get the new files', async
   for (const r of results) assert.deepEqual(r, [200, 'changed']);
 });
 
-test('a failed build does not stop the server', async t => {
+test('a missing src does not stop the server', async t => {
   const { src, get } = await start(t);
   await get('/');
   renameSync(src, `${src}-away`);

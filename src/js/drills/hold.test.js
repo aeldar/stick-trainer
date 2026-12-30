@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { hold } from './hold.js';
 import { ZERO } from '../math.js';
 
-// Phases are random; zero makes the moving target start at the centre.
+// Phases are random; zero makes the drift repeatable.
 beforeEach(() => mock.method(Math, 'random', () => 0));
 afterEach(() => mock.restoreAll());
 const cfg = { size: 0.12, duration: 0.001, gain: 1, speed: 1, reach: 0.8, shape: 'circle', mode: 'abs' };

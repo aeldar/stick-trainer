@@ -2,7 +2,7 @@
 import { $ } from './dom.ts';
 import styles from './result.module.css';
 
-export const mountResult = ({ onAgain, onClose }: { onAgain(): void; onClose(): void }) => {
+export const mountResult = ({ onAgain, onClose }: { onAgain: () => void; onClose: () => void }) => {
   const box = $('#result');
   box.classList.add(styles.result);
   $('#rBig').classList.add(styles.big);

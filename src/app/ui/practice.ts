@@ -10,9 +10,9 @@ const setPressed = (box: Element, match: (b: HTMLElement) => boolean) =>
     .forEach((b) => b.setAttribute('aria-pressed', String(match(b))));
 
 interface Handlers {
-  onDrill(id: DrillId): void;
-  onInput(src: InputKind): void;
-  onGo(): void;
+  onDrill: (id: DrillId) => void;
+  onInput: (src: InputKind) => void;
+  onGo: () => void;
 }
 
 export const mountPractice = (

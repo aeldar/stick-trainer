@@ -73,7 +73,7 @@ export const createMouse = (
   canvas.addEventListener('click', () => {
     if (!getCfg().relative) return;
     if (locked()) doc.exitPointerLock();
-    else canvas.requestPointerLock();
+    else void canvas.requestPointerLock();
   });
   // A locked mouse has no other way to ask for anything, so any key gives it back. The keyboard plays no part in the mouse input.
   win.addEventListener('keydown', () => {

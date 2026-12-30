@@ -96,7 +96,7 @@ export const mountAxes = (state: { settings: Settings }, save: () => void) => {
     // The data attributes are written above from axis names.
     if (m) {
       const name = m.dataset.map as AxisName;
-      open.has(name) ? open.delete(name) : open.add(name);
+      if (!open.delete(name)) open.add(name);
       sig = '';
     }
     if (d && latest?.pad) {

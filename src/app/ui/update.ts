@@ -16,8 +16,8 @@ declare global {
 }
 // The handle's type differs between browser and Node, and nothing here looks inside it.
 export interface Timers {
-  setTimeout(fn: () => void, ms: number): unknown;
-  clearTimeout(id: unknown): void;
+  setTimeout(this: void, fn: () => void, ms: number): unknown;
+  clearTimeout(this: void, id: unknown): void;
 }
 
 const BUILD_ID = /^\d{8}\.\d{4}\.[0-9a-f]{7}$/;
@@ -42,10 +42,10 @@ export const LEAN_GAP = 6 * 60 * 60 * 1000;
 // Opening the popover is a deliberate act, so it may check on any connection; the short gap only stops a request per click.
 export const OPEN_GAP = 60 * 1000;
 export const checkGap = (conn: Connection | undefined) =>
-  // `!` only quiets the types: a missing effectiveType is simply not in the list.
+  // A missing effectiveType is simply not in the list.
   conn?.saveData ||
   conn?.type === 'cellular' ||
-  ['slow-2g', '2g', '3g'].includes(conn?.effectiveType!)
+  ['slow-2g', '2g', '3g'].includes(conn?.effectiveType ?? '')
     ? LEAN_GAP
     : CHECK_GAP;
 
@@ -123,7 +123,7 @@ export const mountUpdate = () => {
 
   $('#reload').addEventListener('click', () => location.reload());
   pop.addEventListener('toggle', (e) => {
-    if (e.newState === 'open') check(OPEN_GAP);
+    if (e.newState === 'open') void check(OPEN_GAP);
   });
   whileVisible(document, check, HOUR);
 };

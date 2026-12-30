@@ -2,7 +2,7 @@
 import { $ } from './dom.ts';
 
 // showModal gives a focus trap, Esc to close and focus return for free (https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal).
-export const mountHelp = ({ onOpen }: { onOpen(): void }) => {
+export const mountHelp = ({ onOpen }: { onOpen: () => void }) => {
   const dialog = $<HTMLDialogElement>('#help');
   const open = (target?: Element) => {
     onOpen();

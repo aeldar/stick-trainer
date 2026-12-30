@@ -44,8 +44,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!dir) console.log(id);
   else {
     const file = join(dir, 'index.html');
+    const html = await readFile(file, 'utf8');
     await Promise.all([
-      writeFile(file, stampBadge(await readFile(file, 'utf8'), id)),
+      writeFile(file, stampBadge(html, id)),
       writeFile(join(dir, 'version.txt'), `${id}\n`),
     ]);
   }

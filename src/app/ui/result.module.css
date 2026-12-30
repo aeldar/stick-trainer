@@ -1,0 +1,9 @@
+.result {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, 86%);
+  background: rgb(13 17 23 / .96); border: 1px solid var(--amber); border-radius: 12px; padding: 20px; text-align: center;
+  & h3 { margin: 0; font: 600 14px var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  & .big { font: 700 52px/1.1 var(--display); color: var(--amber); margin: 6px 0 2px; }
+  & p { margin: 4px 0; color: var(--mute); font-size: 14px; }
+  /* .row is the global one; the extra .result in front makes this win over it. */
+  & :global(.row) { justify-content: center; margin-top: 14px; }
+}

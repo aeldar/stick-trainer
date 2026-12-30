@@ -3,10 +3,19 @@
   "version": "1.0.0",
   "description": "Practice precise joystick control in the browser",
   "type": "module",
+  "packageManager": "pnpm@12.9.0",
   "scripts": {
-    "start": "node scripts/server.js",
-    "test": "node --test",
-    "build": "node scripts/build.js"
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vite build && vitest run",
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
 }

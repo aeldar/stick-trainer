@@ -1,0 +1,10 @@
+// tsconfig.json: code for the browser, which must not see Node's types
+{
+  "compilerOptions": {
+    "target": "es2024", "lib": ["es2024", "dom", "dom.iterable"], "module": "esnext", "moduleResolution": "bundler",
+    "types": ["vite/client"], "strict": true, "noEmit": true,
+    "allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "erasableSyntaxOnly": true, "skipLibCheck": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

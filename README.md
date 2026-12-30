@@ -5,8 +5,8 @@ Practise precise joystick control in the browser: <https://sticktrainer.eu>. A m
 Made first for pilots of space sims such as Elite Dangerous who want to practise inertia and flight assist off (FA off), and useful for any joystick user. Unofficial, not affiliated with Frontier Developments.
 
 <p>
-  <img src="img/demo-inertia.gif" width="320" alt="Inertia drill: a cursor is pushed to a ring, drifts, is pushed back and stops inside it.">
-  <img src="img/demo-flip.gif" width="320" alt="Flip and Burn drill: a vehicle turns, burns, flips around and stops inside a ring.">
+  <img src="src/img/demo-inertia.gif" width="320" alt="Inertia drill: a cursor is pushed to a ring, drifts, is pushed back and stops inside it.">
+  <img src="src/img/demo-flip.gif" width="320" alt="Flip and Burn drill: a vehicle turns, burns, flips around and stops inside a ring.">
 </p>
 
 Both clips are scripted demos of the drills (Inertia, then Flip and Burn), not a person flying.
@@ -22,11 +22,11 @@ A Vehicle feel setting (Nimble to Sluggish) sets thrust, turn, reverse thrust an
 
 With two or more sticks connected, each of left/right, forward/back, twist and strafe can come from its own device (a main device is the default). Two sticks of the same model are told apart by a `#2` suffix, and axis maps stay per device.
 
-Three static guides sit next to the trainer, for readers and search engines: flying with flight assist off, flip and burn, and joystick and HOTAS setup. They live in `guides/*/index.html`, need no JavaScript, and are listed in `sitemap.xml`.
+Three static guides sit next to the trainer, for readers and search engines: flying with flight assist off, flip and burn, and joystick and HOTAS setup. They live in `src/guides/*/index.html`, need no JavaScript, and are listed in `sitemap.xml`.
 
 ## Run
 
-No dependencies and no build step. Node serves the files, because browsers do not load ES modules from `file://`.
+No bundler and no dependencies. The site lives in `src/`. `pnpm start` builds it into `dist/`, serves that with Node (browsers do not load ES modules from `file://`) and rebuilds after a change. `pnpm build` only builds.
 
 ```bash
 pnpm start
@@ -40,7 +40,7 @@ Then open <http://localhost:8000> and press Start. Set `PORT` to use another por
 pnpm test
 ```
 
-Uses Node's built-in test runner on the pure logic (drills, input shaping, settings, history).
+Uses Node's built-in test runner on the pure logic (drills, input shaping, settings, history). Tests sit next to the code they test; feature tests are in `test/`.
 
 ## Feedback
 

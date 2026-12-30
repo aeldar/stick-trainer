@@ -1,8 +1,8 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { BAND, CONE, inBand, inCone, orbit, targetAt } from '../js/drills/orbit.js';
-import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
-import { dist, ZERO } from '../js/math.js';
+import { BAND, CONE, inBand, inCone, orbit, targetAt } from '../src/js/drills/orbit.js';
+import { DEFAULT, DRILLS, ORDER } from '../src/js/drills/index.js';
+import { dist, ZERO } from '../src/js/math.js';
 
 // Random phases would make the tests flaky; 0 puts the target on a fixed path.
 beforeEach(() => mock.method(Math, 'random', () => 0));

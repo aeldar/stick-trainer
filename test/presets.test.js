@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESETS, applyPreset, presetFor } from '../js/presets.js';
-import { DEFAULTS } from '../js/settings.js';
-import { SLIDERS } from '../js/ui/settings.js';
+import { PRESETS, applyPreset, presetFor } from '../src/js/presets.js';
+import { DEFAULTS } from '../src/js/settings.js';
+import { SLIDERS } from '../src/js/ui/settings.js';
 
 const KEYS = ['thrust', 'turn', 'reverse', 'lateral'];
 

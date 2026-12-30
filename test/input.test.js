@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createKeyboard } from '../js/input/keyboard.js';
-import { PX, RATE, createMouse, hidesCursor, pointerToStick, relativeStep } from '../js/input/mouse.js';
-import { createInput } from '../js/input/index.js';
-import { startDetect, stepDetect } from '../js/input/gamepad.js';
-import { PAD_AXES, SHIP_AXES } from '../js/axes.js';
+import { createKeyboard } from '../src/js/input/keyboard.js';
+import { PX, RATE, createMouse, hidesCursor, pointerToStick, relativeStep } from '../src/js/input/mouse.js';
+import { createInput } from '../src/js/input/index.js';
+import { startDetect, stepDetect } from '../src/js/input/gamepad.js';
+import { PAD_AXES, SHIP_AXES } from '../src/js/axes.js';
 
 test('keyboard eases toward the pressed direction', () => {
   const k = createKeyboard();

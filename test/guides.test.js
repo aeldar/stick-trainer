@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
-const root = new URL('../', import.meta.url);
+const root = new URL('../src/', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const ORIGIN = 'https://sticktrainer.eu/';
 const GUIDES = ['guides/flight-assist-off/', 'guides/flip-and-burn/', 'guides/joystick-setup/'];
@@ -209,8 +209,4 @@ test('every guide footer offers the feedback email and Discussions', () => {
     assert.match(footer, /href="mailto:feedback@sticktrainer\.eu"/, g);
     assert.match(footer, /href="https:\/\/github\.com\/aeldar\/stick-trainer\/discussions"/, g);
   }
-});
-
-test('the deploy copies the guides directory', () => {
-  assert.match(read('.github/workflows/ci.yml'), /cp -r [^\n]*\bguides\b[^\n]*_site/);
 });

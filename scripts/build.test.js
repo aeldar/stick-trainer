@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { build, isTest } from './build.js';
+import { SRC, build, isTest } from './build.js';
 
 // Each test gets its own folder, so none touches the real src/ or dist/.
 const tmp = () => mkdtempSync(join(tmpdir(), 'st-build-'));
@@ -39,4 +39,19 @@ test('build starts dist fresh, so a removed file does not stay', async () => {
   rmSync(join(src, 'old.js'));
   await build(src, dist);
   assert.deepEqual(files(dist), ['a.js']);
+});
+
+test('the real site builds, with its pages and no test file', async () => {
+  const dist = tmp();
+  await build(SRC, dist);
+  for (const f of ['index.html', 'robots.txt', 'sitemap.xml', 'js/main.js', 'guides/flip-and-burn/index.html']) {
+    assert.ok(existsSync(join(dist, f)), f);
+  }
+  assert.deepEqual(files(dist).filter(isTest), []);
+});
+
+test('the deploy builds, stamps and uploads dist/', () => {
+  const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  assert.match(ci, /scripts\/build\.js\n[\s\S]*lastmod\.js dist\/sitemap\.xml\n[\s\S]*--check dist\/sitemap\.xml\n[\s\S]*build-id\.js dist\n[\s\S]*stamp\.js dist [\s\S]*path: dist\n/);
+  assert.doesNotMatch(ci, /_site/);
 });

@@ -28,16 +28,16 @@ test('stampHtml also stamps a root-absolute stylesheet link', () => {
 });
 
 test('the real guide pages get a stamped stylesheet', async () => {
-  const html = await readFile(new URL('../guides/flip-and-burn/index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../src/guides/flip-and-burn/index.html', import.meta.url), 'utf8');
   assert.match(stampHtml(html, 'abc'), /href="\/css\/style\.css\?v=abc"/);
 });
 
 // Guards the patterns above against drifting from the real files.
 test('the real entry points are matched', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
   assert.match(stampHtml(html, 'abc'), /href="css\/style\.css\?v=abc"/);
   assert.match(stampHtml(html, 'abc'), /src="js\/main\.js\?v=abc"/);
-  const main = await readFile(new URL('../js/main.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/js/main.js', import.meta.url), 'utf8');
   assert.doesNotMatch(stampJs(main, 'abc').replace(/\?v=abc/g, ''), /\?v=/);
   assert.match(stampJs(main, 'abc'), /from '\.\/drills\/index\.js\?v=abc'/);
 });

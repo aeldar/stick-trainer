@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   axisFor, chanDevs, deviceKey, deviceLabel, getPads, keyPads, padLabel, pickPad, readDevs, setChanPad, shape, startDetect, stepDetect, withAxis
-} from '../js/input/gamepad.js';
-import { AXES, SHIP_AXES } from '../js/axes.js';
+} from '../src/js/input/gamepad.js';
+import { AXES, SHIP_AXES } from '../src/js/axes.js';
 
 const S = (o = {}) => ({ dz: 0.02, expo: 0, padId: null, maps: {}, ...o });
 

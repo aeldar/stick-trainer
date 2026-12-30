@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mousePill, padHint } from '../js/ui/status.js';
+import { mousePill, padHint } from '../src/js/ui/status.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -33,12 +33,12 @@ test('padHint is empty unless the relative mouse is in use', () => {
 });
 
 test('key names are marked up as keys wherever the page names them', () => {
-  for (const path of ['js/ui/status.js', 'js/ui/settings.js', 'js/ui/devices.js', 'js/ui/axes.js', 'index.html']) {
+  for (const path of ['js/ui/status.js', 'js/ui/settings.js', 'js/ui/devices.js', 'js/ui/axes.js', 'index.html'].map(p => `src/${p}`)) {
     const text = read(path).replace(/<kbd>[^<]*<\/kbd>/g, '');
     assert.doesNotMatch(text, /\bEsc\b(?! to close)/, `${path} has a bare Esc`);
     assert.doesNotMatch(text, /\b(and|for) [QE]\b|\bQ and E\b/, `${path} has a bare Q or E`);
   }
 });
 test('the stylesheet gives kbd its own look', () => {
-  assert.match(read('css/style.css'), /\nkbd\s*\{/);
+  assert.match(read('src/css/style.css'), /\nkbd\s*\{/);
 });

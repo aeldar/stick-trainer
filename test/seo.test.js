@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
-const root = new URL('../', import.meta.url);
+const root = new URL('../src/', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const html = read('index.html');
 const ORIGIN = 'https://sticktrainer.eu/';

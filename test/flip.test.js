@@ -1,9 +1,9 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { flip } from '../js/drills/flip.js';
-import { DEFAULT, DRILLS, ORDER } from '../js/drills/index.js';
-import { DEFAULTS } from '../js/settings.js';
-import { ZERO } from '../js/math.js';
+import { flip } from '../src/js/drills/flip.js';
+import { DEFAULT, DRILLS, ORDER } from '../src/js/drills/index.js';
+import { DEFAULTS } from '../src/js/settings.js';
+import { ZERO } from '../src/js/math.js';
 
 // Random targets would make the tests flaky; 0 puts the first target at a fixed spot.
 beforeEach(() => mock.method(Math, 'random', () => 0));

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-const root = new URL('../', import.meta.url);
+const root = new URL('../src/', import.meta.url);
 const html = readFileSync(new URL('index.html', root), 'utf8');
 // All JS source concatenated, so a handler may live in any module.
 const js = readdirSync(new URL('js/', root), { recursive: true })

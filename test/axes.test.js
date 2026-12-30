@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AXES, NAMES, PAD_AXES, SHIP_AXES, TWIST_AXES } from '../js/axes.js';
-import { liveDetect, mapRows } from '../js/ui/axes.js';
-import { DRILLS, ORDER } from '../js/drills/index.js';
+import { AXES, NAMES, PAD_AXES, SHIP_AXES, TWIST_AXES } from '../src/js/axes.js';
+import { liveDetect, mapRows } from '../src/js/ui/axes.js';
+import { DRILLS, ORDER } from '../src/js/drills/index.js';
 
 test('the axis names, labels and built-in stick axes', () => {
   assert.deepEqual(Object.entries(AXES).map(([k, a]) => [k, a.label, a.axis, a.like]), [

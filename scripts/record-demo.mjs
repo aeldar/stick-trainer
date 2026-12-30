@@ -1,7 +1,7 @@
-// Makes the demo clips in img/ so they can be redone when the drills change. Not part of the site or the tests.
+// Makes the demo clips in src/img/ so they can be redone when the drills change. Not part of the site or the tests.
 // An autopilot flies a drill through a fake stick in headless Firefox, and the page runs on a virtual clock,
 // so every screenshot is an exact 60 Hz frame whatever the capture speed. Firefox, not Chromium: Chromium cannot start in the sandbox.
-// Needs Firefox and ffmpeg. Start the app with `PORT=8123 node server.js`, then run this script and encode its frames:
+// Needs Firefox and ffmpeg. Start the app with `PORT=8123 node scripts/server.js`, then run this script and encode its frames:
 // then crop to the pad, scale and encode (GIF shown; for MP4 use `-c:v libx264 -crf 26 -pix_fmt yuv420p`):
 //   VF="crop=540:540:39:120,scale=480:480:flags=lanczos"
 //   ffmpeg -framerate 20 -i <frameDir>/f%05d.png -t 12 -vf "$VF,palettegen=max_colors=64:stats_mode=diff" pal.png

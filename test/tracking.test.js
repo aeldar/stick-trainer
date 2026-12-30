@@ -1,10 +1,10 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, summarizeTracking } from '../js/drills/tracking.js';
-import { track } from '../js/drills/track.js';
-import { hold } from '../js/drills/hold.js';
-import { DRILLS, ORDER } from '../js/drills/index.js';
-import { ZERO } from '../js/math.js';
+import { advance, summarizeTracking } from '../src/js/drills/tracking.js';
+import { track } from '../src/js/drills/track.js';
+import { hold } from '../src/js/drills/hold.js';
+import { DRILLS, ORDER } from '../src/js/drills/index.js';
+import { ZERO } from '../src/js/math.js';
 
 // Phases are random; zero makes the moving target start at the centre.
 beforeEach(() => mock.method(Math, 'random', () => 0));

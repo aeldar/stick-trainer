@@ -257,7 +257,8 @@ test('a failed build does not stop the server', async t => {
     let seen, current = Promise.resolve();
     const fresh = () => current = current.then(async () => {
       const now = await signature(src);
-      if (now !== seen) { await build(src, dist); seen = now; }
+      // Forgotten first: a failed build leaves dist broken, even if src then goes back to what was seen.
+      if (now !== seen) { seen = undefined; await build(src, dist); seen = now; }
     }).catch(console.error);
     ```
 

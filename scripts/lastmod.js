@@ -16,6 +16,9 @@ export const fileFor = url => {
   return path === '' || path.endsWith('/') ? `${path}index.html` : path;
 };
 
+// Git knows a page by its source path: the deployed copy has no history.
+export const sourceFor = url => `src/${fileFor(url)}`;
+
 export const locs = xml => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 
 // Pure so it can be tested without git. `dates` maps each URL to its YYYY-MM-DD.
@@ -61,7 +64,7 @@ const stampSitemap = async path => {
   }
   const xml = await readFile(path, 'utf8');
   const dates = Object.fromEntries(
-    await Promise.all(locs(xml).map(async url => [url, await lastCommitDate(fileFor(url))]))
+    await Promise.all(locs(xml).map(async url => [url, await lastCommitDate(sourceFor(url))]))
   );
   await writeFile(path, addLastmod(xml, dates));
 };

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { CHECK_GAP, LEAN_GAP, OPEN_GAP, checkGap, dueToCheck, parseVersion, verdict, whileVisible } from '../js/ui/update.js';
+import { CHECK_GAP, LEAN_GAP, OPEN_GAP, checkGap, dueToCheck, parseVersion, verdict, whileVisible } from '../src/js/ui/update.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const ID = '20261215.0026.93e3b72', NEXT = '20261216.0029.abc1234';
@@ -24,7 +24,7 @@ test('the gap is at least the 10 minutes Pages caches a file', () => {
 });
 
 test('the badge is a button that opens a native popover, and the popover holds the reload button', async () => {
-  const html = await read('index.html');
+  const html = await read('src/index.html');
   assert.match(html, /<button type="button" class="ver" popovertarget="build">/);
   const pop = html.match(/<div id="build" popover[^>]*>([\s\S]*?)<\/div>\s*(?=<|$)/)?.[0] ?? '';
   assert.ok(pop, 'popover element');
@@ -36,13 +36,13 @@ test('the badge is a button that opens a native popover, and the popover holds t
   assert.doesNotMatch(html, /class="ver"[^>]*title=/);
 });
 test('the update indicator is a dot on the badge, not a second clickable thing', async () => {
-  const css = await read('css/style.css');
+  const css = await read('src/css/style.css');
   // The stylesheet nests the rule inside `.ver { … }`.
   assert.match(css, /&\.has-update::after/);
 });
 test('main.js mounts the update check, and the check has no dev special case', async () => {
-  assert.match(await read('js/main.js'), /mountUpdate\(\)/);
-  assert.doesNotMatch(await read('js/ui/update.js'), /['"]dev['"]/);
+  assert.match(await read('src/js/main.js'), /mountUpdate\(\)/);
+  assert.doesNotMatch(await read('src/js/ui/update.js'), /['"]dev['"]/);
 });
 
 // A fake page and fake timers: the real ones cannot be observed from a test, and what matters is that no timer exists while hidden.
@@ -96,7 +96,7 @@ test('when the timer fires while visible it checks and schedules the next one', 
   assert.equal(p.timers.size, 1);
 });
 test('the update check uses no interval timer', async () => {
-  assert.doesNotMatch(await read('js/ui/update.js'), /setInterval/);
+  assert.doesNotMatch(await read('src/js/ui/update.js'), /setInterval/);
 });
 
 test('checkGap: the normal gap when the connection looks fine or tells nothing', () => {
@@ -120,7 +120,7 @@ test('dueToCheck takes the gap, so the same last check can be due on wifi and no
   assert.equal(dueToCheck(last, last + LEAN_GAP, LEAN_GAP), true);
 });
 test('the check reads the connection when it runs, and does nothing while offline', async () => {
-  const src = await read('js/ui/update.js');
+  const src = await read('src/js/ui/update.js');
   // Read at check time: a phone can move from wifi to mobile data while the page stays open.
   assert.match(src, /checkGap\(navigator\.connection\)/);
   assert.match(src, /navigator\.onLine === false/);
@@ -143,25 +143,25 @@ test('opening the popover may check again after a short gap of its own, shorter 
   assert.equal(dueToCheck(1000, 1000 + OPEN_GAP, OPEN_GAP), true);
 });
 test('the popover has an up-to-date line and a Refresh action that looks like a link, both hidden at start', async () => {
-  const html = await read('index.html');
+  const html = await read('src/index.html');
   const pop = html.match(/<div id="build" popover[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '';
   assert.match(pop, /id="build-ok" hidden>Up to date, checked <span id="build-ok-time"><\/span>/);
   assert.match(pop, /<button type="button" id="reload" class="link">Refresh<\/button> the page in the browser/);
   assert.match(pop, /aria-live="polite"/);
-  assert.match(await read('css/style.css'), /\.link\s*\{[^}]*underline dotted/);
+  assert.match(await read('src/css/style.css'), /\.link\s*\{[^}]*underline dotted/);
 });
 test('opening the popover triggers a check, with its own gap and not the background one', async () => {
-  const src = await read('js/ui/update.js');
+  const src = await read('src/js/ui/update.js');
   assert.match(src, /addEventListener\('toggle'/);
   assert.match(src, /check\(OPEN_GAP\)/);
 });
 
 test('the popover is as wide as its longest line, so a message breaks only where it was broken on purpose', async () => {
-  const css = await read('css/style.css');
+  const css = await read('src/css/style.css');
   assert.match(css, /#build\s*\{[^}]*width: max-content/);
   assert.doesNotMatch(css, /#build\s*\{[^}]*max-width: min\(320px/);
   // On a phone it sits against the screen's left margin, not against the badge, so it never touches the right edge.
   assert.match(css, /@media \(width <= 600px\)\s*\{\s*#build\s*\{[^}]*left: 8px/);
   // The update message is two short lines, each its own block, so neither is split mid-sentence on a wide screen.
-  assert.match(await read('index.html'), /id="build-new" hidden><span>New version available \(<code id="build-new-id"><\/code>\)\.<\/span> <span><button/);
+  assert.match(await read('src/index.html'), /id="build-new" hidden><span>New version available \(<code id="build-new-id"><\/code>\)\.<\/span> <span><button/);
 });

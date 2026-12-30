@@ -1,8 +1,8 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { bounce, coast, NO_SPEED_LIMIT, settleMs, settleSpeed, spin } from '../src/js/drills/coast.js';
-import { DEFAULT, DRILLS, ORDER } from '../src/js/drills/index.js';
-import { ZERO } from '../src/js/math.js';
+import { bounce, coast, NO_SPEED_LIMIT, settleMs, settleSpeed, spin } from './coast.js';
+import { DEFAULT, DRILLS, ORDER } from './index.js';
+import { ZERO } from '../math.js';
 
 // Random targets would make the tests flaky; 0 puts the first target at a fixed spot.
 beforeEach(() => mock.method(Math, 'random', () => 0));

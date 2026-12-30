@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { addLastmod, checkSitemap, fileFor, locs, sourceFor } from '../scripts/lastmod.js';
+import { addLastmod, checkSitemap, fileFor, locs, sourceFor } from './lastmod.js';
 
 const ORIGIN = 'https://sticktrainer.eu/';
 const TODAY = '2026-12-15';

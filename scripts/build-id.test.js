@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { badgeText, buildId, stampBadge } from '../scripts/build-id.js';
+import { badgeText, buildId, stampBadge } from './build-id.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const SHA = '93e3b726ef31ed7cb9739b6b38b89757c56803f6';

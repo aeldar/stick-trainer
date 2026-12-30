@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { acquire, twist } from '../src/js/drills/acquire.js';
+import { acquire, twist } from './acquire.js';
 
 const cfg = { rounds: 2, size: 0.12, reach: 0.8, shape: 'circle' };
 const origin = { x: 0, y: 0, z: 0 };

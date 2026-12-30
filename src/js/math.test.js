@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clamp, dist, mean, median, padSize } from '../src/js/math.js';
+import { clamp, dist, mean, median, padSize } from './math.js';
 
 test('clamp limits both ends', () => {
   assert.equal(clamp(5, 0, 1), 1);

@@ -1,7 +1,7 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { inArea, newTarget, posOf, toDisc } from '../src/js/drills/area.js';
-import { ZERO } from '../src/js/math.js';
+import { inArea, newTarget, posOf, toDisc } from './area.js';
+import { ZERO } from '../math.js';
 
 test('toDisc leaves inside points alone and scales outside points to the radius', () => {
   assert.deepEqual(toDisc({ x: 0.1, y: 0 }, 0.5), { x: 0.1, y: 0 });

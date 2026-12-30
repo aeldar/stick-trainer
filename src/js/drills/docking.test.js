@@ -1,8 +1,8 @@
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { docking, limitAt, nearLimit, PAD_LIMIT, WARN, ZONE, ZONE_LIMIT } from '../src/js/drills/docking.js';
-import { DEFAULT, DRILLS, ORDER } from '../src/js/drills/index.js';
-import { ZERO } from '../src/js/math.js';
+import { docking, limitAt, nearLimit, PAD_LIMIT, WARN, ZONE, ZONE_LIMIT } from './docking.js';
+import { DEFAULT, DRILLS, ORDER } from './index.js';
+import { ZERO } from '../math.js';
 
 // Random pads would make the tests flaky; 0 puts the first pad at a fixed spot.
 beforeEach(() => mock.method(Math, 'random', () => 0));

@@ -49,7 +49,7 @@ docs/
 - **Tests of one file:** next to it, with the same name and `.test` before the extension: `mouse.js` and
   `mouse.test.js`. This holds in `src/` and in `scripts/`. A test file covers one source file.
 - **Tests of a feature** that spans several files: in `test/`, named after the feature. Today these are
-  `seo.test.js`, `guides.test.js` and `wiring.test.js`.
+  `seo`, `guides`, `wiring`, `update`, `keys` and `groups`.
 
 ## Alternatives considered
 

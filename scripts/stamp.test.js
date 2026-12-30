@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { stampHtml, stampJs } from '../scripts/stamp.js';
+import { stampHtml, stampJs } from './stamp.js';
 
 test('stampJs stamps every relative import and nothing else', () => {
   const src = "import { a } from './a.js';\nimport { b } from '../b/c.js';\nexport const from = (x, from, y) => x;";

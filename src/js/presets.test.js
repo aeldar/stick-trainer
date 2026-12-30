@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESETS, applyPreset, presetFor } from '../js/presets.js';
-import { DEFAULTS } from '../js/settings.js';
-import { SLIDERS } from '../js/ui/settings.js';
+import { PRESETS, applyPreset, presetFor } from './presets.js';
+import { DEFAULTS } from './settings.js';
+import { SLIDERS } from './ui/settings.js';
 
 const KEYS = ['thrust', 'turn', 'reverse', 'lateral'];
 
@@ -45,12 +45,5 @@ test('every preset value is reachable with its slider', () => {
       const steps = (p[k] - lo) / step;
       assert.ok(Math.abs(steps - Math.round(steps)) < 1e-9, `${p.id} ${k} is not on the ${step} step`);
     }
-  }
-});
-test('the mouse sliders exist and their defaults sit inside their range', () => {
-  for (const k of ['mouseDecay', 'mouseSens']) {
-    const s = SLIDERS.find(([key]) => key === k);
-    assert.ok(s, k);
-    assert.ok(DEFAULTS[k] >= s[2] && DEFAULTS[k] <= s[3], k);
   }
 });

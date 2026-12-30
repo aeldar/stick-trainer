@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS, STORE, load, save } from '../js/settings.js';
-import { presetFor } from '../js/presets.js';
+import { DEFAULTS, STORE, load, save } from './settings.js';
+import { presetFor } from './presets.js';
 
 // In-memory stand-in for localStorage.
 const fakeStorage = (init = {}) => {

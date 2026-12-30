@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { addLastmod, checkSitemap, fileFor, locs } from '../scripts/lastmod.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { addLastmod, checkSitemap, fileFor, locs, sourceFor } from './lastmod.js';
 
 const ORIGIN = 'https://sticktrainer.eu/';
 const TODAY = '2026-12-15';
@@ -52,8 +52,15 @@ test('checkSitemap reports a sitemap with no entries', () => {
 
 // Guards the patterns above against drifting from the real file's layout.
 test('the real sitemap passes the check once every URL has a date', () => {
-  const xml = readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  const xml = readFileSync(new URL('../src/sitemap.xml', import.meta.url), 'utf8');
   const dates = Object.fromEntries(locs(xml).map(url => [url, '2026-01-01']));
   assert.ok(Object.keys(dates).length >= 4);
   assert.deepEqual(checkSitemap(addLastmod(xml, dates), TODAY), []);
+});
+
+test('every sitemap URL has its source under src/, where git finds its date', () => {
+  assert.equal(sourceFor(ORIGIN), 'src/index.html');
+  for (const url of locs(readFileSync(new URL('../src/sitemap.xml', import.meta.url), 'utf8'))) {
+    assert.ok(existsSync(new URL(`../${sourceFor(url)}`, import.meta.url)), url);
+  }
 });

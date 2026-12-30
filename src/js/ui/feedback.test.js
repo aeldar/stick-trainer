@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { issueUrl, mailUrl, mountFeedback } from '../js/ui/feedback.js';
+import { issueUrl, mailUrl, mountFeedback } from './feedback.js';
 
 const info = { version: '20261216.0029.abc1234', agent: 'Firefox/130', pads: [{ id: 'T16000M (Vendor: 044f)', axes: 6 }] };
 const bodyOf = url => decodeURIComponent(new URL(url).searchParams.get('body'));

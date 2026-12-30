@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_RUNS, bestOf, compareBests, recordRun, scoresFor, srcOf } from '../js/history.js';
+import { MAX_RUNS, bestOf, compareBests, recordRun, scoresFor, srcOf } from './history.js';
 
 test('an entry without src counts as stick', () => {
   assert.equal(srcOf({ score: 1 }), 'stick');

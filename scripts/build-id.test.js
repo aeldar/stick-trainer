@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { badgeText, buildId, stampBadge } from '../scripts/build-id.js';
+import { badgeText, buildId, stampBadge } from './build-id.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const SHA = '93e3b726ef31ed7cb9739b6b38b89757c56803f6';
@@ -35,15 +35,15 @@ test('stampBadge writes the badge text and the full id into the popover, and not
   );
 });
 test('the real page has exactly one of each marker for the stamp to find, showing dev, outside the h1', async () => {
-  const html = await read('index.html');
+  const html = await read('src/index.html');
   assert.equal(html.match(/<button type="button" class="ver" popovertarget="build">dev<\/button>/g)?.length, 1);
   assert.equal(html.match(/data-build="dev"/g)?.length, 1);
   assert.equal(html.match(/<code id="build-id">dev<\/code>/g)?.length, 1);
   // The badge stays out of the heading, so the page title and its accessible name stay "Stick Trainer".
   assert.doesNotMatch(html.match(/<h1>[\s\S]*?<\/h1>/)[0], /ver/);
-  assert.match(await read('css/style.css'), /\.ver\s*\{/);
+  assert.match(await read('src/css/style.css'), /\.ver\s*\{/);
 });
 test('the deploy writes the build id into the deployed page and into version.txt', async () => {
-  assert.match(await read('.github/workflows/ci.yml'), /node scripts\/build-id\.js _site/);
+  assert.match(await read('.github/workflows/ci.yml'), /node scripts\/build-id\.js dist/);
   assert.match(await read('scripts/build-id.js'), /version\.txt/);
 });

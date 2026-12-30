@@ -1,4 +1,6 @@
 // The "Live axes" card: one row per axis the selected drill reads, with its bar, and a Map panel (device, axis, Flip, Detect) per row.
+import { html, nothing, render } from 'lit-html';
+import { live } from 'lit-html/directives/live.js';
 import { AXES } from '../axes.ts';
 import { DRILLS } from '../drills/index.ts';
 import {
@@ -10,15 +12,11 @@ import {
   withAxis,
 } from '../input/gamepad.ts';
 import { clamp } from '../math.ts';
+import { barStyle } from './bar.ts';
 import { $ } from './dom.ts';
-import { setBar } from './status.ts';
 import type { Detect } from '../input/gamepad.ts';
-import type { AxisName, AxisPair, DrillId, InputFrame, Settings } from '../types.ts';
+import type { AxisMap, AxisName, AxisPair, DrillId, InputFrame, Settings } from '../types.ts';
 import styles from './axis.module.css';
-
-const KEYBOARD_NOTE =
-  '<p class="note">Keyboard demo: arrows for left/right (strafe) and up/down (thrust), <kbd>Q</kbd> and <kbd>E</kbd> for twist or yaw.</p>';
-const esc = (s: string) => s.replace(/</g, '&lt;');
 
 // Mapping only means something for a real stick; the mouse and the keyboard demo have nothing to map.
 export const mapRows = (axes: readonly AxisPair[], p: Pick<InputFrame, 'src'>) =>
@@ -30,107 +28,144 @@ export const liveDetect = <D extends Pick<Detect, 'ch'>>(
   rows: readonly AxisName[],
 ) => (detect && rows.includes(detect.ch) ? detect : null);
 
+export interface AxisHandlers {
+  map: (name: AxisName) => void;
+  detect: (name: AxisName) => void;
+  device: (name: AxisName, key: string) => void;
+  axis: (name: AxisName, index: number) => void;
+  flip: (name: AxisName, inv: boolean) => void;
+}
+
+interface AxesModel {
+  p: InputFrame;
+  axes: readonly AxisPair[];
+  open: ReadonlySet<AxisName>;
+  detecting: AxisName | null;
+  settings: Pick<Settings, 'maps'>;
+  on: AxisHandlers;
+}
+
+const KEYBOARD_NOTE = html`<p class="note">
+  Keyboard demo: arrows for left/right (strafe) and up/down (thrust), <kbd>Q</kbd> and <kbd>E</kbd>
+  for twist or yaw.
+</p>`;
+
+// live() on the lists and the checkbox because the visitor changes them too: they must follow the settings.
+// https://lit.dev/docs/templates/directives/#live
+const panelView = ({ p, detecting, settings, on }: AxesModel, name: AxisName) => {
+  // A panel is only drawn for a row of a connected stick, so the row has a device.
+  const key = p.by[name]!,
+    count = p.devs.find((d) => d.key === key)!.pad.axes.length,
+    { axis, inv } = axisFor(settings, key, name),
+    // A saved axis this stick lacks shows as the first one. Selecting none would make live() rewrite the list every frame.
+    chosen = axis < count ? axis : 0,
+    label = AXES[name].label;
+  // Each row names the device it really uses; a saved choice that is not connected shows the main device and is kept for when it returns.
+  const devices = () =>
+    html`<select
+      class=${styles.dev}
+      aria-label="${label} device"
+      @change=${(e: Event) => on.device(name, (e.target as HTMLSelectElement).value)}
+    >
+      ${p.devs.map(
+        (d) =>
+          html`<option value=${d.key} .selected=${live(d.key === key)}>
+            ${deviceLabel(d, 30)}
+          </option>`,
+      )}
+    </select>`;
+  return html`<div class=${styles.map}>
+    ${p.devs.length > 1 ? devices() : nothing}
+    <select
+      aria-label="${label} axis"
+      @change=${(e: Event) => on.axis(name, +(e.target as HTMLSelectElement).value)}
+    >
+      ${Array.from(
+        { length: count },
+        (_, k) => html`<option value=${k} .selected=${live(k === chosen)}>Axis ${k}</option>`,
+      )}
+    </select>
+    <label class="row" style="gap:4px"
+      ><input
+        type="checkbox"
+        .checked=${live(inv)}
+        @change=${(e: Event) => on.flip(name, (e.target as HTMLInputElement).checked)}
+      />Flip</label
+    >
+    <button class="btn small" type="button" @click=${() => on.detect(name)}>
+      ${detecting === name ? 'Move axis...' : 'Detect'}
+    </button>
+  </div>`;
+};
+
+// The whole card from plain data, so tests can read it without a DOM.
+export const axesView = (m: AxesModel) => {
+  const { p, axes, open, on } = m,
+    mappable = mapRows(axes, p);
+  return [
+    axes.map(([slot, name]) => {
+      const can = mappable.includes(name),
+        shown = can && open.has(name);
+      const button = () =>
+        html`<button
+          class="btn small"
+          type="button"
+          aria-expanded=${shown}
+          @click=${() => on.map(name)}
+        >
+          Map
+        </button>`;
+      return html`<div class="${styles.axis} ${styles.live}">
+          <span>${AXES[name].label}</span>
+          <div class=${styles.bar}>
+            <i id="lv-${slot}" style=${barStyle(clamp(p[slot], -1, 1))}></i>
+          </div>
+          <output id="lo-${slot}">${p[slot].toFixed(2)}</output>
+          ${can ? button() : nothing}
+        </div>
+        ${shown ? panelView(m, name) : nothing}`;
+    }),
+    p.src === 'key' ? KEYBOARD_NOTE : nothing,
+  ];
+};
+
 export const mountAxes = (state: { settings: Settings }, save: () => void) => {
   const box = $('#live');
-  // Names whose Map panel is open. Kept here so a redraw does not close them.
+  // Names whose Map panel is open.
   const open = new Set<AxisName>();
   let detect: Detect | null = null,
-    sig = '',
     latest: InputFrame | null = null;
 
-  const panel = (p: InputFrame, name: AxisName) => {
-    // A panel is only drawn for a row of a connected stick, so the row has a device.
-    const key = p.by[name]!,
-      dev = p.devs.find((d) => d.key === key)!,
-      e = axisFor(state.settings, key, name),
-      label = AXES[name].label;
-    const axes = Array.from(
-      { length: dev.pad.axes.length },
-      (_, k) => `<option value="${k}"${k === e.axis ? ' selected' : ''}>Axis ${k}</option>`,
-    ).join('');
-    // Each row names the device it really uses; a saved choice that is not connected shows the main device and is kept for when it returns.
-    const devs = p.devs
-      .map(
-        (d) =>
-          `<option value="${encodeURIComponent(d.key)}"${d.key === key ? ' selected' : ''}>${esc(deviceLabel(d, 30))}</option>`,
-      )
-      .join('');
-    return `<div class="${styles.map}">${p.devs.length > 1 ? `<select class="${styles.dev}" data-dev="${name}" aria-label="${label} device">${devs}</select>` : ''}<select data-ch="${name}" aria-label="${label} axis">${axes}</select>
-     <label class="row" style="gap:4px"><input type="checkbox" data-inv="${name}"${e.inv ? ' checked' : ''}>Flip</label>
-     <button class="btn small" type="button" data-detect="${name}">${detect?.ch === name ? 'Move axis...' : 'Detect'}</button></div>`;
-  };
-
-  // Rebuilding the card every frame would close open dropdowns, so it is rebuilt only when this signature changes.
-  const sync = (p: InputFrame, axes: readonly AxisPair[], mappable: readonly AxisName[]) => {
-    const next = [
-      axes.map(([, n]) => n).join(','),
-      p.src,
-      p.devs.map((d) => `${d.key}:${d.pad.axes.length}`).join('|'),
-      p.key,
-      mappable.map((n) => p.by[n]).join(','),
-      mappable
-        .filter((n) => open.has(n))
-        .sort()
-        .join(','),
-      detect?.ch ?? '',
-    ].join('#');
-    if (next === sig) return;
-    sig = next;
-    box.innerHTML =
-      axes
-        .map(([slot, name]) => {
-          const can = mappable.includes(name),
-            shown = can && open.has(name);
-          return `<div class="${styles.axis} ${styles.live}"><span>${AXES[name].label}</span><div class="${styles.bar}"><i id="lv-${slot}"></i></div><output id="lo-${slot}">0.00</output>${
-            can
-              ? `<button class="btn small" type="button" data-map="${name}" aria-expanded="${shown}">Map</button>`
-              : ''
-          }</div>${shown ? panel(p, name) : ''}`;
-        })
-        .join('') + (p.src === 'key' ? KEYBOARD_NOTE : '');
-  };
-
-  box.addEventListener('click', (e) => {
-    const m = (e.target as Element).closest<HTMLElement>('[data-map]'),
-      d = (e.target as Element).closest<HTMLElement>('[data-detect]');
-    // The data attributes are written above from axis names.
-    if (m) {
-      const name = m.dataset.map as AxisName;
-      if (!open.delete(name)) open.add(name);
-      sig = '';
-    }
-    if (d && latest?.pad) {
-      const name = d.dataset.detect as AxisName,
-        key = latest.by[name]!;
-      detect = { ...startDetect(latest.devs.find((v) => v.key === key)!.pad, name), key };
-      sig = '';
-    }
-  });
-  box.addEventListener('change', (e) => {
+  // Axis and Flip belong to the device that supplies this row's axis.
+  const remap = (name: AxisName, change: Partial<AxisMap>) => {
     if (!latest?.pad) return;
-    // Either a select or the Flip checkbox; only the checkbox has a meaningful `checked`.
-    const t = e.target as HTMLInputElement,
-      { dev, ch, inv } = t.dataset,
+    const key = latest.by[name]!,
       s = state.settings;
-    // A row set to the main device stores nothing, so it keeps following the main device.
-    if (dev) {
-      const key = decodeURIComponent(t.value);
-      s.chanPad = setChanPad(s.chanPad, dev as AxisName, key === latest.key ? '' : key);
-      detect = null;
-    } else if (ch || inv) {
-      // Axis and Flip belong to the device that supplies this row's axis.
-      const name = (ch ?? inv) as AxisName,
-        key = latest.by[name]!,
-        cur = axisFor(s, key, name);
-      s.maps = withAxis(
-        s.maps,
-        key,
-        name,
-        ch ? { ...cur, axis: +t.value } : { ...cur, inv: t.checked },
-      );
-    }
+    s.maps = withAxis(s.maps, key, name, { ...axisFor(s, key, name), ...change });
     save();
-  });
+  };
+
+  // `latest` is the frame the rows were last drawn from, so a row's name always finds its device in it.
+  const on: AxisHandlers = {
+    map: (name) => {
+      if (!open.delete(name)) open.add(name);
+    },
+    detect: (name) => {
+      if (!latest?.pad) return;
+      const key = latest.by[name]!;
+      detect = { ...startDetect(latest.devs.find((v) => v.key === key)!.pad, name), key };
+    },
+    device: (name, key) => {
+      if (!latest?.pad) return;
+      const s = state.settings;
+      // A row set to the main device stores nothing, so it keeps following the main device.
+      s.chanPad = setChanPad(s.chanPad, name, key === latest.key ? '' : key);
+      detect = null;
+      save();
+    },
+    axis: (name, index) => remap(name, { axis: index }),
+    flip: (name, inv) => remap(name, { inv }),
+  };
 
   // Detect ends on a big enough move (the axis is saved) or after 8 seconds. It watches the row's own device.
   const runDetect = (p: InputFrame, dt: number) => {
@@ -144,21 +179,17 @@ export const mountAxes = (state: { settings: Settings }, save: () => void) => {
       save();
     }
     detect = r.detect;
-    if (!detect) sig = '';
   };
 
   return {
+    // Runs every frame: lit-html touches only what changed, so an open dropdown stays open.
     update(p: InputFrame, dt: number, drillId: DrillId) {
       latest = p;
-      const axes = DRILLS[drillId].axes,
-        mappable = mapRows(axes, p);
-      detect = liveDetect(detect, mappable);
-      sync(p, axes, mappable);
+      const axes = DRILLS[drillId].axes;
+      detect = liveDetect(detect, mapRows(axes, p));
       if (detect) runDetect(p, dt);
-      for (const [slot] of axes) {
-        setBar($(`#lv-${slot}`, box), clamp(p[slot], -1, 1));
-        $(`#lo-${slot}`, box).textContent = p[slot].toFixed(2);
-      }
+      const detecting = detect?.ch ?? null;
+      render(axesView({ p, axes, open, detecting, settings: state.settings, on }), box);
     },
   };
 };

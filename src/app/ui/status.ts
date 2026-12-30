@@ -4,12 +4,6 @@ import { DRILLS } from '../drills/index.ts';
 import { $ } from './dom.ts';
 import type { DrillState, InputFrame, Settings } from '../types.ts';
 
-// Bars (live and raw) grow from the centre line toward the sign of the value.
-export const setBar = (el: HTMLElement, v: number) => {
-  el.style.left = `${v < 0 ? 50 + v * 50 : 50}%`;
-  el.style.width = `${Math.abs(v) * 50}%`;
-};
-
 const stripText = (run: DrillState | null): [string, string] => {
   if (!run || run.done) return ['Free move', ''];
   const d = DRILLS[run.id],

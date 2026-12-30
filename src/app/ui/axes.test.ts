@@ -1,8 +1,9 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { PAD_AXES, SHIP_AXES, TWIST_AXES } from '../axes.ts';
-import { liveDetect, mapRows } from './axes.ts';
-import type { AxisPair } from '../types.ts';
+import { axesView, liveDetect, mapRows } from './axes.ts';
+import { templateText } from '../../../test/template-text.ts';
+import type { AxisName, AxisPair, InputFrame, Settings } from '../types.ts';
 
 const rows = (a: readonly AxisPair[]) => a.map(([, n]) => n);
 test('mapRows: only a real stick gets Map buttons, for every name the drill shows', () => {
@@ -18,4 +19,51 @@ test('liveDetect keeps Detect only while its row is still shown', () => {
   assert.equal(liveDetect({ ch: 'yaw' }, rows(PAD_AXES)), null);
   assert.equal(liveDetect(d, []), null);
   assert.equal(liveDetect(null, rows(PAD_AXES)), null);
+});
+
+const on = { map() {}, detect() {}, device() {}, axis() {}, flip() {} };
+const pad = { id: 'A', axes: [0, 0] };
+const frame = (src: 'pad' | 'key'): InputFrame => ({
+  src,
+  x: 0.25,
+  y: 0,
+  z: 0,
+  raw: [0, 0],
+  rawBy: { A: [0, 0] },
+  by: { leftRight: 'A', upDown: 'A' },
+  pad: src === 'pad' ? pad : null,
+  key: src === 'pad' ? 'A' : null,
+  devs: src === 'pad' ? [{ key: 'A', pad }] : [],
+  pads: [],
+});
+const view = (src: 'pad' | 'key', open: AxisName[], maps: Settings['maps'] = {}) =>
+  templateText(
+    axesView({
+      p: frame(src),
+      axes: PAD_AXES,
+      open: new Set(open),
+      detecting: null,
+      settings: { maps },
+      on,
+    }),
+  );
+
+// Also the case of a stick unplugged while its panel is open: the name stays in `open`.
+test('without a stick there is no Map button or panel, only the keyboard note', () => {
+  const t = view('key', ['leftRight']);
+  assert.doesNotMatch(t, /aria-expanded|Detect/);
+  assert.match(t, /Keyboard demo/);
+});
+test('an open row shows its panel; one device means no device list', () => {
+  const t = view('pad', ['leftRight']);
+  assert.equal(t.match(/Detect/g)?.length, 1);
+  assert.doesNotMatch(t, /device"/);
+});
+test('each row shows its value', () => {
+  assert.match(view('pad', []), />\s*0\.25\s*</);
+});
+// Marking no option would leave the browser and live() disagreeing on every frame.
+test('a saved axis the stick does not have shows the first one', () => {
+  const t = view('pad', ['leftRight'], { A: { leftRight: { axis: 5, inv: false } } });
+  assert.match(t, /value="?0"? \.selected="?true/);
 });

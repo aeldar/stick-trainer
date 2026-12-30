@@ -22,6 +22,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Vite and Vitest drop types without checking them, so a type error would otherwise reach the live site.
       - run: pnpm check
+      # Only reports for now: the existing findings are not fixed yet.
+      - run: pnpm lint
+        continue-on-error: true
       - run: pnpm test
 
   # Upload and deploy are separate jobs on purpose. In one job, deploy-pages looked up the

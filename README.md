@@ -39,10 +39,11 @@ Then open <http://localhost:8000> and press Start. Set `PORT` to use another por
 
 ```bash
 pnpm check
+pnpm lint
 pnpm test
 ```
 
-`pnpm check` checks the types. `pnpm test` builds the site, then runs Vitest on the pure logic (drills, input shaping, settings, history) and on the pages. Tests sit next to the code they test; feature tests are in `test/`.
+`pnpm check` checks the types. `pnpm lint` checks layout and likely mistakes, and `pnpm format` fixes layout. `pnpm test` builds the site, then runs Vitest on the pure logic (drills, input shaping, settings, history) and on the pages. Tests sit next to the code they test; feature tests are in `test/`.
 
 ## Feedback
 

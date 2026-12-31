@@ -10,6 +10,9 @@ Thumbs.db
 # personal Claude Code settings, not for sharing
 .claude/settings.local.json
 
+# Claude's preview server config, local only
+.claude/launch.json
+
 # build output
 dist/
 

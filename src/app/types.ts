@@ -6,6 +6,7 @@ export type Direction = 1 | -1;
 export type Slot = 'x' | 'y' | 'z';
 export type AxisName = 'leftRight' | 'upDown' | 'forwardBack' | 'twist' | 'yaw' | 'strafe';
 export type AxisPair = readonly [Slot, AxisName];
+// Never rename an id: saved history is keyed by it. Change the drill's label instead.
 export type DrillId =
   | 'acquire'
   | 'track'

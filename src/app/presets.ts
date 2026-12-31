@@ -2,7 +2,7 @@ import type { Settings } from './types.ts';
 
 type Handling = Pick<Settings, 'thrust' | 'turn' | 'reverse' | 'lateral'>;
 
-// Vehicle feel presets: four handling settings changed together. Approximate "feel", not the numbers of any game.
+// Vehicle feel presets: four handling settings changed together. Approximate "feel": never claim these are a game's numbers.
 // Nothing here is saved: the shown preset is worked out from the saved values, so old saves keep working.
 export const PRESETS: readonly (Handling & { id: string; label: string })[] = [
   {

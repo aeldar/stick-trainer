@@ -15,3 +15,6 @@ dist/
 
 # installed packages
 node_modules/
+
+# working notes from the superpowers skills, local only
+docs/superpowers/

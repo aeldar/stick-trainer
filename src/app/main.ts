@@ -97,7 +97,8 @@ const finishRun = (s: DrillState) => {
 $('#reset').addEventListener('click', () => {
   if (!confirm('Delete all saved runs from this browser?')) return;
   state.history = {};
-  persist();
+  // not `persist`: another tab may have saved runs that this one never saw
+  save(state, ['history']);
   renderProgress(progressBox, state.history, colors);
 });
 

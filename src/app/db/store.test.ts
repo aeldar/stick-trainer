@@ -550,3 +550,48 @@ test('types: a version without defaults does not compile', () => {
   };
   assert.equal(typeof rejected, 'function');
 });
+
+// Two tabs share the storage: saving must not put back what this one merely holds.
+test('a key that this tab did not change is left to whoever changed it since', () => {
+  for (const init of [current, old]) {
+    const s = fakeStorage(init);
+    const { data, save } = open(s, V1);
+    s.m.set('runs', '[1,2,3]');
+    save({ ...data, app: { size: 9 } });
+    assert.deepEqual(s.all(), { app: '{"size":9}', runs: '[1,2,3]', ver: '1' });
+  }
+});
+test('a change made in place is noticed, and only the first time', () => {
+  const s = fakeStorage(current);
+  const { data, save } = open(s, V1);
+  data.runs.push(3);
+  save(data);
+  assert.equal(s.m.get('runs'), '[1,2,3]');
+  s.m.set('runs', '[4]');
+  save(data);
+  assert.equal(s.m.get('runs'), '[4]');
+});
+test('a key that is no longer stored is written again, even if unchanged', () => {
+  const s = fakeStorage(current);
+  const { data, save } = open(s, V1);
+  s.m.clear();
+  save(data);
+  assert.deepEqual(s.all(), current);
+});
+test('a change whose write failed is written by the next save', () => {
+  let full = true;
+  const s = fakeStorage(current, { set: (k) => full && k === 'ver' });
+  const { data, save } = open(s, V1);
+  const changed = { ...data, runs: [3] };
+  save(changed);
+  full = false;
+  save(changed);
+  assert.equal(s.m.get('runs'), '[3]');
+});
+test('a key named to save is written even if this tab did not change it', () => {
+  const s = fakeStorage(current);
+  const { data, save } = open(s, V1);
+  s.m.set('runs', '[1,2,3]');
+  save(data, ['runs']);
+  assert.equal(s.m.get('runs'), '[1,2]');
+});

@@ -163,6 +163,12 @@ const readTexts = (storage: StorageLike, keys: readonly string[]): Texts | undef
 
 const isEmpty = (texts: Texts): boolean => [...texts.values()].every((text) => text === null);
 
+// A key's value as it is stored; null removes the key. Throws on what JSON cannot hold.
+const textOf = (data: object, key: string): string | null => {
+  const value: unknown = Reflect.get(data, key);
+  return value === undefined ? null : JSON.stringify(value);
+};
+
 // For storage calls, which throw when blocked or full.
 const put = (storage: StorageLike, key: string, text: string | null): boolean => {
   try {
@@ -242,7 +248,11 @@ export const openStore = <T extends object>(
     // A newer build has saved data, so the app should ask for a refresh. Can be called during `openStore`.
     readonly onOutdated?: () => void;
   },
-): { readonly data: T; readonly save: (data: T) => void } => {
+): {
+  readonly data: T;
+  // `always` names keys to write even if this tab did not change them.
+  readonly save: (data: T, always?: readonly (keyof T)[]) => void;
+} => {
   const { versionKey, versions, onFailure, onOutdated } = options;
   const fresh = versions.parse({});
   if (!storage) return { data: fresh, save: () => {} };
@@ -265,8 +275,14 @@ export const openStore = <T extends object>(
     return true;
   };
 
-  // Writes the latest version over `held`. Never throws; false means storage was not changed as asked.
-  const write = (held: Texts, data: T, removed: readonly string[]): boolean => {
+  // Writes `written` keys of the latest version over `held`. Never throws; false means storage was not
+  // changed as asked.
+  const write = (
+    held: Texts,
+    data: T,
+    written: readonly string[],
+    removed: readonly string[] = [],
+  ): boolean => {
     const change = (key: string, text: string | null): Write => ({
       key,
       old: held.get(key) ?? null,
@@ -274,15 +290,13 @@ export const openStore = <T extends object>(
     });
     const isNew = (key: string) => held.get(key) === null;
     // New keys go first: a tab closed midway then has not yet rewritten where their data came from.
-    const keys = [...latestKeys.filter(isNew), ...latestKeys.filter((key) => !isNew(key))];
+    const keys = [...written.filter(isNew), ...written.filter((key) => !isNew(key))];
     try {
       if (!isFields(data)) return false;
       // Everything is encoded before anything is written. Keys are removed only after the version is written,
       // or a tab closed in between leaves old-version data whose moved parts `repair` would drop.
       return commit(storage, [
-        ...keys.map((key) =>
-          change(key, data[key] === undefined ? null : JSON.stringify(data[key])),
-        ),
+        ...keys.map((key) => change(key, textOf(data, key))),
         change(versionKey, String(versions.latest)),
         ...removed.map((key) => change(key, null)),
       ]);
@@ -291,18 +305,36 @@ export const openStore = <T extends object>(
     }
   };
 
+  const encode = (data: T) => new Map(latestKeys.map((key) => [key, textOf(data, key)]));
+
   // `writable` is false when storage has to stay as it is; saving then only watches for a newer build.
-  const opened = (data: T, writable: boolean) => ({
-    data,
-    save: (changed: T): void => {
-      const held = readTexts(storage, allKeys);
-      if (!held) return;
-      const version = versionOf(held.get(versionKey));
-      // Another tab may run a newer or an older app and have written since we opened.
-      if (isNewer(version) || !writable) return;
-      if (isEmpty(held) || version === versions.latest) write(held, changed, []);
-    },
-  });
+  const opened = (data: T, writable: boolean) => {
+    // What this tab last read or wrote. As text, because the app changes its data in place.
+    let known = writable ? encode(data) : new Map<string, string | null>();
+    return {
+      data,
+      save: (changed: T, always: readonly (keyof T)[] = []): void => {
+        const held = readTexts(storage, allKeys);
+        if (!held) return;
+        const version = versionOf(held.get(versionKey));
+        // Another tab may run a newer or an older app and have written since we opened.
+        if (isNewer(version) || !writable) return;
+        if (!isEmpty(held) && version !== versions.latest) return;
+        try {
+          const next = encode(changed);
+          // Another tab may hold newer values of the keys this one did not change, so they are left alone.
+          const named: readonly PropertyKey[] = always;
+          const written = latestKeys.filter(
+            (key) =>
+              named.includes(key) || held.get(key) === null || next.get(key) !== known.get(key),
+          );
+          if (write(held, changed, written)) known = next;
+        } catch {
+          // a value that JSON cannot hold must not crash the app
+        }
+      },
+    };
+  };
 
   const texts = readTexts(storage, allKeys);
   if (!texts) {
@@ -333,6 +365,7 @@ export const openStore = <T extends object>(
     return decide(failure, onFailure);
   });
   const removed = versions.keys.filter((key) => !latestKeys.includes(key));
-  const writable = action === 'none' || (action === 'write' && write(texts, data, removed));
+  const writable =
+    action === 'none' || (action === 'write' && write(texts, data, latestKeys, removed));
   return opened(data, writable);
 };

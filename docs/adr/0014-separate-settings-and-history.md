@@ -1,6 +1,6 @@
 # 14. Separate settings and history
 
-Status: accepted, 2027-01-01. Not built yet.
+Status: accepted, 2027-01-01
 
 ## Context
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { STORE, openSaved } from './db/index.ts';
+import { openSaved } from './db/index.ts';
 import type { StorageLike } from './db/store.ts';
 import { DEFAULTS } from './settings.ts';
 import { presetFor } from './presets.ts';
@@ -9,6 +9,8 @@ import { presetFor } from './presets.ts';
 beforeEach(() => void vi.spyOn(console, 'warn').mockImplementation(() => {}));
 afterEach(() => vi.restoreAllMocks());
 
+// What released builds wrote before the data had two keys.
+const STORE = 'sticktrainer.v1';
 // In-memory stand-in for localStorage.
 const fakeStorage = (init: Record<string, string> = {}) => {
   const m = new Map(Object.entries(init));
@@ -88,12 +90,13 @@ test('load does not share the chanPad object with DEFAULTS or between loads', ()
   assert.deepEqual(DEFAULTS.chanPad, {});
   assert.deepEqual(load().settings.chanPad, {});
 });
-test('save writes JSON under the store key', () => {
+test('save writes JSON under one key each', () => {
   const s = fakeStorage();
   const { data, save } = openSaved(s);
   const db = { ...data, settings: { ...data.settings, dz: 0.03 } };
   save(db);
-  assert.deepEqual(JSON.parse(s.m.get(STORE)!), db);
+  assert.deepEqual(JSON.parse(s.m.get('sticktrainer.settings')!), db.settings);
+  assert.deepEqual(JSON.parse(s.m.get('sticktrainer.history')!), db.history);
 });
 test('save survives a throwing or missing storage', () => {
   const full: StorageLike = {

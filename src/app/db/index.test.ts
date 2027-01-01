@@ -4,7 +4,12 @@ import { recordRun } from '../history.ts';
 import { DEFAULTS } from '../settings.ts';
 import { chanPadFor, remapped } from '../ui/axes.ts';
 import { settingsHandlers } from '../ui/settings.ts';
-import { STORE, VERSION_KEY, openSaved } from './index.ts';
+import { VERSION_KEY, openSaved } from './index.ts';
+
+// Spelt out: these names are what browsers hold.
+const STORE = 'sticktrainer.v1';
+const SETTINGS = 'sticktrainer.settings';
+const HISTORY = 'sticktrainer.history';
 
 beforeEach(() => void vi.spyOn(console, 'warn').mockImplementation(() => {}));
 afterEach(() => vi.restoreAllMocks());
@@ -20,6 +25,11 @@ const fakeStorage = (init: Record<string, string> = {}) => {
   };
 };
 const run = { t: 1, score: 900, aux: 'Overshoots 1' };
+// Both data keys, in the shape the app gets them.
+const stored = (storage: ReturnType<typeof fakeStorage>) => ({
+  settings: JSON.parse(storage.held()[SETTINGS]),
+  history: JSON.parse(storage.held()[HISTORY]),
+});
 
 test('a fresh visitor gets nothing written until they save', () => {
   const storage = fakeStorage();
@@ -29,13 +39,14 @@ test('a fresh visitor gets nothing written until they save', () => {
 test('unversioned data is upgraded and numbered on open', () => {
   const storage = fakeStorage({ [STORE]: JSON.stringify({ settings: { dz: 0.1 } }) });
   const { data } = openSaved(storage);
-  assert.equal(storage.held()[VERSION_KEY], '1');
-  assert.deepEqual(JSON.parse(storage.held()[STORE]), data);
+  assert.equal(storage.held()[VERSION_KEY], '2');
+  assert.deepEqual(Object.keys(storage.held()).toSorted(), [HISTORY, VERSION_KEY, SETTINGS]);
+  assert.deepEqual(stored(storage), data);
 });
 test('unreadable data is reset to defaults', () => {
   const storage = fakeStorage({ [STORE]: '{nope' });
   openSaved(storage);
-  assert.deepEqual(JSON.parse(storage.held()[STORE]), { settings: DEFAULTS, history: {} });
+  assert.deepEqual(stored(storage), { settings: DEFAULTS, history: {} });
 });
 test('one bad setting and one bad run are repaired, and only they are lost', () => {
   const storage = fakeStorage({
@@ -45,8 +56,37 @@ test('one bad setting and one bad run are repaired, and only they are lost', () 
     }),
   });
   openSaved(storage);
-  assert.deepEqual(JSON.parse(storage.held()[STORE]), {
+  assert.deepEqual(stored(storage), {
     settings: { ...DEFAULTS, rounds: 20 },
+    history: { coast: [run] },
+  });
+});
+test('a damaged key does not cost the other one', () => {
+  const settings = { ...DEFAULTS, dz: 0.1 };
+  const history = { coast: [run] };
+  const open = (held: Record<string, string>) =>
+    openSaved(fakeStorage({ ...held, [VERSION_KEY]: '2' })).data;
+  assert.deepEqual(open({ [SETTINGS]: JSON.stringify(settings), [HISTORY]: '{nope' }), {
+    settings,
+    history: {},
+  });
+  assert.deepEqual(open({ [SETTINGS]: '{nope', [HISTORY]: JSON.stringify(history) }), {
+    settings: DEFAULTS,
+    history,
+  });
+});
+// A tab on a build from before version numbers can still write the old key after the split.
+test('a leftover old data key is removed without touching the new ones', () => {
+  const storage = fakeStorage({
+    [STORE]: JSON.stringify({ settings: { dz: 0.05 } }),
+    [SETTINGS]: JSON.stringify({ ...DEFAULTS, dz: 0.1 }),
+    [HISTORY]: JSON.stringify({ coast: [run] }),
+    [VERSION_KEY]: '2',
+  });
+  openSaved(storage);
+  assert.deepEqual(Object.keys(storage.held()).toSorted(), [HISTORY, VERSION_KEY, SETTINGS]);
+  assert.deepEqual(stored(storage), {
+    settings: { ...DEFAULTS, dz: 0.1 },
     history: { coast: [run] },
   });
 });
@@ -68,7 +108,7 @@ test('channel keys written over version 1 keep the mappings', () => {
     },
   });
   assert.deepEqual(data.settings.chanPad, { upDown: 'Throttle', forwardBack: 'Throttle' });
-  assert.deepEqual(JSON.parse(storage.held()[STORE]), data);
+  assert.deepEqual(stored(storage), data);
 });
 test('a failed upgrade keeps storage as it is, and saving does nothing', () => {
   const init = { [STORE]: JSON.stringify({ settings: { dz: 0.1 } }), [VERSION_KEY]: '"x"' };
@@ -78,7 +118,7 @@ test('a failed upgrade keeps storage as it is, and saving does nothing', () => {
   assert.deepEqual(storage.held(), init);
 });
 test('data of a newer build is reported to the caller and left alone', () => {
-  const init = { [STORE]: JSON.stringify({ settings: { dz: 0.1 } }), [VERSION_KEY]: '2' };
+  const init = { [SETTINGS]: JSON.stringify({ dz: 0.1 }), [VERSION_KEY]: '3' };
   const storage = fakeStorage(init);
   const onOutdated = vi.fn();
   const { data, save } = openSaved(storage, onOutdated);
@@ -96,20 +136,27 @@ test('the version number moves from its old key', () => {
   const storage = fakeStorage({ [STORE]: saved, [OLD_KEY]: '1' });
   openSaved(storage);
   // the new name is spelt out: it is what browsers will hold from now on
-  assert.deepEqual(storage.held(), { [STORE]: saved, 'sticktrainer.schemaVersion': '1' });
+  assert.deepEqual(Object.keys(storage.held()).toSorted(), [
+    HISTORY,
+    'sticktrainer.schemaVersion',
+    SETTINGS,
+  ]);
+  assert.equal(stored(storage).settings.dz, 0.1);
 });
 test('a number under the old key still counts, so newer data stays protected', () => {
-  const storage = fakeStorage({ [STORE]: saved, [OLD_KEY]: '2' });
+  const storage = fakeStorage({ [STORE]: saved, [OLD_KEY]: '3' });
   const onOutdated = vi.fn();
   const { data, save } = openSaved(storage, onOutdated);
   save(data);
   assert.equal(onOutdated.mock.calls.length, 1);
-  assert.deepEqual(storage.held(), { [STORE]: saved, [VERSION_KEY]: '2' });
+  assert.deepEqual(storage.held(), { [STORE]: saved, [VERSION_KEY]: '3' });
 });
 test('a leftover old key does not replace the new one', () => {
   const storage = fakeStorage({ [STORE]: saved, [VERSION_KEY]: '1', [OLD_KEY]: '0' });
   openSaved(storage);
-  assert.deepEqual(storage.held(), { [STORE]: saved, [VERSION_KEY]: '1' });
+  // the leftover '0' did not win, or this would not be an upgrade from version 1
+  assert.equal(storage.held()[VERSION_KEY], '2');
+  assert.equal(storage.held()[OLD_KEY], undefined);
 });
 test('the old key stays if the new one cannot be written', () => {
   const init = { [STORE]: saved, [OLD_KEY]: '1' };
@@ -178,4 +225,15 @@ test('every change the app makes to the state is saved and read back', () => {
   });
   // a warning would mean a value did not fit the schema and was repaired
   assert.equal(vi.mocked(console.warn).mock.calls.length, 0);
+});
+
+// This tab may never have seen those runs, and the visitor still asked for all of them to go.
+test('deleting all runs also removes those another tab saved', () => {
+  const storage = fakeStorage();
+  const { data: state, save } = openSaved(storage);
+  save(state);
+  storage.setItem(HISTORY, JSON.stringify({ coast: [run] }));
+  state.history = {};
+  save(state, ['history']);
+  assert.deepEqual(stored(storage).history, {});
 });

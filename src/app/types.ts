@@ -1,5 +1,5 @@
 // Types shared across input, drills, UI and saved data.
-import type { Settings } from './db/schemas/0001-named-axes.ts';
+import type { Settings } from './db/schemas/0002-split-keys.ts';
 
 // What is saved is typed by the latest schema, so the two cannot differ.
 export type {
@@ -8,7 +8,7 @@ export type {
   RunHistory,
   Saved,
   Settings,
-} from './db/schemas/0001-named-axes.ts';
+} from './db/schemas/0002-split-keys.ts';
 export type Shape = 'circle' | 'square';
 export type InputKind = 'stick' | 'mouse';
 export type Dims = 1 | 2;

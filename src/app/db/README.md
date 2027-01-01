@@ -42,6 +42,11 @@ If a write fails while opening, `save` does nothing until the next visit. `save`
 stored data has another version, written by a newer or older build in another tab. An old build that
 writes no version number leaves it unchanged, so its writes are not noticed once a number is stored.
 
+`save` writes only the keys that this tab changed since it last read or wrote them, and those that are no
+longer stored. So a tab does not put its old copy of one key over what another tab saved. Two tabs that
+change the same key still overwrite each other. A key named in the second argument of `save` is written
+even if unchanged, as when the visitor deletes all runs.
+
 With `keep`, the app still gets usable data: what could be read, or else the defaults. `reset` and `repair`
 cannot be undone.
 

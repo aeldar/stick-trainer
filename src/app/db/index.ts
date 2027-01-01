@@ -1,14 +1,15 @@
 // The app's saved data: its chain of versions and what to do when storage is not as expected.
 
 import { toNamedAxes } from './migrations/0001-named-axes.ts';
+import { toSplitKeys } from './migrations/0002-split-keys.ts';
 import { dataV0 } from './schemas/0000-initial.ts';
 import { dataV1 } from './schemas/0001-named-axes.ts';
-import type { Saved } from './schemas/0001-named-axes.ts';
+import { dataV2 } from './schemas/0002-split-keys.ts';
+import type { Saved } from './schemas/0002-split-keys.ts';
 import { first, next, openStore } from './store.ts';
 import type { Decision, Failure, StorageLike } from './store.ts';
 
-// Both keys are on visitors' disks, so a new name has to bring the old value along.
-export const STORE = 'sticktrainer.v1';
+// On visitors' disks, so a new name has to bring the old value along.
 export const VERSION_KEY = 'sticktrainer.schemaVersion';
 // Its first name, easily taken for the app's version. Browsers still hold it, so this move stays for good.
 const OLD_VERSION_KEY = 'sticktrainer.version';
@@ -25,7 +26,7 @@ const moveVersionKey = (storage: StorageLike): void => {
   }
 };
 
-const VERSIONS = next(first(dataV0), dataV1, toNamedAxes);
+const VERSIONS = next(next(first(dataV0), dataV1, toNamedAxes), dataV2, toSplitKeys);
 
 // Broken text has nothing to save, one bad value must not cost the rest, and a failed upgrade is our bug.
 const DECISIONS: Readonly<Record<Failure['reason'], Decision>> = {
@@ -34,11 +35,15 @@ const DECISIONS: Readonly<Record<Failure['reason'], Decision>> = {
   failed: 'keep',
 };
 
-// Call once, at startup, as it migrates. The rest of the app sees only the content of the one data key.
+// Call once, at startup, as it migrates. The rest of the app does not see the storage keys.
 export const openSaved = (
   storage: StorageLike | null,
   onOutdated?: () => void,
-): { readonly data: Saved; readonly save: (data: Saved) => void } => {
+): {
+  readonly data: Saved;
+  // `always` names parts to write even if this tab did not change them.
+  readonly save: (data: Saved, always?: readonly (keyof Saved)[]) => void;
+} => {
   if (storage) moveVersionKey(storage);
   const { data, save } = openStore(storage, {
     versionKey: VERSION_KEY,
@@ -46,5 +51,12 @@ export const openSaved = (
     onFailure: ({ reason }) => DECISIONS[reason],
     onOutdated,
   });
-  return { data: data[STORE], save: (changed) => save({ [STORE]: changed }) };
+  return {
+    data: { settings: data['sticktrainer.settings'], history: data['sticktrainer.history'] },
+    save: ({ settings, history }, always = []) =>
+      save(
+        { 'sticktrainer.settings': settings, 'sticktrainer.history': history },
+        always.map((name) => `sticktrainer.${name}` as const),
+      ),
+  };
 };

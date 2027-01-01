@@ -3,7 +3,7 @@ import { html, render } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { PRESETS, applyPreset, presetFor } from '../presets.ts';
 import { NO_SPEED_LIMIT } from '../drills/coast.ts';
-import { RANGES } from '../db/schemas/0001-named-axes.ts';
+import { RANGES } from '../db/schemas/0002-split-keys.ts';
 import { $ } from './dom.ts';
 import type { Settings } from '../types.ts';
 import styles from './settings.module.css';

@@ -4,7 +4,7 @@ Status: accepted, 2026-12-15
 
 ## Context
 
-The version badge opens a popover with the build id and the update status (ADR 0002). Hovering would be enough
+The version badge opens a popover with the build id and the update status ([ADR 0002](0002-update-check.md)). Hovering would be enough
 to read the id, so we considered opening it on hover. The popover also holds an action (Refresh), and it
 triggers an update check when it opens.
 
@@ -17,7 +17,7 @@ focus. Hovering does nothing.
 
 - The badge is a `<button>` with the HTML `popover` attribute, so click, keyboard and light dismiss (Escape,
   click outside) come from the browser and no script opens it.
-- The update check on open (ADR 0002) runs only because opening is deliberate.
+- The update check on open ([ADR 0002](0002-update-check.md)) runs only because opening is deliberate.
 
 ## Alternatives considered
 

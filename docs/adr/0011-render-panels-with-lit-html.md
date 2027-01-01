@@ -12,7 +12,7 @@ The panels that the code creates are built by joining strings of HTML, which is 
   a summary of the panel's content before it rebuilds.
 
 Constraints: the pages stay readable without JavaScript, the site stays light, and each new dependency needs
-a reason (ADR 0009).
+a reason ([ADR 0009](0009-adding-dependencies.md)).
 
 ## Decision
 
@@ -37,6 +37,6 @@ framework.
 ## Consequences
 
 - The site ships a third-party library that it did not ship before, a few kilobytes. This changes the
-  constraint in ADR 0008.
+  constraint in [ADR 0008](0008-build-with-vite.md).
 - The workaround for open dropdowns and the manual escaping go away.
 - A later move to Preact would mean writing the templates again.

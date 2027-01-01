@@ -1,6 +1,6 @@
 # 1. Versioning scheme: date, commit count and hash (the build id)
 
-Status: accepted, 2026-12-15. The popover in "How it works" was added by ADR 0002.
+Status: accepted, 2026-12-15. The popover in "How it works" was added by [ADR 0002](0002-update-check.md).
 
 ## Context
 

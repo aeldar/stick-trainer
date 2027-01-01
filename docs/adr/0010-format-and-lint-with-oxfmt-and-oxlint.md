@@ -13,7 +13,7 @@ Nothing sets how the code is laid out or checks it beyond types:
 We want formatting that is predictable, tools that run fast and tooling that is current. The project is tiny,
 so a problem with a young tool is cheap to work around or undo.
 
-Constraints: we keep as few dependencies as we can (ADR 0009), and the site must not get heavier for visitors.
+Constraints: we keep as few dependencies as we can ([ADR 0009](0009-adding-dependencies.md)), and the site must not get heavier for visitors.
 
 ## Decision
 

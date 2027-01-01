@@ -1,11 +1,11 @@
 # 8. Build with Vite, with TypeScript and CSS modules
 
-Status: accepted, 2026-12-30. ADR 0009 allows new libraries, each with its own ADR. ADR 0010 adds format and
-lint checks before a deploy, and ADR 0011 adds a library to the site.
+Status: accepted, 2026-12-30. [ADR 0009](0009-adding-dependencies.md) allows new libraries, each with its own ADR. [ADR 0010](0010-format-and-lint-with-oxfmt-and-oxlint.md) adds format and
+lint checks before a deploy, and [ADR 0011](0011-render-panels-with-lit-html.md) adds a library to the site.
 
 ## Context
 
-ADR 0006 moves the code to TypeScript and ADR 0007 adds a build step. Both keep the build tools our own:
+[ADR 0006](0006-migrate-to-typescript.md) moves the code to TypeScript and [ADR 0007](0007-source-and-build-folders.md) adds a build step. Both keep the build tools our own:
 
 - The build, the local server and the cache busting are our own code, with our own tests. Each new need adds
   more of it, and a contributor has to learn it before changing anything.
@@ -36,23 +36,23 @@ dist/                   build output, not in git
 ```
 
 - **Pages** are written by hand in HTML. `public/` holds what needs no processing: the favicon, images,
-  `robots.txt`, `sitemap.xml`, the font licences and the visit counter (ADR 0004).
+  `robots.txt`, `sitemap.xml`, the font licences and the visit counter ([ADR 0004](0004-visit-counting-goatcounter.md)).
 - **Styles:** a rule goes into a module when only the code creates or shows the elements that use it: the
   input and drill buttons, the axis rows and their mapping panel, the setting sliders, the progress rows and
   the result card. Everything that hand-written HTML uses stays global. Two small controls that are in the
   HTML today, the Stick and Mouse buttons and the area Shape list, are created by the code instead, so that
   the button and slider styles are not split.
 - **Types:** the type check is a separate step. Code for the browser cannot use Node features by mistake.
-  TypeScript features that need extra code, such as enums, are still not used (ADR 0006).
-- **Tests** run with Vitest and stay where ADR 0007 puts them. Tests of the pages check the built site,
+  TypeScript features that need extra code, such as enums, are still not used ([ADR 0006](0006-migrate-to-typescript.md)).
+- **Tests** run with Vitest and stay where [ADR 0007](0007-source-and-build-folders.md) puts them. Tests of the pages check the built site,
   because links and file names exist only after the build.
-- **Deploy:** type check, build, tests, then the sitemap dates and the build id on `dist/` (ADR 0001). A
+- **Deploy:** type check, build, tests, then the sitemap dates and the build id on `dist/` ([ADR 0001](0001-versioning-scheme.md)). A
   failing check or test stops the deploy.
 - **Local run:** the Vite development server, still started with one command.
 
 ## Alternatives considered
 
-- **Only the TypeScript compiler, no bundler** (ADR 0006): few dependencies, but the move takes much work and
+- **Only the TypeScript compiler, no bundler** ([ADR 0006](0006-migrate-to-typescript.md)): few dependencies, but the move takes much work and
   leaves us with more tooling of our own.
 - **Astro:** keeps the HTML, styles and code of each part together and produces plain HTML. But it brings a
   new file format and means rewriting the pages, which is a lot for a site of this size.
@@ -73,5 +73,5 @@ dist/                   build output, not in git
 - Only a small part of the styles becomes modules. Most of the page is hand-written HTML, so its styles stay
   global.
 - The script that records the demo clips works only against the local server.
-- This replaces "no bundler" from ADR 0006, and the build, the local run and the folders inside `src/` from
-  ADR 0007. Older ADRs and plans keep the old paths.
+- This replaces "no bundler" from [ADR 0006](0006-migrate-to-typescript.md), and the build, the local run and the folders inside `src/` from
+  [ADR 0007](0007-source-and-build-folders.md). Older ADRs and plans keep the old paths.

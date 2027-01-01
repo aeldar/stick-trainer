@@ -1,6 +1,6 @@
 # 7. Separate source and build folders, tests next to the code
 
-Status: accepted, 2026-12-30. ADR 0008 changes the build, the local run and the folders inside `src/`.
+Status: accepted, 2026-12-30. [ADR 0008](0008-build-with-vite.md) changes the build, the local run and the folders inside `src/`.
 
 ## Context
 
@@ -12,7 +12,7 @@ The files of the site sit in the repository root, mixed with documents, tests, t
 - A local run serves the whole repository, so such a file still works locally and the mistake is not seen.
 - Tests sit in one folder, apart from the code. It is not clear which file a test covers, or which files have
   none. Some test files cover several files, and others check a whole feature, under the same kind of name.
-- ADR 0006 adds compiled files. In this layout they would sit next to their sources.
+- [ADR 0006](0006-migrate-to-typescript.md) adds compiled files. In this layout they would sit next to their sources.
 
 Constraints: the public addresses of the site do not change, because search engines, bookmarks and the visit
 counter use them. This change adds no bundler and no dependencies.
@@ -25,7 +25,7 @@ Separate the source of the site from the rest of the project, and add a build st
 - The build writes `dist/`, and only `dist/` is served and deployed.
 - Tests sit next to the code they test.
 
-This is done before ADR 0006.
+This is done before [ADR 0006](0006-migrate-to-typescript.md).
 
 ## How it works
 
@@ -43,7 +43,7 @@ docs/
 - **Build:** for now it only makes `dist/` a fresh copy of `src/`, without the tests. The TypeScript compiler
   is added to it later.
 - **Deploy:** the build id, the cache stamps and the sitemap dates stay deploy-only steps that work on `dist/`,
-  so a local build still shows `dev` (ADR 0001).
+  so a local build still shows `dev` ([ADR 0001](0001-versioning-scheme.md)).
 - **Local run:** the server serves `dist/` and rebuilds it when a source file changes. A page reload shows the
   change. The server is a tool and lives in `scripts/`.
 - **Tests of one file:** next to it, with the same name and `.test` before the extension: `mouse.js` and
@@ -57,7 +57,7 @@ docs/
   and styles are also copied as they are, so it is unclear what belongs where.
 - **Only code in `src/`, the pages and assets stay in the root:** the root stays crowded, and the deploy list
   stays by hand.
-- **The local server serves `src/` directly:** no build while working. But it stops working with ADR 0006, and
+- **The local server serves `src/` directly:** no build while working. But it stops working with [ADR 0006](0006-migrate-to-typescript.md), and
   until then a local run is not what gets deployed.
 - **All tests in `test/`, as today, or in a copy of the `src/` tree there:** `src/` holds only site files and the
   build has nothing to leave out. But a test is far from its code, and a copied tree has to be kept in step.

@@ -1,6 +1,6 @@
 # 2. Update check: poll a version file and show a quiet indicator
 
-Status: accepted, 2026-12-15. ADR 0003 says why the popover opens on click.
+Status: accepted, 2026-12-15. [ADR 0003](0003-version-popover-opens-on-click.md) says why the popover opens on click.
 
 ## Context
 
@@ -15,7 +15,7 @@ amber dot on the version badge. The user reloads when they want to. The page nev
 
 ## How it works
 
-- The deploy writes `version.txt` next to `index.html`. It holds only the build id from ADR 0001.
+- The deploy writes `version.txt` next to `index.html`. It holds only the build id from [ADR 0001](0001-versioning-scheme.md).
 - The page knows its own build id (`data-build` on the popover) and compares it with `version.txt`.
   Any different id counts as an update. Order is not compared, so amended commits and rollbacks work too.
 - It checks when the tab becomes visible again and once an hour while visible, never more often than every

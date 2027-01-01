@@ -23,5 +23,5 @@ an accepted ADR that justifies it, before it is added.
 ## Consequences
 
 - Adding a dependency takes more work, which is intended.
-- The dependencies we have today are covered by earlier ADRs (0004, 0006, 0008) and need no new ones.
+- The dependencies we have today are covered by earlier ADRs ([0004](0004-visit-counting-goatcounter.md), [0006](0006-migrate-to-typescript.md), [0008](0008-build-with-vite.md)) and need no new ones.
 - A rejected dependency is recorded too, so the question is not opened again without a new reason.

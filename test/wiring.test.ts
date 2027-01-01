@@ -28,8 +28,17 @@ test('a finished run unlocks the mouse, so the result card can be clicked', () =
   );
 });
 
-test('the app opens the saved data once and records a newer version', () => {
+test('the app opens the saved data once, and asks for a refresh if a newer build has saved', () => {
   const main = readFileSync(new URL('app/main.ts', root), 'utf8');
   assert.equal(main.match(/openSaved\(/g)?.length, 1);
-  assert.match(main, /dataset\.outdated = /);
+  assert.match(
+    main,
+    /openSaved\(browserStorage\(\), \(\) => \{[^}]*\$\('#outdated'\)\.hidden = false/,
+  );
+  assert.match(
+    main,
+    /\$\('#outdatedReload'\)\.addEventListener\('click', \(\) => location\.reload\(\)\)/,
+  );
+  // Hidden until then, and read out by screen readers when it appears.
+  assert.match(html, /<div id="outdated" class="outdated" role="alert" hidden>/);
 });

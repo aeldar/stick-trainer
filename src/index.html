@@ -45,6 +45,11 @@
 <noscript><style>dialog#help { display: block; position: static; max-height: none; } #helpBtn, #help form { display: none; }</style></noscript>
 </head>
 <body>
+<!-- Shown by the app when a newer build has saved the data (ADR 0013). -->
+<div id="outdated" class="outdated" role="alert" hidden>
+  <p>This tab is out of date, so your runs and settings are not saved. Please refresh.</p>
+  <button type="button" id="outdatedReload" class="btn small">Refresh</button>
+</div>
 <header class="top">
   <div class="brand"><div class="title"><h1>Stick <b>Trainer</b></h1><button type="button" class="ver" popovertarget="build">dev</button></div><p class="tagline">Joystick precision and inertia practice, for space sims like Elite Dangerous</p></div>
   <div class="top-actions">

@@ -23,9 +23,10 @@ import type { DrillState, InputFrame } from './types.ts';
 
 // First, so that stored data is upgraded before anything reads or writes it.
 const { data: state, save } = openSaved(browserStorage(), () => {
-  // A newer build saved the data. Only noted on the page, for a "please refresh" banner later.
-  document.documentElement.dataset.outdated = 'true';
+  // A newer build has saved the data, so nothing from this tab is saved. The visitor decides when to reload.
+  $('#outdated').hidden = false;
 });
+$('#outdatedReload').addEventListener('click', () => location.reload());
 const colors = readColors();
 const canvas = $<HTMLCanvasElement>('#cv');
 const renderer = createRenderer(canvas, colors);

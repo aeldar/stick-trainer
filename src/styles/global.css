@@ -85,6 +85,25 @@ body {
   padding: 0 16px 40px;
 }
 
+/* Sticky and full width, so it is seen however far down the page a run was finished. */
+.outdated {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--amber);
+  & p {
+    margin: 0;
+  }
+}
+
 .top {
   max-width: var(--page);
   margin: 0 auto;

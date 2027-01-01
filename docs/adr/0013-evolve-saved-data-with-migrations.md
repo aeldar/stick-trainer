@@ -21,12 +21,15 @@ version.
   can split, join or move data between keys.
 - Every format change adds a schema and a typed migration from the previous one. Neither is edited or removed
   later.
+- Every part of a schema has a default that replaces an absent or wrong value. A bad entry of a list is
+  dropped instead.
 - Migrations only go forward.
+- Migrations run only when the app loads, as early as possible and once, never while it is working.
 - All data is upgraded in memory first. The old values are overwritten only if everything succeeds. No backup
   copies are kept.
 - Data that cannot be read or upgraded stays unchanged, and nothing is saved over it. The app may choose
   instead to reset it to defaults, or to drop only the bad values.
-- Data saved by a newer version of the app stays unchanged.
+- Data saved by a newer version of the app stays unchanged, and the app is told it is outdated.
 
 ## Alternatives considered
 

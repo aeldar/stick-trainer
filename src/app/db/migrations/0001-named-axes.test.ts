@@ -124,13 +124,13 @@ test('stored data without a version number upgrades with nothing asked and nothi
         removeItem: (k) => void held.delete(k),
       },
       {
-        versionKey: 'sticktrainer.version',
+        versionKey: 'sticktrainer.schemaVersion',
         versions,
         onFailure: (failure) => (asked.push(failure), 'keep'),
       },
     );
   const { data } = open();
-  assert.equal(held.get('sticktrainer.version'), '1');
+  assert.equal(held.get('sticktrainer.schemaVersion'), '1');
   assert.deepEqual(JSON.parse(held.get(KEY)!), data[KEY]);
   assert.deepEqual(open().data, data);
   assert.deepEqual(asked, []);

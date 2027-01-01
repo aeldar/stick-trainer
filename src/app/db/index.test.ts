@@ -88,6 +88,41 @@ test('data of a newer build is reported to the caller and left alone', () => {
   assert.deepEqual(storage.held(), init);
 });
 
+// The number was first stored under this name, so browsers hold it.
+const OLD_KEY = 'sticktrainer.version';
+const saved = JSON.stringify({ settings: { ...DEFAULTS, dz: 0.1 }, history: {} });
+
+test('the version number moves from its old key', () => {
+  const storage = fakeStorage({ [STORE]: saved, [OLD_KEY]: '1' });
+  openSaved(storage);
+  // the new name is spelt out: it is what browsers will hold from now on
+  assert.deepEqual(storage.held(), { [STORE]: saved, 'sticktrainer.schemaVersion': '1' });
+});
+test('a number under the old key still counts, so newer data stays protected', () => {
+  const storage = fakeStorage({ [STORE]: saved, [OLD_KEY]: '2' });
+  const onOutdated = vi.fn();
+  const { data, save } = openSaved(storage, onOutdated);
+  save(data);
+  assert.equal(onOutdated.mock.calls.length, 1);
+  assert.deepEqual(storage.held(), { [STORE]: saved, [VERSION_KEY]: '2' });
+});
+test('a leftover old key does not replace the new one', () => {
+  const storage = fakeStorage({ [STORE]: saved, [VERSION_KEY]: '1', [OLD_KEY]: '0' });
+  openSaved(storage);
+  assert.deepEqual(storage.held(), { [STORE]: saved, [VERSION_KEY]: '1' });
+});
+test('the old key stays if the new one cannot be written', () => {
+  const init = { [STORE]: saved, [OLD_KEY]: '1' };
+  const full = {
+    ...fakeStorage(init),
+    setItem: () => {
+      throw new Error('full');
+    },
+  };
+  openSaved(full);
+  assert.deepEqual(full.held(), init);
+});
+
 // The app changes one state object in place and saves all of it, so each kind of change has to come back whole.
 test('every change the app makes to the state is saved and read back', () => {
   const storage = fakeStorage({

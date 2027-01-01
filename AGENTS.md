@@ -28,7 +28,7 @@ Visitors' settings and history exist only in their browsers. A mistake here lose
 
 - a new, renamed or removed setting, drill, axis or option value
 - a changed slider range
-- a changed shape of a run or mapping, or a new or moved storage key
+- a changed shape of a run or mapping, or a new or moved data key
 
 Never edit a released schema or migration. How to add a version:
 [src/app/db/README.md](src/app/db/README.md#adding-a-version).

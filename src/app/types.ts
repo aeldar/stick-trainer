@@ -1,4 +1,14 @@
 // Types shared across input, drills, UI and saved data.
+import type { Settings } from './db/schemas/0001-named-axes.ts';
+
+// What is saved is typed by the latest schema, so the two cannot differ.
+export type {
+  AxisMap,
+  RunEntry,
+  RunHistory,
+  Saved,
+  Settings,
+} from './db/schemas/0001-named-axes.ts';
 export type Shape = 'circle' | 'square';
 export type InputKind = 'stick' | 'mouse';
 export type Dims = 1 | 2;
@@ -26,10 +36,6 @@ export interface Stick {
   readonly y: number;
   readonly z: number;
 }
-export interface AxisMap {
-  axis: number;
-  inv: boolean;
-}
 // Only what is read from a Gamepad, so a test can pass a plain object.
 export interface PadLike {
   readonly id: string;
@@ -54,43 +60,6 @@ export interface InputFrame extends Stick {
   rel?: boolean;
   locked?: boolean;
 }
-export interface Settings {
-  padId: string | null;
-  maps: Record<string, Partial<Record<AxisName, AxisMap>>>;
-  chanPad: Partial<Record<AxisName, string>>;
-  dz: number;
-  expo: number;
-  size: number;
-  rounds: number;
-  duration: number;
-  gain: number;
-  thrust: number;
-  turn: number;
-  reverse: number;
-  lateral: number;
-  settle: number;
-  settleSpeed: number;
-  speed: number;
-  reach: number;
-  mouseDecay: number;
-  mouseSens: number;
-  mode: 'abs' | 'rate';
-  shape: Shape;
-  input: InputKind;
-  mouseMode: 'rel' | 'abs';
-}
-export interface RunEntry {
-  t: number;
-  score: number;
-  aux: string;
-  src?: InputKind;
-}
-export type RunHistory = Partial<Record<DrillId, RunEntry[]>>;
-export interface Saved {
-  settings: Settings;
-  history: RunHistory;
-}
-
 interface BaseState {
   cfg: Settings;
   dims: Dims;

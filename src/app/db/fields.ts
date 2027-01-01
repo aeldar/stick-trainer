@@ -1,38 +1,27 @@
 // Schemas that cannot fail: every part of the saved data has a default.
 //
 // Why: an absent or wrong value must get a reasonable replacement, and nobody should be able to forget one.
-// Goal: `first` and `next` accept only a `Field`, and `withDefault` is the only way to make one.
+// Goal: `first` and `next` accept only a `Field`, and the helpers here are the way to make one.
 
 import * as v from 'valibot';
 
-// Not exported, so that only this file can mark a schema as a field. Holds the schema without its default.
-const strict: unique symbol = Symbol('strict');
-
-export interface Field<T> extends v.GenericSchema<unknown, T> {
-  // The mark sits on `~run` because `v.pipe` redefines it: with a check added a field can fail again.
-  readonly '~run': v.GenericSchema<unknown, T>['~run'] & {
-    readonly [strict]: v.GenericSchema<unknown, T>;
-  };
+// Not a valibot schema itself, so that `v.pipe` cannot add a check that lets it fail again.
+export interface Field<T> {
+  readonly schema: v.GenericSchema<unknown, T>; // replaces an absent or wrong value
+  readonly strict: v.GenericSchema<unknown, T>; // rejects it, so that a list can drop the entry
 }
 
-const isField = <T>(schema: v.GenericSchema<unknown, T>): schema is Field<T> =>
-  strict in schema['~run'];
+type Item<T> = v.GenericSchema<unknown, T> | Field<T>;
 
-// Lists drop what fails this, instead of filling in the entry's default.
-const strictOf = <T>(schema: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, T> =>
-  isField(schema) ? schema['~run'][strict] : schema;
+// Only a valibot schema has a `kind`.
+const strictOf = <T>(item: Item<T>): v.GenericSchema<unknown, T> =>
+  'kind' in item ? item : item.strict;
 
 // Replaces an absent or wrong value with `value`.
-export const withDefault = <T>(
-  schema: v.GenericSchema<unknown, T>,
-  value: NoInfer<T>,
-): Field<T> => {
-  const core = strictOf(schema);
+export const withDefault = <T>(item: Item<T>, value: NoInfer<T>): Field<T> => {
+  const strict = strictOf(item);
   // a function, so that no two parses share an array or object
-  const lenient = v.fallback(core, () => structuredClone(value));
-  const run: v.GenericSchema<unknown, T>['~run'] = (dataset, config) =>
-    lenient['~run'](dataset, config);
-  return { ...lenient, '~run': Object.assign(run, { [strict]: core }) };
+  return { schema: v.fallback(strict, () => structuredClone(value)), strict };
 };
 
 export const number = (value = 0): Field<number> =>
@@ -45,10 +34,7 @@ export const oneOf = <const T extends string | number>(
 ): Field<T> => withDefault(v.picklist(options), value);
 
 // A wrong entry has no reasonable replacement, so `item` may have strict parts: such an entry is dropped.
-export const list = <T>(
-  item: v.GenericSchema<unknown, T>,
-  value: readonly NoInfer<T>[] = [],
-): Field<T[]> => {
+export const list = <T>(item: Item<T>, value: readonly NoInfer<T>[] = []): Field<T[]> => {
   const entry = strictOf(item);
   const good = v.pipe(
     v.array(v.unknown()),
@@ -70,7 +56,7 @@ const anObject = v.custom<object>(
 // Like `list`, by name: entries with a bad key or value are dropped.
 export const record = <K extends string, T>(
   key: v.GenericSchema<string, K>,
-  item: v.GenericSchema<unknown, T>,
+  item: Item<T>,
   value?: v.InferOutput<
     v.RecordSchema<v.GenericSchema<string, K>, v.GenericSchema<unknown, T>, undefined>
   >,
@@ -93,6 +79,10 @@ export const record = <K extends string, T>(
 
 // Every entry must be a field, and together their defaults are the object's.
 export const object = <const E extends Readonly<Record<string, Field<unknown>>>>(entries: E) => {
-  const shape = v.object(entries);
+  // `fromEntries` forgets which name had which schema
+  const schemas = Object.fromEntries(
+    Object.entries(entries).map(([name, field]) => [name, field.schema]),
+  ) as { -readonly [K in keyof E]: E[K]['schema'] };
+  const shape = v.object(schemas);
   return withDefault(v.pipe(anObject, shape), v.parse(shape, {}));
 };

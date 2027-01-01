@@ -64,3 +64,11 @@ test('dist/ ships the full lit-html licence, as the installed package has it', (
     readFileSync(join(dir('node_modules'), 'lit-html/LICENSE')),
   );
 });
+
+// MIT asks for the notice to travel with the code; the minified bundle keeps none, so this file is it.
+test('dist/ ships the full valibot licence, as the installed package has it', () => {
+  assert.deepEqual(
+    readFileSync(join(DIST, 'licenses/valibot.txt')),
+    readFileSync(join(dir('node_modules'), 'valibot/LICENSE.md')),
+  );
+});

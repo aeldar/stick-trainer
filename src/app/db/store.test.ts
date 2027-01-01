@@ -56,8 +56,8 @@ const custom = <T>(parse: (data: unknown) => T): Field<T> =>
 const runs = list(number());
 const joined = object({ app: object({ size: number(1), runs }) });
 const split = object({ app: object({ size: number(1) }), runs });
-type Joined = v.InferOutput<typeof joined>;
-type Split = v.InferOutput<typeof split>;
+type Joined = v.InferOutput<typeof joined.schema>;
+type Split = v.InferOutput<typeof split.schema>;
 const toSplit = ({ app }: Joined): Split => ({ app: { size: app.size }, runs: app.runs });
 const toJoined = ({ app, runs }: Split): Joined => ({ app: { size: app.size, runs } });
 const V0 = first(joined);
@@ -171,7 +171,7 @@ test('data is parsed by its own version, then migrated one version at a time', (
     <A, B>(name: string, f: (a: A) => B) =>
     (a: A): B => (seen.push(name), f(a));
   const spied = <T>(name: string, schema: Field<T>) =>
-    custom(spy(name, (d: unknown) => v.parse(schema, d)));
+    custom(spy(name, (d: unknown) => v.parse(schema.schema, d)));
   const a = first(spied('parse 0', joined));
   const b = next(a, spied('parse 1', split), spy('to 1', toSplit));
   const c = next(b, spied('parse 2', joined), spy('to 2', toJoined));
@@ -230,7 +230,7 @@ test('a loss that only shows after another key is reset is not written over', ()
   const picky = custom((d): Split =>
     field(d, 'app') === undefined
       ? fresh
-      : { app: { size: 1 }, runs: v.parse(runs, field(d, 'runs')) },
+      : { app: { size: 1 }, runs: v.parse(runs.schema, field(d, 'runs')) },
   );
   const versions = next(V0, picky, toSplit);
   const init = { app: '{"size":"x"}', runs: '[1]', ver: '1' };
@@ -258,7 +258,7 @@ const FAILING: readonly (readonly [string, Held, Versions<Split>])[] = [
     'a parse throws',
     old,
     next(
-      first(custom((d) => (field(d, 'app') === undefined ? v.parse(joined, d) : boom()))),
+      first(custom((d) => (field(d, 'app') === undefined ? v.parse(joined.schema, d) : boom()))),
       split,
       toSplit,
     ),
@@ -279,7 +279,11 @@ test('failed: keep leaves all as it was, reset writes the latest defaults', () =
 test('failed: a split into a key that parse({}) does not return, which would never be written', () => {
   // only possible by going round `object`, whose keys are all fields and so all returned
   const optional = withDefault(
-    v.object({ app: object({ size: number(1) }), runs, extra: v.optional(runs) }),
+    v.object({
+      app: object({ size: number(1) }).schema,
+      runs: runs.schema,
+      extra: v.optional(runs.schema),
+    }),
     fresh,
   );
   const versions = next(V0, optional, ({ app }) => ({
@@ -329,7 +333,7 @@ test('newer data is shown as far as it parses, never written, and no failure is 
     throw new assert.AssertionError({ message: 'asked' });
   });
   assert.deepEqual(warnings(), ['Saved data under "ver": newer.']);
-  const picky = custom((d) => (field(d, 'app') === undefined ? v.parse(split, d) : boom()));
+  const picky = custom((d) => (field(d, 'app') === undefined ? v.parse(split.schema, d) : boom()));
   const strict = next(V0, picky, toSplit);
   expectKept(init, strict, fresh);
 });
@@ -501,8 +505,8 @@ test('parse and migrations can work on frozen data, so nothing is mutated on the
     return Object.freeze(v);
   };
   const versions = next(
-    first(custom((d) => v.parse(joined, freeze(d)))),
-    custom((d) => v.parse(split, freeze(d))),
+    first(custom((d) => v.parse(joined.schema, freeze(d)))),
+    custom((d) => v.parse(split.schema, freeze(d))),
     (o) => toSplit(freeze(o)),
   );
   assert.deepEqual(open(fakeStorage(old), versions).data, { app: { size: 4 }, runs: [1, 2] });
@@ -539,12 +543,10 @@ test('types: a version without defaults does not compile', () => {
     first(v.object({ app: v.string() }));
     // @ts-expect-error as a later version too
     next(V1, v.object({ app: v.string() }), () => ({ app: 'x' }));
-    const checked = v.pipe(
-      split,
-      v.check(() => true),
-    );
-    // @ts-expect-error a field with a check added can fail again
-    first(checked);
+    // @ts-expect-error a schema with a default, but not a field
+    first(split.schema);
+    // @ts-expect-error a field is not a valibot schema, so no check can make it fail again
+    v.pipe(split, v.check(Boolean));
   };
   assert.equal(typeof rejected, 'function');
 });

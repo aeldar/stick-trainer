@@ -67,9 +67,9 @@ const without = (data: Fields, keys: readonly string[]): Fields =>
 
 // Cannot fail on missing or wrong data, as every part of a field has a default.
 const parser =
-  <T extends object>(schema: Field<T>) =>
+  <T extends object>(field: Field<T>) =>
   (data: unknown): T =>
-    v.parse(schema, data);
+    v.parse(field.schema, data);
 
 // The one check behind both `invalid` data and a distrusted migration.
 const fit = <T extends object>(parse: (data: unknown) => T, data: unknown) => {
@@ -94,20 +94,20 @@ const asIs = <T extends object>(
 };
 
 // The oldest version: data stored without a version number.
-export const first = <T extends object>(schema: Field<T>): Versions<T> => {
-  const parse = parser(schema);
+export const first = <T extends object>(field: Field<T>): Versions<T> => {
+  const parse = parser(field);
   const keys = Object.keys(parse({}));
   return { latest: 0, keys, parse, read: (_version, data) => asIs(parse, keys, data) };
 };
 
-// `NoInfer` makes `schema` alone define the new type, or a migration that forgets a field would widen it.
+// `NoInfer` makes `field` alone define the new type, or a migration that forgets a field would widen it.
 export const next = <Old extends object, T extends object>(
   previous: Versions<Old>,
-  schema: Field<T>,
+  field: Field<T>,
   migrate: (old: NoInfer<Old>) => NoInfer<T>,
 ): Versions<T> => {
   const latest = previous.latest + 1;
-  const parse = parser(schema);
+  const parse = parser(field);
   const own = Object.keys(parse({}));
   const keys = [...new Set([...previous.keys, ...own])];
   return {

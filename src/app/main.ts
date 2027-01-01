@@ -1,11 +1,12 @@
 // Entry point: owns the state and the frame loop, and wires input, drills, renderer and panels together.
+import { openSaved } from './db/index.ts';
 import { DEFAULT, DRILLS, isMomentum } from './drills/index.ts';
 import { recordRun } from './history.ts';
 import { KEYS, createKeyboard } from './input/keyboard.ts';
 import { createInput } from './input/index.ts';
 import { createMouse, hidesCursor } from './input/mouse.ts';
 import { createRenderer, readColors } from './render/canvas.ts';
-import { browserStorage, load, save } from './settings.ts';
+import { browserStorage } from './settings.ts';
 import { mountAxes } from './ui/axes.ts';
 import { mountDevices } from './ui/devices.ts';
 import { mountFeedback } from './ui/feedback.ts';
@@ -20,8 +21,11 @@ import { mountStatus } from './ui/status.ts';
 import { $ } from './ui/dom.ts';
 import type { DrillState, InputFrame } from './types.ts';
 
-const storage = browserStorage();
-const state = load(storage);
+// First, so that stored data is upgraded before anything reads or writes it.
+const { data: state, save } = openSaved(browserStorage(), () => {
+  // A newer build saved the data. Only noted on the page, for a "please refresh" banner later.
+  document.documentElement.dataset.outdated = 'true';
+});
 const colors = readColors();
 const canvas = $<HTMLCanvasElement>('#cv');
 const renderer = createRenderer(canvas, colors);
@@ -42,7 +46,7 @@ const status = mountStatus();
 let run: DrillState | null = null,
   selected = DEFAULT;
 const progressBox = $('#prog');
-const persist = () => save(state, storage);
+const persist = () => save(state);
 
 const syncInput = () => {
   practice.syncInput();

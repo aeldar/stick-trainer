@@ -3,6 +3,7 @@ import { html, render } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { PRESETS, applyPreset, presetFor } from '../presets.ts';
 import { NO_SPEED_LIMIT } from '../drills/coast.ts';
+import { RANGES } from '../db/schemas/0001-named-axes.ts';
 import { $ } from './dom.ts';
 import type { Settings } from '../types.ts';
 import styles from './settings.module.css';
@@ -20,33 +21,32 @@ type Slider = [
 
 // [key, label, min, max, step, format]. Exported so tests can check that preset values sit on the slider grid.
 export const SLIDERS: readonly Slider[] = [
-  ['dz', 'Deadzone', 0, 0.15, 0.005, (v) => `${(v * 100).toFixed(1)}%`],
-  ['reach', 'Radius', 0.05, 1, 0.01, (v) => `${Math.round(v * 100)}%`],
-  ['expo', 'Curve', 0, 1, 0.05, (v) => v.toFixed(2)],
-  ['size', 'Ring size', 0.05, 0.25, 0.01, (v) => `${(v * 100).toFixed(0)}%`],
-  ['rounds', 'Rounds', 5, 30, 1, (v) => String(v)],
-  ['duration', 'Run length', 15, 90, 5, (v) => `${v} s`],
-  ['speed', 'Track speed', 0.5, 2, 0.1, (v) => `${v.toFixed(1)}x`],
-  ['gain', 'Rate gain', 0.5, 3, 0.1, (v) => v.toFixed(1)],
+  ['dz', 'Deadzone', ...RANGES.dz, 0.005, (v) => `${(v * 100).toFixed(1)}%`],
+  ['reach', 'Radius', ...RANGES.reach, 0.01, (v) => `${Math.round(v * 100)}%`],
+  ['expo', 'Curve', ...RANGES.expo, 0.05, (v) => v.toFixed(2)],
+  ['size', 'Ring size', ...RANGES.size, 0.01, (v) => `${(v * 100).toFixed(0)}%`],
+  ['rounds', 'Rounds', ...RANGES.rounds, 1, (v) => String(v)],
+  ['duration', 'Run length', ...RANGES.duration, 5, (v) => `${v} s`],
+  ['speed', 'Track speed', ...RANGES.speed, 0.1, (v) => `${v.toFixed(1)}x`],
+  ['gain', 'Rate gain', ...RANGES.gain, 0.1, (v) => v.toFixed(1)],
   // 0 means touching the ring is enough.
-  ['settle', 'Settle time', 0, 5, 0.05, (v) => (v === 0 ? 'off' : `${v.toFixed(2)} s`)],
+  ['settle', 'Settle time', ...RANGES.settle, 0.05, (v) => (v === 0 ? 'off' : `${v.toFixed(2)} s`)],
   // The top of the range means no limit, because a slider cannot hold Infinity (and JSON cannot save it).
   [
     'settleSpeed',
     'Max settle speed',
-    0.05,
-    NO_SPEED_LIMIT,
+    ...RANGES.settleSpeed,
     0.05,
     (v) => (v >= NO_SPEED_LIMIT ? 'no limit' : `${v.toFixed(2)}`),
   ],
-  ['thrust', 'Thrust', 0.5, 5, 0.1, (v) => v.toFixed(1)],
+  ['thrust', 'Thrust', ...RANGES.thrust, 0.1, (v) => v.toFixed(1)],
   // The default of 12 flips the vehicle 180 degrees in about a second at full twist.
-  ['turn', 'Turn', 4, 24, 0.5, (v) => v.toFixed(1)],
-  ['reverse', 'Reverse thrust', 0.1, 1, 0.05, (v) => `${Math.round(v * 100)}%`],
-  ['lateral', 'Strafe thrust', 0.1, 1, 0.05, (v) => `${Math.round(v * 100)}%`],
+  ['turn', 'Turn', ...RANGES.turn, 0.5, (v) => v.toFixed(1)],
+  ['reverse', 'Reverse thrust', ...RANGES.reverse, 0.05, (v) => `${Math.round(v * 100)}%`],
+  ['lateral', 'Strafe thrust', ...RANGES.lateral, 0.05, (v) => `${Math.round(v * 100)}%`],
   // Mouse only: a stick centres by its own spring. They get their own block below the main sliders.
-  ['mouseDecay', 'Auto-centre', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`],
-  ['mouseSens', 'Mouse sensitivity', 0.25, 3, 0.05, (v) => `${v.toFixed(2)}x`],
+  ['mouseDecay', 'Auto-centre', ...RANGES.mouseDecay, 0.05, (v) => `${Math.round(v * 100)}%`],
+  ['mouseSens', 'Mouse sensitivity', ...RANGES.mouseSens, 0.05, (v) => `${v.toFixed(2)}x`],
 ];
 const MOUSE_KEYS: readonly NumberKey[] = ['mouseDecay', 'mouseSens'];
 

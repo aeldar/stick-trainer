@@ -27,3 +27,9 @@ test('a finished run unlocks the mouse, so the result card can be clicked', () =
     /const finishRun = [\s\S]*?mouse\.unlock\(\)/,
   );
 });
+
+test('the app opens the saved data once and records a newer version', () => {
+  const main = readFileSync(new URL('app/main.ts', root), 'utf8');
+  assert.equal(main.match(/openSaved\(/g)?.length, 1);
+  assert.match(main, /dataset\.outdated = /);
+});

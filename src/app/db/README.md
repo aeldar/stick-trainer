@@ -53,9 +53,9 @@ db/
   store.test.ts
   fields.ts         schemas with a default for every part
   fields.test.ts
-  schemas/          one file per version: NNNN-name.ts                       (not added yet)
-  migrations/       NNNN-name.ts, named after the version it produces        (not added yet)
-  index.ts          the app's chain of versions and its choices on failure   (not added yet)
+  schemas/          one file per version: NNNN-name.ts
+  migrations/       NNNN-name.ts, named after the version it produces
+  index.ts          the app's chain of versions and its choices on failure
 ```
 
 ## Newer data
@@ -79,7 +79,12 @@ A visitor with nothing saved gets the defaults, and nothing is written until `sa
 
 ## Defaults
 
-`first` and `next` only accept schemas from `fields.ts`, so a version without defaults does not compile.
+The helpers of `fields.ts` make a `Field<T>`, a plain record of two valibot schemas:
+
+- `schema` replaces an absent or wrong value with the default,
+- `strict` is the same without the default.
+
+`first` and `next` only accept a field, so a version without defaults does not compile.
 
 | Helper | Default, unless another is given |
 | --- | --- |
@@ -92,11 +97,13 @@ A visitor with nothing saved gets the defaults, and nothing is written until `sa
 | `object(entries)` | built from its entries, which all need a default |
 | `withDefault(schema, value)` | no identity: `value` is required |
 
-- The item of a `list` or `record` may be any valibot schema. An entry that fails it is dropped, as it has no
-  reasonable replacement: `list(number())` drops a bad entry and does not turn it into `0`. So an item can
-  have strict parts (a run without a score is dropped) next to defaulted ones (its note).
-- To add a check, start from valibot and wrap it: `withDefault(v.pipe(v.number(), v.minValue(1)), 5)`. A field
-  with `v.pipe` put around it does not count as having a default.
+- The item of a `list` or `record` may be a field or any valibot schema. An entry that fails it (for a field:
+  fails its `strict` schema) is dropped, as it has no reasonable replacement: `list(number())` drops a bad
+  entry and does not turn it into `0`. So an item can have strict parts (a run without a score is dropped)
+  next to defaulted ones (its note).
+- Inside a plain valibot schema use `field.schema`, as in `v.object({ note: text().schema })`.
+- A field is not a valibot schema, so `v.pipe` cannot be put around it. To add a check, start from valibot and
+  wrap it: `withDefault(v.pipe(v.number(), v.minValue(1)), 5)`.
 - A replaced wrong value counts as `invalid`. A filled absent value does not.
 - The default you give is not checked against its schema.
 
@@ -113,7 +120,7 @@ import { list, number, object, text } from './fields.ts';
 import { first, next, openStore } from './store.ts';
 
 // A run is nothing without its score, so that part is strict and a bad run is dropped.
-const run = v.object({ score: v.pipe(v.number(), v.finite()), note: text() });
+const run = v.object({ score: v.pipe(v.number(), v.finite()), note: text().schema });
 
 const dataV0 = object({ app: object({ rounds: number(10), runs: list(run) }) });
 const dataV1 = object({ settings: object({ rounds: number(10) }), history: list(run) });
@@ -143,8 +150,14 @@ Reading `localStorage` can itself throw when cookies are blocked, so the app pas
 
 1. Add `schemas/NNNN-name.ts` with the next number.
 2. Add `migrations/NNNN-name.ts` from the previous type to the new one.
-3. Add it on top of the chain with `next`.
-4. Test the migration with every field filled in.
+3. In `index.ts`, add it on top of the chain with `next` and take `Saved` from the new schema.
+4. Point the app at the new schema: the types in `../types.ts`, `DEFAULTS` in `../settings.ts` and `RANGES`
+   in `../ui/settings.ts`.
+5. Test the migration with every field filled in. Move the tests that compare the schema with the app
+   (sliders, drill ids, axis names, presets) to the new schema.
+
+A new setting, drill or axis name, or a changed slider range, is a change of format too: an older schema
+drops what it does not know or allow.
 
 A split or a join is an ordinary migration: return other keys than you got.
 

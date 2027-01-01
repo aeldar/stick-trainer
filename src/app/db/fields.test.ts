@@ -5,8 +5,8 @@ import { flag, list, number, object, oneOf, record, text, withDefault } from './
 import type { Field } from './fields.ts';
 
 // What a field makes of a wrong value, and of a key that is not there at all.
-const wrong = <T>(field: Field<T>, input: unknown) => v.parse(field, input);
-const absent = <T>(field: Field<T>) => v.parse(v.object({ key: field }), {}).key;
+const wrong = <T>(field: Field<T>, input: unknown) => v.parse(field.schema, input);
+const absent = <T>(field: Field<T>) => v.parse(v.object({ key: field.schema }), {}).key;
 
 const check = <T>(field: Field<T>, expected: T, ...bad: readonly unknown[]) => {
   assert.deepEqual(absent(field), expected);
@@ -48,7 +48,7 @@ test('an object builds its default from its entries, and fills and strips part b
 });
 
 // A run is nothing without its score, and gets an empty note if it has none.
-const run = v.object({ score: v.pipe(v.number(), v.finite()), note: text() });
+const run = v.object({ score: v.pipe(v.number(), v.finite()), note: text().schema });
 
 test('a list drops bad entries, so a strict part is never made up', () => {
   assert.deepEqual(wrong(list(run), [{ score: 1 }, { score: 'x' }, {}, 5, { score: 2, note: 3 }]), [
@@ -68,17 +68,24 @@ test('a record drops entries with a bad key or value', () => {
     p: { score: 1, note: '' },
   });
 });
+test('the strict schema of a field rejects what the default would replace', () => {
+  for (const input of [undefined, 'x']) assert.equal(v.is(number(5).strict, input), false);
+  assert.equal(v.is(number(5).strict, 1), true);
+});
+test('a field can be given another default', () => {
+  check(withDefault(number(1), 2), 2, 'x');
+});
 test('defaults are never shared between two parses', () => {
   const field = object({
     tags: list(text()),
     by: record(v.string(), number()),
     given: list(number(), [1]),
   });
-  const a = v.parse(field, {});
+  const a = v.parse(field.schema, {});
   a.tags.push('x');
   a.by.k = 1;
   a.given.push(2);
-  assert.deepEqual(v.parse(field, {}), { tags: [], by: {}, given: [1] });
+  assert.deepEqual(v.parse(field.schema, {}), { tags: [], by: {}, given: [1] });
   const b = wrong(field, 'x');
   b.tags.push('x');
   assert.deepEqual(wrong(field, 'x').tags, []);
@@ -94,7 +101,7 @@ test('types: only a schema with a default is a field', () => {
     const plain: Field<number> = v.number();
     // @ts-expect-error nor is a valibot fallback of the programmer's own
     const own: Field<number> = v.fallback(v.number(), 0);
-    // @ts-expect-error a check added to a field lets it fail again
+    // @ts-expect-error a field is not a valibot schema, so no check can make it fail again
     const checked: Field<number> = v.pipe(number(), v.minValue(1));
     // @ts-expect-error a default is required
     withDefault(v.string());
